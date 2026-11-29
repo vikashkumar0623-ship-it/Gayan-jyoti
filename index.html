@@ -440,7 +440,28 @@ function handleGoogleUser(u){
     ui.authMode='signup';if(nm)ob.name=nm;ob.email=ml;ob.err='';render();
   }
 }
-let _sessUnsub=null, _sessDocId=null;
+let _sessUnsub=null, _sessDocId=null, _chatUnsub=null, _chatKey='';
+function myChatKey(p){if(!p)return '';return String(p.mobile||p.email||p.name||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');}
+function startChatListener(p){
+  const k=myChatKey(p);
+  if(!_db||!k||k===_chatKey)return;
+  if(_chatUnsub){try{_chatUnsub();}catch(e){} _chatUnsub=null;}
+  _chatKey=k;
+  _chatUnsub=_db.collection('chats').doc(k).onSnapshot(doc=>{
+    ui.chatData=doc.exists?doc.data():{id:k,msgs:[],unreadStudent:0,blocked:false};
+    if(ui.tab==='chat'&&ui.chatData.unreadStudent){
+      _db.collection('chats').doc(k).set({unreadStudent:0},{merge:true}).catch(()=>{});
+    }
+    if(S&&S.profile&&!ui.loggedOut)render();
+  },()=>{});
+}
+function readChatImg(file){
+  if(!file||!/^image\//.test(file.type))return;
+  const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{
+    const maxD=720,k=Math.min(1,maxD/Math.max(img.width,img.height)),W=Math.round(img.width*k),H=Math.round(img.height*k);
+    const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);
+    ui.chatImg=c.toDataURL('image/jpeg',.72);render();};img.src=fr.result};fr.readAsDataURL(file);
+}
 function newSessionId(){
   let dev='';
   try{dev=localStorage.getItem('gj-dev-id')||'';if(!dev){dev='d'+Math.random().toString(36).slice(2,8)+Date.now().toString(36);localStorage.setItem('gj-dev-id',dev);}}catch(e){dev='d'+Date.now();}
@@ -823,7 +844,7 @@ if(!ALL.kids.length)ALL.kids=[blankKid('k1')];
 let S=ALL.kids.find(k=>k.id===ALL.active)||ALL.kids[0]; ALL.active=S.id;
 function save(){try{localStorage.setItem('vidya-sopan-v2',JSON.stringify(ALL))}catch(e){}}
 const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const ui={loggedOut:(function(){try{return localStorage.getItem('gj-logged-out')==='1';}catch(e){return false;}})(),tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',trActive:false,authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,subPath:[],cat:null,sqIdx:0,sqAns:{},sqRes:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',edit:false,confirmReset:false};
+const ui={loggedOut:(function(){try{return localStorage.getItem('gj-logged-out')==='1';}catch(e){return false;}})(),tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',trActive:false,chatText:'',chatImg:'',chatData:null,delChatMsgId:null,authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,subPath:[],cat:null,sqIdx:0,sqAns:{},sqRes:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',edit:false,confirmReset:false};
 const freshOb=em=>({name:'',mobile:'',board:'bihar',cls:'9',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:em||'',err:''});
 let ob={name:'',mobile:'',board:'bihar',cls:'9',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:'',err:''};
 
@@ -891,7 +912,7 @@ function canTopBack(){
 function shell(body,withNav){
   const p=S.profile, cb=canTopBack();
   const tabs=[['home','Home'],['study','Study'],['test','Test'],['rank','Rank'],['me','Profile']];
-  return `<div class="wrap"><header class="top"><div style="justify-self:start"><button class="topback" data-act="topback" aria-label="Back" ${cb?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M10 12h9"/></svg></button></div><div class="logo" style="justify-self:center">${LOGO}<span>Gayan Jyoti</span></div><div style="justify-self:end">${p?`<span class="pill num">${ic("star")}${myPts()} pts</span>`:''}</div></header><main>${body}</main></div>`+
+  return `<div class="wrap"><header class="top"><div style="justify-self:start"><button class="topback" data-act="topback" aria-label="Back" ${cb?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M10 12h9"/></svg></button></div><div class="logo" style="justify-self:center">${LOGO}<span>Gayan Jyoti</span></div><div style="justify-self:end">${p?`<div style="display:flex;flex-direction:column;align-items:stretch;gap:4px">${ui.tab!=='chat'?`<button type="button" class="pill" data-act="openchat" style="justify-content:center;background:var(--primary);border-color:var(--primary);color:#fff;cursor:pointer">💬 Chat${(ui.chatData&&ui.chatData.unreadStudent)?`<span style="background:#EF4444;color:#fff;border-radius:99px;padding:0 6px;font-size:.72rem;font-weight:800;line-height:1.35">${ui.chatData.unreadStudent}</span>`:''}</button>`:''}<span class="pill num" style="justify-content:center">${ic("star")}${myPts()} pts</span></div>`:''}</div></header><main>${body}</main></div>`+
   (withNav?`<nav aria-label="Main menu"><div class="in">${tabs.map(([k,l])=>`<button data-act="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}</div></nav>`:'');
 }
 
@@ -1798,6 +1819,61 @@ function syllabusProgressHTML(p){
     </div>`).join('')}</div>
    </div></section>`;
 }
+
+(function(){
+  let _lp=null;
+  const clr=()=>{if(_lp){clearTimeout(_lp);_lp=null;}};
+  const start=e=>{
+    const el=e.target&&e.target.closest?e.target.closest('[data-stmsg]'):null;
+    if(!el)return;
+    clr();
+    const mid=el.dataset.stmsg;
+    _lp=setTimeout(()=>{_lp=null;ui.delChatMsgId=mid;render();},1500);
+  };
+  document.addEventListener('touchstart',start,{passive:true});
+  document.addEventListener('mousedown',start,{passive:true});
+  ['touchend','touchcancel','touchmove','mouseup','mouseleave'].forEach(ev=>document.addEventListener(ev,clr,{passive:true}));
+})();
+
+function viewChat(){
+  const p=S.profile, d=ui.chatData||{msgs:[],blocked:false};
+  const msgs=d.msgs||[];
+  const visMsgs=msgs.filter(m=>!m.deletedByStudent);
+  const listHtml=visMsgs.length?visMsgs.map(m=>{
+    const isMe=(m.from==='student');
+    const dt=m.ts?new Date(m.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';
+    return `<div style="display:flex;flex-direction:column;align-items:${isMe?'flex-end':'flex-start'};gap:3px">
+     <div ${isMe?`data-stmsg="${esc(m.id)}"`:''} style="max-width:82%;padding:9px 12px;border-radius:16px;user-select:none;-webkit-user-select:none;${isMe?'background:var(--primary);color:#fff;border-bottom-right-radius:4px':'background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-bottom-left-radius:4px'}">
+      ${m.img?`<img src="${esc(m.img)}" alt="Chat image" style="max-width:100%;max-height:220px;border-radius:10px;display:block;margin-bottom:${m.text?'6px':'0'};background:#fff;pointer-events:none">`:''}
+      ${m.text?`<div style="white-space:pre-wrap;font-size:.94rem;line-height:1.45">${esc(m.text)}</div>`:''}
+     </div>
+     <span class="small muted" style="font-size:.7rem">${isMe?'You':'Teacher / Admin'}${dt?' · '+dt:''}</span>
+    </div>`;
+  }).join(''):'<div class="card" style="text-align:center"><p class="muted">Abhi koi message nahi hai. Apna doubt likhkar ya photo upload karke bhejein!</p></div>';
+  return `<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:96px">
+   <section><div class="card clean-card" style="position:relative;overflow:hidden;border:0;border-radius:22px;padding:14px 16px;background:linear-gradient(135deg,#1E3A8A 0%,#2563EB 55%,#0EA5E9 100%);color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.25)">
+    <div aria-hidden="true" style="position:absolute;right:-18px;top:-22px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
+    <div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px">
+     <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:1.35rem;flex:none">💡</div>
+      <div><h3 style="margin:0;font-size:1.2rem;letter-spacing:.2px;color:#fff">Doubt</h3><p class="small" style="margin:2px 0 0;color:rgba(255,255,255,.88)">Sawaal ya photo bhejkar poochhein</p></div>
+     </div>
+     <span class="pill" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.45)">● Live</span>
+    </div>
+   </div></section>
+   <section><div style="display:flex;flex-direction:column;gap:10px">${listHtml}</div></section>
+  </div>
+  ${ui.delChatMsgId?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><h3>🗑️ Message Delete Karein?</h3><p class="small muted">Yeh message / image aapki chat se hat jayega.</p><div class="mbtns"><button class="btn ghost" data-act="cancelstdel">Cancel</button><button class="btn warn" data-act="confirmstdel" data-v="${esc(ui.delChatMsgId)}">Delete</button></div></div></div>`:''}
+  ${d.blocked?`<div class="actbar"><div style="text-align:center;color:var(--bad);font-weight:700;padding:6px">⏳ Coming Soon</div></div>`:`<div class="actbar" style="padding:8px 12px">
+   ${ui.chatImg?`<div style="max-width:560px;margin:0 auto 6px;display:flex;align-items:center;gap:8px"><img src="${esc(ui.chatImg)}" style="height:46px;border-radius:8px;border:1px solid var(--line)"><button type="button" class="btn ghost sm" data-act="rmchatimg">✕ Remove</button></div>`:''}
+   <div style="max-width:560px;margin:0 auto;display:flex;gap:6px;align-items:center">
+    <label class="btn ghost" for="f-chatimg" style="min-height:42px;padding:0 11px;display:inline-flex;align-items:center;flex:none" title="Attach Photo">🖼️</label>
+    <input type="file" id="f-chatimg" data-f="chatimg" accept="image/*" hidden>
+    <input type="text" id="chat-inp" data-f="chatText" value="${esc(ui.chatText||'')}" placeholder="Apna sawaal likhein..." style="flex:1;min-height:42px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)">
+    <button type="button" class="btn" style="min-height:42px;padding:0 14px;flex:none" data-act="sendchat">Send ➤</button>
+   </div>
+  </div>`}`;
+}
 function viewMe(){
   const p=S.profile;
   return `<section><h2>My profile</h2>
@@ -1827,13 +1903,14 @@ function render(){
   const app=$('#app');
   if(!S.profile||ui.loggedOut){const savedP=S.profile;if(ui.loggedOut)S.profile=null;app.innerHTML=shell(viewOnboard(),false);if(ui.loggedOut)S.profile=savedP;paint();return}
   if(ui.edit){app.innerHTML=shell(viewOnboard(),false);paint();return}
+  startChatListener(S.profile);
   if(ui.tab==='test'&&ui.test&&ui.test.stage==='run'){app.innerHTML=`<div class="wrap">${viewTest()}</div>`;paint();ui.anim=false;return}
-  const v={home:viewHome,study:viewStudy,course:viewCourse,test:viewTest,rank:viewRank,me:viewMe}[ui.tab]||viewHome;
+  const v={home:viewHome,study:viewStudy,course:viewCourse,test:viewTest,rank:viewRank,me:viewMe,chat:viewChat}[ui.tab]||viewHome;
   const _newUn=findNewlyUnlocked();
   const _unModal=_newUn?`<div style="position:fixed;inset:0;z-index:999;background:rgba(15,31,75,.65);display:flex;align-items:center;justify-content:center;padding:18px" role="dialog" aria-modal="true"><div class="card pay-ok" style="max-width:340px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:popIn .25s ease"><div class="pay-chk" style="width:62px;height:62px;font-size:2rem">🎉</div><h2 style="color:var(--good)">Course Unlocked!</h2><p class="muted">Badhai ho <b>${esc(S.profile.name)}</b>! Aapka course <b>${esc(_newUn.title)}</b> ab unlock ho gaya hai.</p><div class="ok-note" style="width:100%;text-align:center">Ab aap sabhi Notes, Videos aur Tests padh sakte hain ✓</div><button class="btn block" style="background:var(--good);box-shadow:0 4px 0 #0B5D2A" data-act="ackunlock" data-v="${esc(_newUn.id)}">Start Learning Now ›</button></div></div>`:'';
   const _swKid=ui.switchTarget?ALL.kids.find(x=>x.id===ui.switchTarget):null;
   const _swModal=(_swKid&&_swKid.profile)?`<div style="position:fixed;inset:0;z-index:999;background:rgba(15,31,75,.65);display:flex;align-items:center;justify-content:center;padding:18px" role="dialog" aria-modal="true"><div class="card clean-card" style="max-width:320px;width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 40px rgba(0,0,0,.35)"><div style="text-align:center"><h2>🔒 Profile Locked</h2><p class="muted small"><b>${esc(_swKid.profile.name)}</b> ka account kholne ke liye unka 4-digit PIN daalein.</p></div><div class="field"><label for="f-swp">4-Digit PIN</label><input id="f-swp" data-f="switchPin" type="password" inputmode="numeric" maxlength="4" value="${esc(ui.switchPin||'')}" placeholder="••••"></div>${ui.switchErr?`<p class="err" role="alert">${esc(ui.switchErr)}</p>`:''}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" data-act="cancelswitch">Cancel</button><button class="btn" data-act="confirmswitch">Unlock ›</button></div></div></div>`:'';
-  const _showNav=!(ui.tab==='study'&&ui.cat);
+  const _showNav=!(ui.tab==='study'&&ui.cat)&&ui.tab!=='chat';
   app.innerHTML=shell(v(),_showNav)+_unModal+_swModal;
   paint();
   ui.anim=false;
@@ -1867,6 +1944,7 @@ document.addEventListener('click',e=>{
       if(ui.subj){ui.subj=null;return render();}
       return goTab('home');
     }
+    if(ui.tab==='chat'){return goTab('home');}
     if(ui.tab==='course'){
       if(ui.payStep){ui.payStep=0;return render();}
       if(ui.buyCourse){ui.buyCourse=null;ui.payState=null;return render();}
@@ -1880,6 +1958,41 @@ document.addEventListener('click',e=>{
     return goTab('home');
   }
   if(a==='tab')return goTab(v);
+  if(a==='openchat'){
+    ui.tab='chat';
+    const k=myChatKey(S.profile);
+    if(_db&&k){_db.collection('chats').doc(k).set({unreadStudent:0},{merge:true}).catch(()=>{});}
+    render();window.scrollTo(0,document.body.scrollHeight);return;
+  }
+  if(a==='rmchatimg'){ui.chatImg='';return render()}
+  if(a==='cancelstdel'){ui.delChatMsgId=null;return render()}
+  if(a==='confirmstdel'){
+    const p=S.profile, k=myChatKey(p), cur=ui.chatData;
+    if(cur&&cur.msgs&&_db&&k){
+      const nextMsgs=cur.msgs.map(m=>m.id===v?{...m,deletedByStudent:true}:m);
+      const vis=nextMsgs.filter(m=>!m.deletedByStudent);
+      const lastVis=vis[vis.length-1];
+      ui.chatData={...cur,msgs:nextMsgs};
+      _db.collection('chats').doc(k).set({msgs:nextMsgs},{merge:true}).catch(()=>{});
+    }
+    ui.delChatMsgId=null;return render();
+  }
+  if(a==='sendchat'){
+    const inp=$('#chat-inp');
+    const txt=(inp?inp.value:(ui.chatText||'')).trim();
+    const img=ui.chatImg||'';
+    if(!txt&&!img)return;
+    const p=S.profile, k=myChatKey(p);
+    if(!k||!_db)return;
+    const msg={id:'m'+Date.now(),from:'student',text:txt,img:img,ts:Date.now()};
+    const cur=ui.chatData||{id:k,msgs:[],unreadAdmin:0};
+    const nextMsgs=[...(cur.msgs||[]),msg].slice(-60);
+    const payload={id:k,name:p.name||'Student',mobile:p.mobile||'',email:p.email||'',cls:p.cls||9,board:p.board||'bihar',lastMsg:txt||'🖼️ Photo',lastTs:msg.ts,unreadAdmin:(cur.unreadAdmin||0)+1,unreadStudent:0,msgs:nextMsgs};
+    ui.chatData={...cur,...payload};
+    ui.chatText='';ui.chatImg='';
+    _db.collection('chats').doc(k).set(payload,{merge:true}).catch(()=>{});
+    render();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),60);return;
+  }
   if(a==='gorank'){ui.rlevel=v;return goTab('rank')}
   if(a==='subj'){ui.subj=v;ui.book=null;ui.folder=null;ui.cat=null;ui.open=null;ui.anim=true;return render()}
   if(a==='book'){ui.book=v;ui.folder=null;ui.cat=null;ui.open=null;ui.anim=true;return render()}
@@ -2258,6 +2371,7 @@ document.addEventListener('click',e=>{
 });
 function fail(m){ob.err=m;render()}
 document.addEventListener('change',e=>{
+  if(e.target&&e.target.dataset&&e.target.dataset.f==='chatimg'&&e.target.files&&e.target.files[0]){readChatImg(e.target.files[0]);return;}
   const f=e.target.dataset&&e.target.dataset.f; if(!f)return;
   ob[f]=e.target.type==='checkbox'?e.target.checked:e.target.value; ob.err='';
   if(f==='board'){ob.sid='';ob.sent=false}
@@ -2267,7 +2381,8 @@ document.addEventListener('change',e=>{
   if(f==='sid'&&e.target.value!=='none'){ob.sent=false}
   if(!['name','mobile','loginMob','loginOtp','reqName','otp','email','pin','fpPin','switchPin'].includes(f))render();
 });
-document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f==='utr'){ui.utr=e.target.value;ui.uerr='';return}
+document.addEventListener('input',e=>{
+  if(e.target&&e.target.dataset&&e.target.dataset.f==='chatText'){ui.chatText=e.target.value;return;}const f=e.target.dataset&&e.target.dataset.f;if(f==='utr'){ui.utr=e.target.value;ui.uerr='';return}
   if(f==='loginMob'){ui.loginMob=e.target.value;ui.loginErr='';return}
   if(f==='loginOtp'){ui.loginOtp=e.target.value;ui.loginErr='';return}
   if(f==='fpCheck'){ui.fpCheck=e.target.value;ui.loginErr='';return}
