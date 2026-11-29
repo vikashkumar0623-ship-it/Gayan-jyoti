@@ -844,7 +844,7 @@ if(!ALL.kids.length)ALL.kids=[blankKid('k1')];
 let S=ALL.kids.find(k=>k.id===ALL.active)||ALL.kids[0]; ALL.active=S.id;
 function save(){try{localStorage.setItem('vidya-sopan-v2',JSON.stringify(ALL))}catch(e){}}
 const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const ui={loggedOut:(function(){try{return localStorage.getItem('gj-logged-out')==='1';}catch(e){return false;}})(),tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',trActive:false,chatText:'',chatImg:'',chatData:null,delChatMsgId:null,authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,subPath:[],cat:null,sqIdx:0,sqAns:{},sqRes:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',edit:false,confirmReset:false};
+const ui={loggedOut:(function(){try{return localStorage.getItem('gj-logged-out')==='1';}catch(e){return false;}})(),tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',trActive:false,chatText:'',chatImg:'',chatData:null,delChatMsgId:null,chatBackTab:'home',authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,subPath:[],cat:null,sqIdx:0,sqAns:{},sqRes:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',edit:false,confirmReset:false};
 const freshOb=em=>({name:'',mobile:'',board:'bihar',cls:'9',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:em||'',err:''});
 let ob={name:'',mobile:'',board:'bihar',cls:'9',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:'',err:''};
 
@@ -1835,6 +1835,21 @@ function syllabusProgressHTML(p){
   ['touchend','touchcancel','touchmove','mouseup','mouseleave'].forEach(ev=>document.addEventListener(ev,clr,{passive:true}));
 })();
 
+
+document.addEventListener('pointerdown',e=>{
+  const sb=e.target&&e.target.closest?e.target.closest('[data-act="sendchat"]'):null;
+  if(sb){e.preventDefault();sb.click();}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target&&e.target.id==='chat-inp'){e.preventDefault();const sb=document.querySelector('[data-act="sendchat"]');if(sb)sb.click();}
+});
+
+function scrollChatBottom(){
+  if(ui.tab!=='chat')return;
+  setTimeout(()=>{const b=document.getElementById('stu-chat-list');if(b)b.scrollTop=b.scrollHeight;},50);
+}
+document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='chat-inp')scrollChatBottom();});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{if(ui.tab==='chat')scrollChatBottom();});}
 function viewChat(){
   const p=S.profile, d=ui.chatData||{msgs:[],blocked:false};
   const msgs=d.msgs||[];
@@ -1850,29 +1865,29 @@ function viewChat(){
      <span class="small muted" style="font-size:.7rem">${isMe?'You':'Teacher / Admin'}${dt?' · '+dt:''}</span>
     </div>`;
   }).join(''):'<div class="card" style="text-align:center"><p class="muted">Abhi koi message nahi hai. Apna doubt likhkar ya photo upload karke bhejein!</p></div>';
-  return `<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:96px">
-   <section><div class="card clean-card" style="position:relative;overflow:hidden;border:0;border-radius:22px;padding:14px 16px;background:linear-gradient(135deg,#1E3A8A 0%,#2563EB 55%,#0EA5E9 100%);color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.25)">
-    <div aria-hidden="true" style="position:absolute;right:-18px;top:-22px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
+  return `<div style="position:fixed;top:calc(64px + env(safe-area-inset-top,0px));bottom:0;left:0;right:0;max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;overflow:hidden;background:var(--bg);z-index:4">
+   <div class="card clean-card" style="flex:none;position:relative;overflow:hidden;border:0;border-radius:20px;padding:11px 14px;background:linear-gradient(135deg,#1E3A8A 0%,#2563EB 55%,#0EA5E9 100%);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.22)">
+    <div aria-hidden="true" style="position:absolute;right:-18px;top:-22px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
     <div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px">
      <div style="display:flex;align-items:center;gap:10px">
-      <div style="width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:1.35rem;flex:none">💡</div>
-      <div><h3 style="margin:0;font-size:1.2rem;letter-spacing:.2px;color:#fff">Doubt</h3><p class="small" style="margin:2px 0 0;color:rgba(255,255,255,.88)">Sawaal ya photo bhejkar poochhein</p></div>
+      <div style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:1.25rem;flex:none">💡</div>
+      <div><h3 style="margin:0;font-size:1.12rem;color:#fff">Doubt</h3><p class="small" style="margin:1px 0 0;color:rgba(255,255,255,.88)">Sawaal ya photo bhejkar poochhein</p></div>
      </div>
      <span class="pill" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.45)">● Live</span>
     </div>
-   </div></section>
-   <section><div style="display:flex;flex-direction:column;gap:10px">${listHtml}</div></section>
-  </div>
-  ${ui.delChatMsgId?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><h3>🗑️ Message Delete Karein?</h3><p class="small muted">Yeh message / image aapki chat se hat jayega.</p><div class="mbtns"><button class="btn ghost" data-act="cancelstdel">Cancel</button><button class="btn warn" data-act="confirmstdel" data-v="${esc(ui.delChatMsgId)}">Delete</button></div></div></div>`:''}
-  ${d.blocked?`<div class="actbar"><div style="text-align:center;color:var(--bad);font-weight:700;padding:6px">⏳ Coming Soon</div></div>`:`<div class="actbar" style="padding:8px 12px">
-   ${ui.chatImg?`<div style="max-width:560px;margin:0 auto 6px;display:flex;align-items:center;gap:8px"><img src="${esc(ui.chatImg)}" style="height:46px;border-radius:8px;border:1px solid var(--line)"><button type="button" class="btn ghost sm" data-act="rmchatimg">✕ Remove</button></div>`:''}
-   <div style="max-width:560px;margin:0 auto;display:flex;gap:6px;align-items:center">
-    <label class="btn ghost" for="f-chatimg" style="min-height:42px;padding:0 11px;display:inline-flex;align-items:center;flex:none" title="Attach Photo">🖼️</label>
-    <input type="file" id="f-chatimg" data-f="chatimg" accept="image/*" hidden>
-    <input type="text" id="chat-inp" data-f="chatText" value="${esc(ui.chatText||'')}" placeholder="Apna sawaal likhein..." style="flex:1;min-height:42px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)">
-    <button type="button" class="btn" style="min-height:42px;padding:0 14px;flex:none" data-act="sendchat">Send ➤</button>
    </div>
-  </div>`}`;
+   <div id="stu-chat-list" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px">${listHtml}</div>
+   ${d.blocked?`<div style="flex:none;background:var(--surface);border-top:2px solid var(--line);padding:10px;text-align:center;color:var(--bad);font-weight:700">⏳ Coming Soon</div>`:`<div style="flex:none;background:var(--surface);border-top:2px solid var(--line);padding:8px 2px 4px">
+    ${ui.chatImg?`<div style="margin-bottom:6px;display:flex;align-items:center;gap:8px"><img src="${esc(ui.chatImg)}" style="height:44px;border-radius:8px;border:1px solid var(--line)"><button type="button" class="btn ghost sm" data-act="rmchatimg">✕ Remove</button></div>`:''}
+    <div style="display:flex;gap:6px;align-items:center;width:100%">
+     <label class="btn ghost" for="f-chatimg" style="min-height:42px;padding:0 10px;display:inline-flex;align-items:center;flex:none" title="Attach Photo">🖼️</label>
+     <input type="file" id="f-chatimg" data-f="chatimg" accept="image/*" hidden>
+     <input type="text" id="chat-inp" data-f="chatText" value="${esc(ui.chatText||'')}" placeholder="Apna sawaal likhein..." style="flex:1;min-width:0;min-height:42px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px">
+     <button type="button" class="btn" style="min-height:42px;padding:0 12px;flex:none;white-space:nowrap" data-act="sendchat">Send ➤</button>
+    </div>
+   </div>`}
+  </div>
+  ${ui.delChatMsgId?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><h3>🗑️ Message Delete Karein?</h3><p class="small muted">Yeh message / image aapki chat se hat jayega.</p><div class="mbtns"><button class="btn ghost" data-act="cancelstdel">Cancel</button><button class="btn warn" data-act="confirmstdel" data-v="${esc(ui.delChatMsgId)}">Delete</button></div></div></div>`:''}`;
 }
 function viewMe(){
   const p=S.profile;
@@ -1914,6 +1929,7 @@ function render(){
   app.innerHTML=shell(v(),_showNav)+_unModal+_swModal;
   paint();
   ui.anim=false;
+  if(ui.tab==='chat')scrollChatBottom();
 }
 function goTab(t,keep){awardStudyTime();flushTime(true);
   ui.tab=t; if(!keep){ui.subj=null;ui.book=null;ui.folder=null;ui.cat=null;ui.open=null;ui.buyCourse=null;}
@@ -1944,7 +1960,7 @@ document.addEventListener('click',e=>{
       if(ui.subj){ui.subj=null;return render();}
       return goTab('home');
     }
-    if(ui.tab==='chat'){return goTab('home');}
+    if(ui.tab==='chat'){ui.tab=ui.chatBackTab||'home';try{history.replaceState(null,'','#'+ui.tab)}catch(e){}return render();}
     if(ui.tab==='course'){
       if(ui.payStep){ui.payStep=0;return render();}
       if(ui.buyCourse){ui.buyCourse=null;ui.payState=null;return render();}
@@ -1959,6 +1975,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='tab')return goTab(v);
   if(a==='openchat'){
+    if(ui.tab!=='chat')ui.chatBackTab=ui.tab||'home';
     ui.tab='chat';
     const k=myChatKey(S.profile);
     if(_db&&k){_db.collection('chats').doc(k).set({unreadStudent:0},{merge:true}).catch(()=>{});}
@@ -1978,6 +1995,8 @@ document.addEventListener('click',e=>{
     ui.delChatMsgId=null;return render();
   }
   if(a==='sendchat'){
+    if(window._lastSendTs&&Date.now()-window._lastSendTs<300)return;
+    window._lastSendTs=Date.now();
     const inp=$('#chat-inp');
     const txt=(inp?inp.value:(ui.chatText||'')).trim();
     const img=ui.chatImg||'';
