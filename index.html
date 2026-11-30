@@ -441,6 +441,15 @@ function handleGoogleUser(u){
   }
 }
 let _sessUnsub=null, _sessDocId=null, _chatUnsub=null, _chatKey='';
+async function gjSha256(s){
+  try{
+    if(crypto&&crypto.subtle){
+      const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gj-salt-2026:'+String(s||'')));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  return 'h_'+btoa(unescape(encodeURIComponent('gj-salt-2026:'+String(s||''))));
+}
 function myChatKey(p){if(!p)return '';return String(p.mobile||p.email||p.name||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');}
 function startChatListener(p){
   const k=myChatKey(p);
@@ -472,6 +481,7 @@ function logAuthAlert(type,contact,detail){
   try{if(_db)_db.collection('authAlerts').add({type,contact:String(contact||''),detail:String(detail||''),ts:Date.now()}).catch(()=>{});}catch(e){}
 }
 function claimActiveSession(){
+  if(typeof syncToServer==='function'&&S&&S.profile&&!ui.loggedOut)syncToServer(true);
   try{localStorage.removeItem('gj-logged-out');}catch(ex){}
   if(!S||!S.profile)return;
   const sid=newSessionId();
@@ -842,7 +852,9 @@ if(S.profile&&S.profile.photo)delete S.profile.photo;
 let ALL=loadAll(); ALL.kids.forEach(fixKid);
 if(!ALL.kids.length)ALL.kids=[blankKid('k1')];
 let S=ALL.kids.find(k=>k.id===ALL.active)||ALL.kids[0]; ALL.active=S.id;
-function save(){try{localStorage.setItem('vidya-sopan-v2',JSON.stringify(ALL))}catch(e){}}
+let _saveSyncT=null;
+function save(){try{localStorage.setItem('vidya-sopan-v2',JSON.stringify(ALL))}catch(e){}
+  if(typeof syncToServer==='function'&&S&&S.profile&&!ui.loggedOut){clearTimeout(_saveSyncT);_saveSyncT=setTimeout(()=>syncToServer(true),1500);}}
 const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ui={loggedOut:(function(){try{return localStorage.getItem('gj-logged-out')==='1';}catch(e){return false;}})(),tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',trActive:false,chatText:'',chatImg:'',chatData:null,delChatMsgId:null,chatBackTab:'home',authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,subPath:[],cat:null,sqIdx:0,sqAns:{},sqRes:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',edit:false,confirmReset:false};
 const freshOb=em=>({name:'',mobile:'',board:'bihar',cls:'9',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:em||'',err:''});
@@ -1828,7 +1840,7 @@ function syllabusProgressHTML(p){
     if(!el)return;
     clr();
     const mid=el.dataset.stmsg;
-    _lp=setTimeout(()=>{_lp=null;ui.delChatMsgId=mid;render();},1500);
+    _lp=setTimeout(()=>{_lp=null;ui.delChatMsgId=mid;render();},280);
   };
   document.addEventListener('touchstart',start,{passive:true});
   document.addEventListener('mousedown',start,{passive:true});
@@ -1887,7 +1899,7 @@ function viewChat(){
     </div>
    </div>`}
   </div>
-  ${ui.delChatMsgId?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><h3>🗑️ Message Delete Karein?</h3><p class="small muted">Yeh message / image aapki chat se hat jayega.</p><div class="mbtns"><button class="btn ghost" data-act="cancelstdel">Cancel</button><button class="btn warn" data-act="confirmstdel" data-v="${esc(ui.delChatMsgId)}">Delete</button></div></div></div>`:''}`;
+  ${ui.delChatMsgId?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><h3>🗑️ Message Delete Karein?</h3><div class="mbtns"><button class="btn ghost" data-act="cancelstdel">Cancel</button><button class="btn warn" data-act="confirmstdel" data-v="${esc(ui.delChatMsgId)}">Delete</button></div></div></div>`:''}`;
 }
 function viewMe(){
   const p=S.profile;
@@ -2042,7 +2054,7 @@ document.addEventListener('click',e=>{
     const pts=ok;
     S.attempts=S.attempts||[];
     S.attempts.push({n:S.attempts.length+1,cls:p.cls,subj:sObj.name,chapter:curF.name,score:ok,total:items.length,netPts:pts,d:dk(),secs:0});
-    save();syncToServer(true);
+    if(S.profile&&S.profile.pin){gjSha256(S.profile.pin).then(h=>{S.profile.pinHash=h;save();syncToServer(true);});}else{save();syncToServer(true);}
     ui.sqRes={ok,wrong,skip,total:items.length,pts,showAnalysis:false};
     return render();
   }
@@ -2061,7 +2073,7 @@ document.addEventListener('click',e=>{
     if(!/^[A-Za-z0-9]{8,22}$/.test(utr)){ui.payErr='Payment ke baad sahi 12-digit UTR / Transaction ID daalein.';return render();}
     ui.payUtr=utr;ui.payErr='';ui.payState='busy';render();
     const p=S.profile||{};
-    const reqObj={id:'ur'+Date.now(),student:p.name||'Student',mobile:p.mobile||'',cls:p.cls||9,item:el.dataset.nm||v,itemId:v,amount:+(el.dataset.pr||99),utr,status:'pending',ts:Date.now()};
+    const reqObj={id:'ur'+Date.now(),student:p.name||'Student',mobile:p.mobile||'',cls:p.cls||9,item:b.dataset.nm||v,itemId:v,amount:+(b.dataset.pr||99),utr,status:'pending',ts:Date.now()};
     try{
       if(_db)_db.collection('unlockRequests').doc(reqObj.id).set(reqObj).catch(()=>{});
       if(ADM){ADM.unlockRequests=[reqObj,...(ADM.unlockRequests||[])];}
@@ -2226,7 +2238,7 @@ document.addEventListener('click',e=>{
     S.consent={email:ob.email.trim().toLowerCase(),ts:(S.consent&&S.consent.ts)||Date.now()};
     ALL.parent=S.consent;
     if(ui.loggedOut){const nk=blankKid('k'+Date.now());ALL.kids.push(nk);S=nk;ALL.active=S.id;ui.loggedOut=false;}
-    S.profile={name:ob.name.trim(),mobile:(ob.mobile||'').trim(),email:(ob.email||'').trim().toLowerCase(),pin:((ob.pin||'').trim()||(S.profile&&S.profile.pin)||''),board:ob.board,cls:+ob.cls,dist:ob.dist,block:ob.block,sid,schoolName};
+    const _rawPin=((ob.pin||'').trim()||(S.profile&&S.profile.pin)||'');S.profile={name:ob.name.trim(),mobile:(ob.mobile||'').trim(),email:(ob.email||'').trim().toLowerCase(),pin:_rawPin,pinHash:(S.profile&&S.profile.pinHash)||'',board:ob.board,cls:+ob.cls,dist:ob.dist,block:ob.block,sid,schoolName};
     save();syncToServer(true);claimActiveSession();
     try{if(typeof firebase!=='undefined'&&firebase.auth&&S.profile.email&&S.profile.pin){firebase.auth().createUserWithEmailAndPassword(S.profile.email,'gj'+S.profile.pin).catch(()=>{});}}catch(ex){}
     ui.edit=false;ui.subj=null;ui.open=null;ui.picked={};ui.test=null;
@@ -2319,7 +2331,7 @@ document.addEventListener('click',e=>{
         qP.then(arr=>{
           if(arr&&arr.length){
             const d=arr[0], empty0=(ALL.kids.length===1&&!ALL.kids[0].profile)?ALL.kids[0]:null, nk=empty0||blankKid('k'+Date.now());
-            nk.profile={name:d.name,mobile:d.mobile||(/^\d{10}$/.test(m)?m:''),email:(d.email||ml).toLowerCase(),pin:d.pin||'',board:(d.board==='CBSE'?'cbse':'bihar'),cls:+(d.cls||9),dist:d.dist||'Patna',block:d.block||'Patna Sadar',sid:'pending',schoolName:d.schoolName||'School'};
+            nk.profile={name:d.name,mobile:d.mobile||(/^\d{10}$/.test(m)?m:''),email:(d.email||ml).toLowerCase(),pin:d.pin||'',pinHash:d.pinHash||'',board:(d.board==='CBSE'?'cbse':'bihar'),cls:+(d.cls||9),dist:d.dist||'Patna',block:d.block||'Patna Sadar',sid:'pending',schoolName:d.schoolName||'School'};
             nk.pageTime=d.pageTime||nk.pageTime;nk.videoPts=d.videoPts||0;nk.theoryPts=d.theoryPts||0;
             if(!empty0)ALL.kids.push(nk);save();
             ui.loginNotFound=false;ui.loginStep=1;ui.loginErr='';render();
@@ -2334,24 +2346,49 @@ document.addEventListener('click',e=>{
     ui.loginNotFound=false;ui.loginStep=1;ui.loginErr='';return render();
   }
   if(a==='verifylogin'){
+    const now=Date.now();
+    let sLock=0, sFails=0;
+    try{sLock=+(localStorage.getItem('gj-stu-lock')||0);sFails=+(localStorage.getItem('gj-stu-fails')||0);}catch(ex){}
+    if(sLock>now){
+      const rem=Math.ceil((sLock-now)/1000), mm=Math.floor(rem/60), ss=rem%60;
+      ui.loginErr=`🔒 5 galat PIN ke karan 5 minute lock hai. ${mm}m ${ss}s baad try karein.`;return render();
+    }
     const pin=(ui.loginOtp||'').trim();
     if(pin.length<4){ui.loginErr='Apna 4-digit PIN ya password daalein.';return render();}
     const m=(ui.loginMob||'').trim(), ml=m.toLowerCase();
     const found=ALL.kids.find(k=>k.profile&&(k.profile.mobile===m||(k.profile.email&&k.profile.email.toLowerCase()===ml)));
     if(!found){ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;ui.loginStep=0;return render();}
-    const finishLogin=(newPin)=>{
+    const finishLogin=(newPin,newHash)=>{
       if(newPin)found.profile.pin=newPin;
+      if(newHash)found.profile.pinHash=newHash;
+      try{localStorage.removeItem('gj-stu-fails');localStorage.removeItem('gj-stu-lock');}catch(ex){}
       S=found;ALL.active=S.id;ui.loggedOut=false;ui.loginNotFound=false;ui.loginStep=0;ui.loginOtp='';ui.loginErr='';ui.fpSentMsg='';save();claimActiveSession();
       goTab('home');
     };
-    if(!found.profile.pin||found.profile.pin===pin){return finishLogin(found.profile.pin?null:pin);}
-    if(typeof firebase!=='undefined'&&firebase.auth&&found.profile.email&&pin.length>=6){
-      firebase.auth().signInWithEmailAndPassword(found.profile.email,pin).then(()=>{finishLogin(pin);}).catch(()=>{
-        ui.loginErr='Galat PIN ya Password. Sahi PIN daalein ya Forgot PIN? use karein.';render();
-      });
-      return;
-    }
-    logAuthAlert('wrong_pin',m,'Galat PIN dala gaya');ui.loginErr='Galat PIN. Sahi 4-digit PIN daalein.';return render();
+    const onFail=()=>{
+      sFails++;
+      if(sFails>=5){
+        try{localStorage.setItem('gj-stu-lock',String(now+5*60*1000));localStorage.setItem('gj-stu-fails','0');}catch(ex){}
+        logAuthAlert('wrong_pin',m,'5 galat PIN attempts — 5 min locked');
+        ui.loginErr='🔒 5 baar galat PIN! 5 minute ke liye lock ho gaya hai.';
+      }else{
+        try{localStorage.setItem('gj-stu-fails',String(sFails));}catch(ex){}
+        logAuthAlert('wrong_pin',m,'Galat PIN dala gaya ('+sFails+'/5)');
+        ui.loginErr=`Galat PIN. (${5-sFails} attempts bache hain)`;
+      }
+      render();
+    };
+    gjSha256(pin).then(h=>{
+      if((!found.profile.pin&&!found.profile.pinHash)||(found.profile.pin&&found.profile.pin===pin)||(found.profile.pinHash&&found.profile.pinHash===h)){
+        return finishLogin(found.profile.pin?null:pin,h);
+      }
+      if(typeof firebase!=='undefined'&&firebase.auth&&found.profile.email&&pin.length>=6){
+        firebase.auth().signInWithEmailAndPassword(found.profile.email,pin).then(()=>{finishLogin(pin,h);}).catch(onFail);
+        return;
+      }
+      onFail();
+    });
+    return;
   }
   if(a==='logout'){try{localStorage.setItem('gj-logged-out','1');}catch(ex){}ui.loggedOut=true;ui.authMode='login';ui.loginStep=0;ui.loginOtp='';ui.loginErr='';return render()}
   if(a==='sendotp'){if(!validEmail((ob.email||'').trim()))return fail('Enter a valid email address.');ob.step=1;ob.err='';return render()}
@@ -2464,7 +2501,7 @@ function syncToServer(force){
       const p=S.profile, docId=fbDocId();
       const mMap={home:'Home',study:'Study',course:'Course',test:'Test',rank:'Rank',me:'Profile'};
       _db.collection('students').doc(docId).set({
-        name:p.name,mobile:p.mobile||'',email:p.email||'',pin:p.pin||'',cls:p.cls,board:BOARDS[p.board]||p.board,
+        name:p.name,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,schoolName:p.schoolName||'',
         pts:myPts(),videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
