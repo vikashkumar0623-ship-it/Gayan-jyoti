@@ -515,6 +515,10 @@ function initFirebaseStudent(){
     if(typeof firebase==='undefined')return;
     if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
     _db=firebase.firestore();
+    if(S&&S.profile&&!ui.loggedOut){
+      if(S.profile.pin&&!S.profile.pinHash){gjSha256(S.profile.pin).then(h=>{S.profile.pinHash=h;save();syncToServer(true);});}
+      else{syncToServer(true);}
+    }
     setTimeout(()=>{if(S&&S.profile&&!ui.loggedOut)watchActiveSession();},300);
     if(firebase.auth){firebase.auth().getRedirectResult().then(r=>{
       if(r&&r.user){
