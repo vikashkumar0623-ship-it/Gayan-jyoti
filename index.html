@@ -548,7 +548,6 @@ function initFirebaseStudent(){
     _db.collection('gayan').doc('adminState').onSnapshot(_applyAdmDoc,err=>{_fbAdmStat='err:'+(err&&err.code||'fail');if(typeof render==='function')render();});
   }catch(e){}
 }
-initFirebaseStudent();
 try{
   const adm=ADM;
   if(adm&&adm.districts){
@@ -1004,7 +1003,7 @@ function viewOnboard(){
     <div class="field" style="gap:2px"><label for="f-dist" style="font-size:.74rem">District *</label><select id="f-dist" style="min-height:36px;padding:5px 6px;font-size:.82rem" data-f="dist"><option value="">District</option>${Object.keys(DATA.districts).map(d=>opt(d,d,ob.dist===d)).join('')}</select></div>
     <div class="field" style="gap:2px"><label for="f-block" style="font-size:.74rem">Block *</label><select id="f-block" style="min-height:36px;padding:5px 6px;font-size:.82rem" data-f="block" ${ob.dist?'':'disabled'}><option value="">Block</option>${blocks.map(b=>opt(b,b,ob.block===b)).join('')}</select></div>
    </div>
-   <div class="field" style="gap:2px"><label for="f-sid" style="font-size:.74rem">School * <span class="muted" style="font-weight:600">(${ADM&&Array.isArray(ADM.schools)?ADM.schools.length+" total, "+schools.length+" here":_fbAdmStat})</span></label><select id="f-sid" style="min-height:36px;padding:5px 8px;font-size:.84rem" data-f="sid" ${ob.block?'':'disabled'}><option value="">Select school</option>${schools.map(s=>opt(s.id,s.name,ob.sid===s.id)).join('')}${opt('none','My school is not in the list',ob.sid==='none')}</select></div>
+   <div class="field" style="gap:2px"><div style="display:flex;justify-content:space-between;align-items:center"><label for="f-sid" style="font-size:.74rem">School *</label><button type="button" class="link" style="font-size:.72rem;padding:0" data-act="refreshadm">🔄 Refresh list</button></div><select id="f-sid" style="min-height:36px;padding:5px 8px;font-size:.84rem" data-f="sid" ${ob.block?'':'disabled'}><option value="">Select school</option>${schools.map(s=>opt(s.id,s.name,ob.sid===s.id)).join('')}${opt('none','My school is not in the list',ob.sid==='none')}</select></div>
    ${ob.sid==='none'?`<div class="card" style="display:flex;flex-direction:column;gap:10px">
       <div class="field"><label for="f-req">Full name of your school</label><input id="f-req" data-f="reqName" value="${esc(ob.reqName)}" placeholder="Type the school name"></div>
       ${ob.sent?`<div class="ok-note">Request saved: <b>${esc(ob.reqName)}</b>. You can continue until the school is added.</div>`:`<button class="btn ghost" data-act="sendreq">Send request</button>`}
@@ -2220,7 +2219,11 @@ document.addEventListener('click',e=>{
   if(a==='rlevel'){ui.rlevel=v;return render()}
   if(a==='hstep'){ui.hlevel=v;return render()}
   if(a==='rec'){ui.rec=v;return render()}
-  if(a==='edit'){ob={name:p.name,mobile:p.mobile||'',email:p.email||(S.consent&&S.consent.email)||'',pin:p.pin||'',board:p.board,cls:String(p.cls),dist:p.dist,block:p.block,sid:p.sid==='pending'?'none':p.sid,reqName:p.sid==='pending'?p.schoolName:'',sent:p.sid==='pending',consent:!!S.consent,step:S.consent?2:0,otp:'',err:''};ui.edit=true;return render()}
+  if(a==='refreshadm'){
+    if(_db){_db.collection('gayan').doc('adminState').get({source:'server'}).then(doc=>{if(doc&&doc.exists){const d=doc.data();if(d&&d.districts){ADM=d;_lastSchKey='';_lastPeerKey='';try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}applyAdminGeo();render();}}}).catch(()=>{});}
+    return;
+  }
+  if(a==='edit'){if(_db){_db.collection('gayan').doc('adminState').get({source:'server'}).then(doc=>{if(doc&&doc.exists){const d=doc.data();if(d&&d.districts){ADM=d;_lastSchKey='';_lastPeerKey='';try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}applyAdminGeo();render();}}}).catch(()=>{});}ob={name:p.name,mobile:p.mobile||'',email:p.email||(S.consent&&S.consent.email)||'',pin:p.pin||'',board:p.board,cls:String(p.cls),dist:p.dist,block:p.block,sid:p.sid==='pending'?'none':p.sid,reqName:p.sid==='pending'?p.schoolName:'',sent:p.sid==='pending',consent:!!S.consent,step:S.consent?2:0,otp:'',err:''};ui.edit=true;return render()}
   if(a==='canceledit'){ui.edit=false;return render()}
   if(a==='sendreq'){
     if(!ob.reqName.trim()){ob.err='Enter the school name.';return render()}
@@ -2542,6 +2545,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 const h=(location.hash||'').slice(1);
 if(['home','study','course','test','rank','me'].includes(h))ui.tab=h;
 render();
+initFirebaseStudent();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 </script>
 
