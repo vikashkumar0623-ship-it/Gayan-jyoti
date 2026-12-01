@@ -575,7 +575,7 @@ function schoolsFor(board,dist,block){
   const out=[], seen=new Set();
   if(ADM&&Array.isArray(ADM.schools)){
     ADM.schools.forEach((s,idx)=>{
-      if(s&&s.name&&s.dist===dist&&s.block===block&&(s.board||'bihar')===board){
+      if(s&&s.name&&String(s.dist||'').trim().toLowerCase()===String(dist||'').trim().toLowerCase()&&String(s.block||'').trim().toLowerCase()===String(block||'').trim().toLowerCase()&&(s.board||'bihar')===board){
         seen.add(s.name);
         out.push({id:s.id||('adm-'+hashStr(k)+'-'+idx),board,dist,block,name:s.name});
       }
