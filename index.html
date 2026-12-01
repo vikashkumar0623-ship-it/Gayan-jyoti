@@ -537,7 +537,7 @@ function initFirebaseStudent(){
       if(doc.exists){
         const d=doc.data();
         if(d&&d.districts){
-          ADM=d;
+          ADM=d;_lastSchKey='';_lastPeerKey='';
           try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}
           applyAdminGeo();
           if(typeof render==='function')render();
