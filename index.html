@@ -241,21 +241,21 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 .rec .pt{font-weight:800;font-size:1.05rem}
 
 /* subject tiles in "padhai": colour fills from the bottom as the child reads */
-.grid.cv{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;aspect-ratio:1/1.12;max-width:100%;border:0;border-radius:26px;padding:12px 12px 12px 14px;color:#fff;background:linear-gradient(135deg,#2563EB 0%,#3B82F6 45%,#F97316 100%);overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.22);min-width:0}
+.grid.cv{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-height:122px;max-width:100%;border:0;border-radius:20px;padding:9px 10px 9px 12px;color:#fff;background:linear-gradient(135deg,#2563EB 0%,#3B82F6 45%,#F97316 100%);overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.22);min-width:0}
 .cover::after,.sj::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#1E3A8A 0%,#1D4ED8 45%,#C2410C 100%);clip-path:inset(calc(100% - var(--p)) 0 0 0);transition:clip-path .4s ease;pointer-events:none;z-index:0}
 .cover.has-img::after,.sj.has-img::after{display:none}
 .cover.has-img .ti,.cover.has-img .ft,.sj.has-img h2,.sj.has-img .ft{text-shadow:0 2px 6px rgba(0,0,0,.9)}
 .cover>*,.sj>*{z-index:1}
 .cover:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
-.cover .mo{position:absolute;top:10px;right:10px;width:50px;height:50px;border-radius:18px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.cover .mo{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center}
 .cover .mo svg{width:30px;height:30px}
-.cover .mo .gl{font-family:var(--display);font-weight:800;font-size:1.75rem;line-height:1}
-.cover .bd{position:relative;align-self:flex-start;font-size:.72rem;line-height:1.3;font-weight:700;background:rgba(0,0,0,.22);padding:3px 9px;border-radius:99px;max-width:62%}
-.cover .ti{position:relative;font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1.25;overflow-wrap:break-word;text-wrap:balance}
+.cover .mo .gl{font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1}
+.cover .bd{position:relative;align-self:flex-start;font-size:.66rem;line-height:1.2;font-weight:700;background:rgba(0,0,0,.22);padding:2px 7px;border-radius:99px;max-width:66%}
+.cover .ti{position:relative;font-family:var(--display);font-weight:700;font-size:1.05rem;line-height:1.18;overflow-wrap:break-word;text-wrap:balance}
 .cover .ti,.cover .ft{text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.cover .ft{position:relative;font-size:.78rem;font-weight:700}
-.cover .pbar{display:block;height:7px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}
+.cover .ft{position:relative;font-size:.7rem;font-weight:700}
+.cover .pbar{display:block;height:5px;margin-top:4px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}
 .cover .pbar i{display:block;height:100%;background:#FFD84D;border-radius:9px}
 
 .sjw{display:flex;flex-direction:column;gap:24px}
