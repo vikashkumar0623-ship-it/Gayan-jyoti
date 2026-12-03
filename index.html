@@ -2105,7 +2105,7 @@ document.addEventListener('click',e=>{
       };
       Object.entries(ADM.content||{}).forEach(([ck,subs])=>{(subs||[]).forEach(s=>{(s.folders||[]).forEach(fl=>walkAuto(fl,ck,s.name||''));});});
       if(best&&bestScore>=8){
-        const rTxt=('🤖 Auto-Reply ('+best.subNm+' · Q'+best.qNo+')\n\n'+(best.q?('Q'+best.qNo+'. '+best.q+'\n\n'):'')+(best.ans?('Ans: '+best.ans):'')).trim();
+        const rTxt=best.img&&!best.ans?'':((best.q?('Q'+best.qNo+'. '+best.q+'\n\n'):'')+(best.ans?('Ans: '+best.ans):'')).trim();
         const rMsg={id:'m'+(nowTs+1),from:'admin',auto:true,text:rTxt,img:best.img||'',ts:nowTs+1};
         nextMsgs.push(rMsg);
         lastTxt=rTxt||'🖼️ Photo'; lastTs=rMsg.ts;
