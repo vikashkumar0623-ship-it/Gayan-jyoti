@@ -2074,7 +2074,7 @@ document.addEventListener('click',e=>{
     const cur=ui.chatData||{id:k,msgs:[],unreadAdmin:0};
     let nextMsgs=[...(cur.msgs||[]),msg];
     let lastTxt=txt||'🖼️ Photo', lastTs=nowTs, uAdm=(cur.unreadAdmin||0)+1;
-    if(txt&&!cur.blocked&&A&&A.autoReply!==false){
+    if(txt&&!cur.blocked&&ADM&&ADM.autoReply!==false){
       const q=txt.toLowerCase();
       const qNumM=q.match(/^q\s*(\d+)$/)||q.match(/^(\d+)$/);
       const qNum=qNumM?parseInt(qNumM[1],10):0;
@@ -2103,7 +2103,7 @@ document.addEventListener('click',e=>{
         });
         (fl.folders||[]).forEach(sf=>walkAuto(sf,ck,subNm));
       };
-      Object.entries(A.content||{}).forEach(([ck,subs])=>{(subs||[]).forEach(s=>{(s.folders||[]).forEach(fl=>walkAuto(fl,ck,s.name||''));});});
+      Object.entries(ADM.content||{}).forEach(([ck,subs])=>{(subs||[]).forEach(s=>{(s.folders||[]).forEach(fl=>walkAuto(fl,ck,s.name||''));});});
       if(best&&bestScore>=8){
         const rTxt=('🤖 Auto-Reply ('+best.subNm+' · Q'+best.qNo+')\n\n'+(best.q?('Q'+best.qNo+'. '+best.q+'\n\n'):'')+(best.ans?('Ans: '+best.ans):'')).trim();
         const rMsg={id:'m'+(nowTs+1),from:'admin',auto:true,text:rTxt,img:best.img||'',ts:nowTs+1};
