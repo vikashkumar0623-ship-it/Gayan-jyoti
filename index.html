@@ -862,7 +862,7 @@ let _saveSyncT=null;
 function save(){try{localStorage.setItem('vidya-sopan-v2',JSON.stringify(ALL))}catch(e){}
   if(typeof syncToServer==='function'&&S&&S.profile&&!ui.loggedOut){clearTimeout(_saveSyncT);_saveSyncT=setTimeout(()=>syncToServer(true),1500);}}
 const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const ui={loggedOut:(function(){try{return localStorage.getItem('gj-logged-out')==='1';}catch(e){return false;}})(),tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',trActive:false,chatText:'',chatImg:'',chatData:null,delChatMsgId:null,chatBackTab:'home',schOpen:false,authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,subPath:[],cat:null,sqIdx:0,sqAns:{},sqRes:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',edit:false,confirmReset:false};
+const ui={loggedOut:(function(){try{return localStorage.getItem('gj-logged-out')==='1';}catch(e){return false;}})(),tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',trActive:false,chatText:'',chatImg:'',chatData:null,delChatMsgId:null,chatBackTab:'home',schOpen:false,fullImg:null,authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,subPath:[],cat:null,sqIdx:0,sqAns:{},sqRes:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',edit:false,confirmReset:false};
 const freshOb=em=>({name:'',mobile:'',board:'bihar',cls:'9',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:em||'',err:''});
 let ob={name:'',mobile:'',board:'bihar',cls:'9',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:'',err:''};
 
@@ -1381,7 +1381,7 @@ function viewStudy(){
       const modalHtml=(res&&!res.showAnalysis)?`<div style="position:fixed;inset:0;z-index:999;background:rgba(15,31,75,.65);display:flex;align-items:center;justify-content:center;padding:18px" role="dialog" aria-modal="true"><div class="card pay-ok" style="max-width:340px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.35)"><div class="pay-chk" style="width:58px;height:58px;font-size:1.8rem">🎉</div><h2>${L('Test Submitted!','टेस्ट सबमिट हो गया!')}</h2><p class="muted">${L('Score','स्कोर')}: <b>${res.ok} / ${res.total}</b> · ${L('Points','अंक')}: <b style="color:var(--good)">+${res.pts} pts</b></p><div class="ok-note" style="width:100%;display:flex;justify-content:space-around"><span>✓ ${L('Right','सही')}: <b>${res.ok}</b></span><span>✗ ${L('Wrong','गलत')}: <b>${res.wrong}</b></span><span>⏭ ${L('Skip','छोड़े')}: <b>${res.skip}</b></span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%"><button class="btn ghost" data-act="sqok">${L('OK','ठीक है')}</button><button class="btn" data-act="sqanalysis">${L('Analysis ›','विश्लेषण ›')}</button></div></div></div>`:'';
       return `<section><div class="q" style="gap:10px">
        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill">${L('Q','प्रश्न')} ${qi+1} / ${catItems.length}</span>${it.page?`<span class="pill off">${L('Page','पेज')}: ${esc(it.page)}</span>`:''}</div>
-       ${it.q?`<p style="font-size:1.02rem"><b>${esc(trText(it.q,ui.lang))}</b></p>`:""}${it.img?`<img src="${esc(it.img)}" alt="Question image" style="width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line)">`:""}
+       ${it.q?`<p style="font-size:1.02rem"><b>${esc(trText(it.q,ui.lang))}</b></p>`:""}${it.img?`<img src="${esc(it.img)}" alt="Question image" data-act="viewimg" data-src="${esc(it.img)}" data-nm="gayan-jyoti-q.jpg" style="width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line)">`:""}
        <div style="display:flex;flex-direction:column;gap:8px">${optsHtml}</div>
        ${isLast&&qi<catItems.length-1?`<button class="link" style="text-align:center;margin-top:4px" data-act="sqnext">${L('Continue to Q'+(qi+2)+' without submit ›','बिना सबमिट प्रश्न '+(qi+2)+' पर जाएं ›')}</button>`:''}
       </div></section>
@@ -1399,7 +1399,7 @@ function viewStudy(){
        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill">${L('Q','प्रश्न')} ${qi+1} / ${catItems.length}</span>${it.page?`<span class="pill off">${L('Page','पेज')}: ${esc(it.page)}</span>`:''}</div>
        ${it.chapter?`<p class="small muted">${esc(it.chapter)}</p>`:''}
        ${it.q?`<p style="font-size:1.05rem"><b>${esc(trText(it.q,ui.lang))}</b></p>`:''}
-       ${it.img?`<img src="${esc(it.img)}" alt="Study image" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line)">`:''}
+       ${it.img?`<img src="${esc(it.img)}" alt="Study image" data-act="viewimg" data-src="${esc(it.img)}" data-nm="gayan-jyoti-notes.jpg" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);cursor:pointer">`:''}
        ${it.ans?`<div class="one" style="white-space:pre-line"><b>Ans:</b> ${esc(trText(it.ans,ui.lang))}</div>`:''}
       </div></section>
       <div class="actbar"><div class="in"><button class="btn ghost" data-act="sqprev" ${qi<=0?'disabled':''}>${L('‹ Previous','‹ पिछला')}</button>${isLast?nextBtn:`<button class="btn" data-act="sqfinishnext" data-k="${esc(key)}">Finish &amp; Next ›</button>`}</div></div>`;
@@ -1440,7 +1440,7 @@ function viewStudy(){
       inner=`${it.chapter?`<p class="small muted">${esc(it.chapter)}</p>`:''}<div class="one" style="white-space:pre-line"><b>Long Answer (${esc(bkObj.name)}):</b>
 ${esc(it.ans)}</div>${twoBtns(nxt)}`;
     }
-    return `<div class="q ${read?'read':''}" style="--i:${dispIdx}"><button class="head" data-act="q" data-v="${idx}" aria-expanded="${open}"><span class="no num">${read?'✓':dispIdx+1}</span><span class="qt">${esc(it.q?trText(it.q,ui.lang):"🖼️ Image")}${it.page?`<small class="muted" style="display:block;font-weight:600">${L('Page','पेज')}: ${esc(it.page)}</small>`:''}</span></button>${open?`<div class="body">${it.img?`<img src="${esc(it.img)}" alt="Item image" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);margin-bottom:8px">`:''}${inner}</div>`:''}</div>`;
+    return `<div class="q ${read?'read':''}" style="--i:${dispIdx}"><button class="head" data-act="q" data-v="${idx}" aria-expanded="${open}"><span class="no num">${read?'✓':dispIdx+1}</span><span class="qt">${esc(it.q?trText(it.q,ui.lang):"🖼️ Image")}${it.page?`<small class="muted" style="display:block;font-weight:600">${L('Page','पेज')}: ${esc(it.page)}</small>`:''}</span></button>${open?`<div class="body">${it.img?`<img src="${esc(it.img)}" alt="Item image" data-act="viewimg" data-src="${esc(it.img)}" data-nm="gayan-jyoti-item.jpg" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);margin-bottom:8px">`:''}${inner}</div>`:''}</div>`;
   }).join('')||`<p class="muted">No ${esc(catObj.name)} items in ${esc(fl.name)} (${esc(bkObj.name)}) yet.</p>`}</section>
   <div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">‹ Folders</button>${nextSec?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`:(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="backcat">Completed ✓</button>`)}</div></div>`;})()}</div>${ui.chapPopup?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><div style="font-size:2rem">🎉</div><h3>Thank You!</h3><p class="small"><b>${esc(ui.chapPopup.prevTitle)}</b> complete karne ke liye dhanyawad!</p><p class="small">Ab aap <b>${esc(ui.chapPopup.nextChap)}</b> ke <b>${esc(ui.chapPopup.catName)}</b> section par ja rahe hain.</p><button class="btn block" data-act="closecpop">Shuru Karein ›</button></div></div>`:''}`;
 }
@@ -1903,7 +1903,7 @@ function viewChat(){
     const dt=m.ts?new Date(m.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';
     return `<div style="display:flex;flex-direction:column;align-items:${isMe?'flex-end':'flex-start'};gap:3px">
      <div ${isMe?`data-stmsg="${esc(m.id)}"`:''} style="max-width:82%;padding:9px 12px;border-radius:16px;user-select:none;-webkit-user-select:none;${isMe?'background:var(--primary);color:#fff;border-bottom-right-radius:4px':'background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-bottom-left-radius:4px'}">
-      ${m.img?`<img src="${esc(m.img)}" alt="Chat image" style="max-width:100%;max-height:220px;border-radius:10px;display:block;margin-bottom:${m.text?'6px':'0'};background:#fff;pointer-events:none">`:''}
+      ${m.img?`<img src="${esc(m.img)}" alt="Chat image" data-act="viewimg" data-src="${esc(m.img)}" data-nm="gayan-jyoti-${m.ts||Date.now()}.jpg" style="max-width:100%;max-height:220px;border-radius:10px;display:block;margin-bottom:${m.text?'6px':'0'};background:#fff;cursor:pointer">`:''}
       ${m.text?`<div style="white-space:pre-wrap;font-size:.94rem;line-height:1.45">${esc(m.text)}</div>`:''}
      </div>
      <span class="small muted" style="font-size:.7rem">${isMe?'You':'Teacher'}${dt?' · '+dt:''}</span>
@@ -1970,7 +1970,8 @@ function render(){
   const _swKid=ui.switchTarget?ALL.kids.find(x=>x.id===ui.switchTarget):null;
   const _swModal=(_swKid&&_swKid.profile)?`<div style="position:fixed;inset:0;z-index:999;background:rgba(15,31,75,.65);display:flex;align-items:center;justify-content:center;padding:18px" role="dialog" aria-modal="true"><div class="card clean-card" style="max-width:320px;width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 40px rgba(0,0,0,.35)"><div style="text-align:center"><h2>🔒 Profile Locked</h2><p class="muted small"><b>${esc(_swKid.profile.name)}</b> ka account kholne ke liye unka 4-digit PIN daalein.</p></div><div class="field"><label for="f-swp">4-Digit PIN</label><input id="f-swp" data-f="switchPin" type="password" inputmode="numeric" maxlength="4" value="${esc(ui.switchPin||'')}" placeholder="••••"></div>${ui.switchErr?`<p class="err" role="alert">${esc(ui.switchErr)}</p>`:''}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" data-act="cancelswitch">Cancel</button><button class="btn" data-act="confirmswitch">Unlock ›</button></div></div></div>`:'';
   const _showNav=!(ui.tab==='study'&&ui.cat)&&ui.tab!=='chat';
-  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal;
+  const _fullImgModal=ui.fullImg?`<div style="position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.94);display:flex;flex-direction:column;justify-content:space-between;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(18px,env(safe-area-inset-bottom,0px))" role="dialog" aria-modal="true"><div style="display:flex;justify-content:flex-end"><button type="button" class="btn ghost sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" data-act="closeimg">✕ Close</button></div><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 0" data-act="closeimg"><img src="${esc(ui.fullImg.src)}" alt="Full screen" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px" data-act="dlimg" data-src="${esc(ui.fullImg.src)}" data-nm="${esc(ui.fullImg.nm)}"></div><div style="display:flex;justify-content:center"><button type="button" class="btn" style="min-height:44px;padding:0 22px" data-act="dlimg" data-src="${esc(ui.fullImg.src)}" data-nm="${esc(ui.fullImg.nm)}">📥 Download Image</button></div></div>`:'';
+  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_fullImgModal;
   paint();
   ui.anim=false;
   if(ui.tab==='chat')scrollChatBottom();
@@ -2018,6 +2019,25 @@ document.addEventListener('click',e=>{
     return goTab('home');
   }
   if(a==='pickschool'){ob.sid=v;ob.schSearch='';ob.sent=false;ui.schOpen=false;return render();}
+  if(a==='viewimg'){e.stopPropagation();ui.fullImg={src:b.dataset.src||b.getAttribute('src')||'',nm:b.dataset.nm||('gayan-jyoti-'+Date.now()+'.jpg')};return render();}
+  if(a==='closeimg'){ui.fullImg=null;return render();}
+  if(a==='dlimg'){e.stopPropagation();
+    const sUrl=b.dataset.src||'', fn=b.dataset.nm||('gayan-jyoti-'+Date.now()+'.jpg');
+    if(!sUrl)return;
+    try{
+      if(sUrl.startsWith('data:')){
+        const pts=sUrl.split(','), mime=(pts[0].match(/:(.*?);/)||[])[1]||'image/jpeg';
+        const bin=atob(pts[1]), arr=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+        const u=URL.createObjectURL(new Blob([arr],{type:mime}));
+        const lk=document.createElement('a');lk.href=u;lk.download=fn;document.body.appendChild(lk);lk.click();lk.remove();
+        setTimeout(()=>URL.revokeObjectURL(u),2000);
+      }else{
+        const lk=document.createElement('a');lk.href=sUrl;lk.download=fn;lk.target='_blank';document.body.appendChild(lk);lk.click();lk.remove();
+      }
+    }catch(ex){}
+    return;
+  }
   if(a==='tab')return goTab(v);
   if(a==='openchat'){
     if(ui.tab!=='chat')ui.chatBackTab=ui.tab||'home';
