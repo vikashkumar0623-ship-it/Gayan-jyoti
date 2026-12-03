@@ -2069,10 +2069,50 @@ document.addEventListener('click',e=>{
     if(!txt&&!img)return;
     const p=S.profile, k=myChatKey(p);
     if(!k||!_db)return;
-    const msg={id:'m'+Date.now(),from:'student',text:txt,img:img,ts:Date.now()};
+    const nowTs=Date.now();
+    const msg={id:'m'+nowTs,from:'student',text:txt,img:img,ts:nowTs};
     const cur=ui.chatData||{id:k,msgs:[],unreadAdmin:0};
-    const nextMsgs=[...(cur.msgs||[]),msg].slice(-60);
-    const payload={id:k,name:p.name||'Student',mobile:p.mobile||'',email:p.email||'',cls:p.cls||9,board:p.board||'bihar',lastMsg:txt||'🖼️ Photo',lastTs:msg.ts,unreadAdmin:(cur.unreadAdmin||0)+1,unreadStudent:0,msgs:nextMsgs};
+    let nextMsgs=[...(cur.msgs||[]),msg];
+    let lastTxt=txt||'🖼️ Photo', lastTs=nowTs, uAdm=(cur.unreadAdmin||0)+1;
+    if(txt&&!cur.blocked&&A&&A.autoReply!==false){
+      const q=txt.toLowerCase();
+      const qNumM=q.match(/^q\s*(\d+)$/)||q.match(/^(\d+)$/);
+      const qNum=qNumM?parseInt(qNumM[1],10):0;
+      const stop=new Set(['sir','madam','mam','please','pls','ka','ki','ke','ko','me','se','par','pe','hai','hain','ho','kya','ye','yeh','wo','woh','bhejo','send','answer','ans','chahiye','do','batao','btaiye','question']);
+      const kws=q.split(/[\s,?.!।]+/).filter(w=>w.length>=2&&!stop.has(w));
+      const prefKey=(p.board||'bihar')+'|'+(p.cls||9);
+      let best=null, bestScore=0;
+      const walkAuto=(fl,ck,subNm)=>{
+        (fl.items||[]).forEach((it,idx)=>{
+          const qNo=idx+1, tp=(it.type||'mcq').toLowerCase();
+          const hay=[it.q||'',it.ans||'',it.e||'',it.chapter||'',it.page?'page '+it.page:'',subNm,fl.name||'','q'+qNo].join(' ').toLowerCase();
+          let sc=0;
+          if(qNum>0&&(qNo===qNum||String(it.page||'')===String(qNum)))sc+=10;
+          if(q.length>=3&&hay.includes(q))sc+=8;
+          if(kws.length){const hCnt=kws.filter(w=>hay.includes(w)).length;if(hCnt>=Math.min(2,kws.length))sc+=hCnt*3;}
+          if(sc>0&&ck===prefKey)sc+=5;
+          if(sc>bestScore){
+            let ansTxt='';
+            if(tp==='mcq')ansTxt='Sahi Answer: '+((it.o||[])[it.a]||'')+(it.e?' ('+it.e+')':'');
+            else if(tp==='tick')ansTxt=(it.tick!==false?'✓ True / सही':'✗ False / गलत')+(it.e?' — '+it.e:'');
+            else if(tp==='match')ansTxt=(it.pairs||[]).map((pr,i)=>(i+1)+'. '+pr.l+' → '+pr.r).join('\n');
+            else if(tp==='pdf'||tp==='video')ansTxt=(it.videoUrl||'')+(it.ans?'\n'+it.ans:'');
+            else ansTxt=it.ans||'';
+            if(ansTxt||it.img){bestScore=sc;best={subNm,qNo,q:it.q||'',ans:ansTxt,img:it.img||''};}
+          }
+        });
+        (fl.folders||[]).forEach(sf=>walkAuto(sf,ck,subNm));
+      };
+      Object.entries(A.content||{}).forEach(([ck,subs])=>{(subs||[]).forEach(s=>{(s.folders||[]).forEach(fl=>walkAuto(fl,ck,s.name||''));});});
+      if(best&&bestScore>=8){
+        const rTxt=('🤖 Auto-Reply ('+best.subNm+' · Q'+best.qNo+')\n\n'+(best.q?('Q'+best.qNo+'. '+best.q+'\n\n'):'')+(best.ans?('Ans: '+best.ans):'')).trim();
+        const rMsg={id:'m'+(nowTs+1),from:'admin',auto:true,text:rTxt,img:best.img||'',ts:nowTs+1};
+        nextMsgs.push(rMsg);
+        lastTxt=rTxt||'🖼️ Photo'; lastTs=rMsg.ts;
+      }
+    }
+    nextMsgs=nextMsgs.slice(-60);
+    const payload={id:k,name:p.name||'Student',mobile:p.mobile||'',email:p.email||'',cls:p.cls||9,board:p.board||'bihar',lastMsg:lastTxt,lastTs:lastTs,unreadAdmin:uAdm,unreadStudent:0,msgs:nextMsgs};
     ui.chatData={...cur,...payload};
     ui.chatText='';ui.chatImg='';
     _db.collection('chats').doc(k).set(payload,{merge:true}).catch(()=>{});
