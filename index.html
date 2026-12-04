@@ -451,6 +451,15 @@ async function gjSha256(s){
   }catch(e){}
   return 'h_'+btoa(unescape(encodeURIComponent('gj-salt-2026:'+String(s||''))));
 }
+function trimChatMsgs(arr){
+  const list=(arr||[]).slice(-40).map(m=>({...m}));
+  while(list.length>1&&JSON.stringify(list).length>820000){
+    const idx=list.findIndex(m=>m.img);
+    if(idx>=0&&idx<list.length-1){list[idx].img='';if(!list[idx].text)list[idx].text='🖼️ Photo';}
+    else list.shift();
+  }
+  return list;
+}
 function myChatKey(p){if(!p)return '';return String(p.mobile||p.email||p.name||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');}
 function startChatListener(p){
   const k=myChatKey(p);
@@ -468,9 +477,9 @@ function startChatListener(p){
 function readChatImg(file){
   if(!file||!/^image\//.test(file.type))return;
   const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{
-    const maxD=720,k=Math.min(1,maxD/Math.max(img.width,img.height)),W=Math.round(img.width*k),H=Math.round(img.height*k);
+    const maxD=680,k=Math.min(1,maxD/Math.max(img.width,img.height)),W=Math.round(img.width*k),H=Math.round(img.height*k);
     const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);
-    ui.chatImg=c.toDataURL('image/jpeg',.72);render();};img.src=fr.result};fr.readAsDataURL(file);
+    ui.chatImg=c.toDataURL('image/jpeg',.68);render();};img.src=fr.result};fr.readAsDataURL(file);
 }
 function newSessionId(){
   let dev='';
@@ -1903,9 +1912,9 @@ function viewChat(){
     const isMe=(m.from==='student');
     const dt=m.ts?new Date(m.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';
     return `<div style="display:flex;flex-direction:column;align-items:${isMe?'flex-end':'flex-start'};gap:3px">
-     <div ${isMe?`data-stmsg="${esc(m.id)}"`:''} style="max-width:82%;padding:9px 12px;border-radius:16px;user-select:none;-webkit-user-select:none;${isMe?'background:var(--primary);color:#fff;border-bottom-right-radius:4px':'background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-bottom-left-radius:4px'}">
-      ${m.img?`<img src="${esc(m.img)}" alt="Chat image" data-act="viewimg" data-src="${esc(m.img)}" data-nm="gayan-jyoti-${m.ts||Date.now()}.jpg" style="max-width:100%;max-height:220px;border-radius:10px;display:block;margin-bottom:${m.text?'6px':'0'};background:#fff;cursor:pointer">`:''}
-      ${m.text?`<div style="white-space:pre-wrap;font-size:.94rem;line-height:1.45">${esc(m.text)}</div>`:''}
+     <div ${isMe?`data-stmsg="${esc(m.id)}"`:''} style="width:fit-content;max-width:78%;padding:${m.img?'5px':'9px 12px'};border-radius:16px;user-select:none;-webkit-user-select:none;${isMe?'background:var(--primary);color:#fff;border-bottom-right-radius:4px':'background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-bottom-left-radius:4px'}">
+      ${m.img?`<img src="${esc(m.img)}" alt="Chat image" data-act="viewimg" data-src="${esc(m.img)}" data-nm="gayan-jyoti-${m.ts||Date.now()}.jpg" style="width:auto;max-width:100%;max-height:320px;height:auto;border-radius:12px;display:block;margin-bottom:${m.text?'6px':'0'};cursor:pointer">`:''}
+      ${m.text?`<div style="white-space:pre-wrap;font-size:.94rem;line-height:1.45;${m.img?'padding:0 6px 4px':''}">${esc(m.text)}</div>`:''}
      </div>
      <span class="small muted" style="font-size:.7rem">${isMe?'You':'Teacher'}${dt?' · '+dt:''}</span>
     </div>`;
@@ -2105,13 +2114,13 @@ document.addEventListener('click',e=>{
       };
       Object.entries(ADM.content||{}).forEach(([ck,subs])=>{(subs||[]).forEach(s=>{(s.folders||[]).forEach(fl=>walkAuto(fl,ck,s.name||''));});});
       if(best&&bestScore>=8){
-        const rTxt=best.img&&!best.ans?'':((best.q?('Q'+best.qNo+'. '+best.q+'\n\n'):'')+(best.ans?('Ans: '+best.ans):'')).trim();
+        const rTxt=((best.q?('Q'+best.qNo+'. '+best.q):('Q'+best.qNo))+(best.ans?('\n\nAns: '+best.ans):'')).trim();
         const rMsg={id:'m'+(nowTs+1),from:'admin',auto:true,text:rTxt,img:best.img||'',ts:nowTs+1};
         nextMsgs.push(rMsg);
         lastTxt=rTxt||'🖼️ Photo'; lastTs=rMsg.ts;
       }
     }
-    nextMsgs=nextMsgs.slice(-60);
+    nextMsgs=trimChatMsgs(nextMsgs);
     const payload={id:k,name:p.name||'Student',mobile:p.mobile||'',email:p.email||'',cls:p.cls||9,board:p.board||'bihar',lastMsg:lastTxt,lastTs:lastTs,unreadAdmin:uAdm,unreadStudent:0,msgs:nextMsgs};
     ui.chatData={...cur,...payload};
     ui.chatText='';ui.chatImg='';
