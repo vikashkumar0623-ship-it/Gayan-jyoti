@@ -594,7 +594,7 @@ function initFirebaseStudent(){
           if(typeof v==='string'&&v.startsWith('@content:')){
             const docId=v.slice(9).replace(/[^a-zA-Z0-9_-]/g,'_');
             adm.content[ck]=[];
-            contentJobs.push(_db.collection('gayanContent').doc(docId).get().then(d=>{
+            contentJobs.push(_db.collection('gayan').doc('content_'+docId).get().then(d=>{
               if(d&&d.exists&&d.data()&&Array.isArray(d.data().subs))adm.content[ck]=d.data().subs;
             }).catch(()=>{}));
           }
@@ -618,7 +618,7 @@ function initFirebaseStudent(){
           return;
         }
         const uniq=Array.from(new Set(pending.map(x=>x[2])));
-        Promise.all(uniq.map(mid=>_db.collection('gayanMedia').doc(mid).get().then(d=>{
+        Promise.all(uniq.map(mid=>_db.collection('gayan').doc('media_'+mid).get().then(d=>{
           if(d&&d.exists&&d.data()&&d.data().d)_gjMediaMem[mid]=d.data().d;
         }).catch(()=>{}))).then(()=>{
           let any=contentJobs.length>0;
