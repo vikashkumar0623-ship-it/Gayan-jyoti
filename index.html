@@ -245,7 +245,9 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 .cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-height:122px;max-width:100%;border:0;border-radius:20px;padding:9px 10px 9px 12px;color:#fff;background:linear-gradient(135deg,#2563EB 0%,#3B82F6 45%,#F97316 100%);overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.22);min-width:0}
 .cover::after,.sj::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#1E3A8A 0%,#1D4ED8 45%,#C2410C 100%);clip-path:inset(calc(100% - var(--p)) 0 0 0);transition:clip-path .4s ease;pointer-events:none;z-index:0}
 .cover.has-img::after,.sj.has-img::after{display:none}
-.cover.has-img .ti,.cover.has-img .ft,.sj.has-img h2,.sj.has-img .ft{text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.cover.has-img>*,.sj.has-img>*{display:none !important}
+.cover.has-img{min-height:175px;aspect-ratio:16/10}
+.sj.has-img{min-height:145px;aspect-ratio:16/9}
 .cover>*,.sj>*{z-index:1}
 .cover:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
 .cover .mo{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center}
@@ -961,10 +963,28 @@ function canTopBack(){
   if(ui.edit||!S.profile||ui.loggedOut)return true;
   return ui.tab!=='home'||!!ui.subj||!!ui.book||!!ui.folder||!!ui.cat||!!ui.buyCourse||!!ui.test;
 }
+function getStudyCatHeader(){
+  const p=S.profile;
+  if(!p||ui.tab!=='study'||!ui.cat)return null;
+  const admSubs=admSubjectsFor(p.board,p.cls)||[];
+  const s=admSubs.find(x=>x.id===ui.subj);
+  if(!s)return {title:'',locked:false};
+  const bkId=ui.book||'bseb';
+  const fl=(s.folders||[]).find(x=>x.id===ui.folder&&((x.book||'bseb')===bkId))||(s.folders||[]).find(x=>x.id===ui.folder);
+  let curFl=fl;
+  if(curFl)(ui.subPath||[]).forEach(sfId=>{const nx=(curFl.folders||[]).find(x=>x.id===sfId);if(nx)curFl=nx;});
+  return {title:(curFl&&curFl.name)||(fl&&fl.name)||s.name||'',locked:isLangLocked(s.raw||s.id||s.name)};
+}
 function shell(body,withNav){
-  const p=S.profile, cb=canTopBack();
+  const p=S.profile, cb=canTopBack(), stHdr=getStudyCatHeader();
   const tabs=[['home','Home'],['study','Study'],['test','Test'],['rank','Rank'],['me','Profile']];
-  return `<div class="wrap"><header class="top"><div style="justify-self:start"><button class="topback" data-act="topback" aria-label="Back" ${cb?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M10 12h9"/></svg></button></div><div class="logo" style="justify-self:center">${LOGO}<span>Gayan Jyoti</span></div><div style="justify-self:end">${p?`<div style="display:flex;flex-direction:column;align-items:stretch;gap:4px">${ui.tab!=='chat'?`<button type="button" class="pill" data-act="openchat" style="justify-content:center;background:var(--primary);border-color:var(--primary);color:#fff;cursor:pointer">💬 Chat${(ui.chatData&&ui.chatData.unreadStudent)?`<span style="background:#EF4444;color:#fff;border-radius:99px;padding:0 6px;font-size:.72rem;font-weight:800;line-height:1.35">${ui.chatData.unreadStudent}</span>`:''}</button>`:''}<span class="pill num" style="justify-content:center">${ic("star")}${myPts()} pts</span></div>`:''}</div></header><main>${body}</main></div>`+
+  const centerHtml=stHdr
+    ?`<div style="justify-self:center;font-family:var(--display);font-weight:800;font-size:1.08rem;color:var(--ink);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stHdr.title)}</div>`
+    :`<div class="logo" style="justify-self:center">${LOGO}<span>Gayan Jyoti</span></div>`;
+  const rightHtml=stHdr
+    ?`<div style="justify-self:end">${stHdr.locked?'':`<button type="button" class="pill" style="cursor:pointer;border-color:var(--primary);color:var(--primary)" data-act="togglelang">🌐 ${ui.lang==='en'?'English':'हिन्दी'}</button>`}</div>`
+    :`<div style="justify-self:end">${p?`<div style="display:flex;flex-direction:column;align-items:stretch;gap:4px">${ui.tab!=='chat'?`<button type="button" class="pill" data-act="openchat" style="justify-content:center;background:var(--primary);border-color:var(--primary);color:#fff;cursor:pointer">💬 Chat${(ui.chatData&&ui.chatData.unreadStudent)?`<span style="background:#EF4444;color:#fff;border-radius:99px;padding:0 6px;font-size:.72rem;font-weight:800;line-height:1.35">${ui.chatData.unreadStudent}</span>`:''}</button>`:''}<span class="pill num" style="justify-content:center">${ic("star")}${myPts()} pts</span></div>`:''}</div>`;
+  return `<div class="wrap"><header class="top"><div style="justify-self:start"><button class="topback" data-act="topback" aria-label="Back" ${cb?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M10 12h9"/></svg></button></div>${centerHtml}${rightHtml}</header><main>${body}</main></div>`+
   (withNav?`<nav aria-label="Main menu"><div class="in">${tabs.map(([k,l])=>`<button data-act="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}</div></nav>`:'');
 }
 
@@ -1364,6 +1384,17 @@ function viewStudy(){
       const pct=catItems.length?Math.round(read/total*100):0;
       return `<button class="cover" style="--p:${pct}%" data-act="cat" data-v="${c.id}"><span class="mo" aria-hidden="true" style="font-size:1.6rem">${c.icon}</span><span class="bd">${esc(curFl.name)}</span><span class="ti">${esc(c.name)}</span><span class="ft num">${catItems.length?read+'/'+catItems.length+' read':'0 items'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
     }).join('')}</div></section>`:'';
+    const testSetsHtml=(!subFlds.length||allItems.length)?['mcq','tick'].map(cid=>{
+      const cObj=CATS.find(x=>x.id===cid);
+      if(!cObj||(ADM&&ADM.uiControls&&ADM.uiControls.cats&&ADM.uiControls.cats[cid]===false)||(curFl.hiddenCats&&curFl.hiddenCats[cid]))return '';
+      const cIts=allItems.filter(it=>normCat(it.type||'mcq')===cid);
+      if(!cIts.length)return '';
+      const tSets=Math.max(1,Math.ceil(cIts.length/10));
+      return `<section><div class="card" style="padding:12px"><h3 style="margin:0 0 8px;font-size:.98rem">${cObj.icon} ${esc(cObj.name)} Tests (${tSets})</h3><div style="display:flex;gap:7px;flex-wrap:wrap">${Array.from({length:tSets},(_,si)=>{
+        const _sk=cls+'|'+s.id+'|'+curFl.id+'|'+cid+'|'+si, _sc=S.setScores&&S.setScores[_sk];
+        return `<button class="chip" data-act="opencatset" data-c="${cid}" data-v="${si}" style="min-width:48px;height:46px;padding:4px 8px;border-radius:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-weight:800;${_sc?'background:var(--good);color:#fff;border-color:var(--good)':''}"><span style="font-size:.92rem">${si+1}</span>${_sc?`<span style="font-size:.7rem;font-weight:700;opacity:.95">${_sc.ok}/${_sc.tot}</span>`:''}</button>`;
+      }).join('')}</div></div></section>`;
+    }).join(''):'';
     return `<section><button class="link" data-act="backfolder">‹ ${(ui.subPath&&ui.subPath.length)?'Back':' '+esc(bkObj.name)+' chapters'}</button><h2>${esc(curFl.name)}</h2><p class="muted">${esc(s.name)} · ${esc(bkObj.name)}</p></section>${subHtml}${catHtml}`;
   }
 
@@ -1392,17 +1423,23 @@ function viewStudy(){
 
   const hi=(ui.lang!=='en'&&!isLangLocked(s.raw||s.id||s.name));
   const L=(en,h)=>hi?h:en;
-  const isQuizCat=(catObj.id==='mcq'||catObj.id==='tick')&&catItems.length>0;
-  const _tSets=isQuizCat?Math.max(1,Math.ceil(catItems.length/10)):0;
-  const _cSet=isQuizCat?Math.min(Math.max(0,ui.sqSet||0),_tSets-1):0;
-  const topBlock=isQuizCat
-    ?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="small muted" style="font-weight:700">${L('Test','टेस्ट')}:</span>${Array.from({length:_tSets},(_,si)=>{const _sk=cls+'|'+s.id+'|'+curFl.id+'|'+catObj.id+'|'+si,_sc=S.setScores&&S.setScores[_sk],_on=(si===_cSet);return `<button class="chip" data-act="sqset" data-v="${si}" aria-pressed="${_on}" style="min-width:48px;height:46px;padding:4px 8px;border-radius:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-weight:800;${_sc?('background:var(--good);color:#fff;border-color:var(--good);'+(_on?'box-shadow:0 0 0 2px #fff,0 0 0 4px var(--good)':'')):''}"><span style="font-size:.92rem">${si+1}</span>${_sc?`<span style="font-size:.7rem;font-weight:700;opacity:.95">${_sc.ok}/${_sc.tot}</span>`:''}</button>`;}).join('')}</div>`
-    :`<div class="sj${fl.cover?' has-img':''}" ${fl.cover?`style="background:url(${fl.cover}) center/cover no-repeat"`:''}><span class="wm" aria-hidden="true" style="font-size:4.5rem">${catObj.icon}</span><span class="bd">${esc(s.name)} · ${esc(bkObj.name)} · ${esc(fl.name)}</span><h2>${esc(catObj.name)}</h2><span class="ft num">${catItems.length?readN+'/'+catItems.length+' read':'0 items'}<span class="pbar"><i style="width:${pct}%"></i></span></span></div>`;
-  return `<div class="sjw${ui.anim?' anim':''}" style="--p:${pct}%;padding-bottom:88px"><section><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="link" data-act="backcat">‹ ${esc(fl.name)}</button>${!isLangLocked(s.raw||s.id||s.name)?`<button class="pill" style="cursor:pointer;border-color:var(--primary);color:var(--primary)" data-act="togglelang">🌐 ${ui.lang==='en'?'English':'हिन्दी'}</button>`:''}</div>
-  ${topBlock}</section>
+  return `<div class="sjw${ui.anim?' anim':''}" style="--p:${pct}%;padding-bottom:88px">
   ${(()=>{
     if((catObj.id==='mcq'||catObj.id==='tick')&&catItems.length){
       const setSize=10, totalSets=Math.max(1,Math.ceil(catItems.length/setSize));
+      if(ui.sqSet===null||ui.sqSet===undefined){
+        return `<section><div class="card" style="padding:14px">
+         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
+          <h3 style="margin:0;font-size:1.05rem">${catObj.icon} ${esc(catObj.name)}</h3>
+          <span class="pill on">${L('Total','कुल')}: ${catItems.length} ${L('Qs','प्रश्न')} · ${totalSets} ${L('Tests','टेस्ट')}</span>
+         </div>
+         <div style="display:flex;gap:8px;flex-wrap:wrap">${Array.from({length:totalSets},(_,si)=>{
+           const _sk=cls+'|'+s.id+'|'+curFl.id+'|'+catObj.id+'|'+si, _sc=S.setScores&&S.setScores[_sk];
+           const _cnt=Math.min(setSize,catItems.length-si*setSize);
+           return `<button class="chip" data-act="sqset" data-v="${si}" style="min-width:54px;height:50px;padding:4px 10px;border-radius:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-weight:800;${_sc?'background:var(--good);color:#fff;border-color:var(--good)':''}"><span style="font-size:.95rem">${si+1}</span><span style="font-size:.68rem;font-weight:700;opacity:${_sc?'.95':'.7'}">${_sc?(_sc.ok+'/'+_sc.tot):(_cnt+' Qs')}</span></button>`;
+         }).join('')}</div>
+        </div></section><div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">${L('‹ Folders','‹ फ़ोल्डर')}</button></div></div>`;
+      }
       const curSet=Math.min(Math.max(0,ui.sqSet||0),totalSets-1);
       const setItems=catItems.slice(curSet*setSize,(curSet+1)*setSize);
       const hasNextSet=(curSet+1<totalSets);
@@ -1451,14 +1488,31 @@ function viewStudy(){
       const isLast=(qi===setItems.length-1);
       const modalHtml=(res&&!res.showAnalysis)?`<div style="position:fixed;inset:0;z-index:999;background:rgba(15,31,75,.65);display:flex;align-items:center;justify-content:center;padding:18px" role="dialog" aria-modal="true"><div class="card pay-ok" style="max-width:340px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.35)"><div class="pay-chk" style="width:58px;height:58px;font-size:1.8rem">🎉</div><h2>${L('Test Submitted!','टेस्ट सबमिट हो गया!')}</h2><p class="muted">${L('Score','स्कोर')}: <b>${res.ok} / ${res.total}</b> · ${L('Points','अंक')}: <b style="color:var(--good)">+${res.pts} pts</b></p><div class="ok-note" style="width:100%;display:flex;justify-content:space-around"><span>✓ ${L('Right','सही')}: <b>${res.ok}</b></span><span>✗ ${L('Wrong','गलत')}: <b>${res.wrong}</b></span><span>⏭ ${L('Skip','छोड़े')}: <b>${res.skip}</b></span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%"><button class="btn ghost" data-act="sqanalysis">${L('Analysis ›','विश्लेषण ›')}</button>${hasNextSet?`<button class="btn" data-act="sqnextset">${L('Next 10 Qs ›','अगले 10 प्रश्न ›')}</button>`:`<button class="btn" data-act="sqok">${L('OK','ठीक है')}</button>`}</div></div></div>`:'';
       return `<section><div class="q" style="gap:10px">
-       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill">${L('Q','प्रश्न')} ${qi+1} / ${setItems.length}</span>${totalSets>1?`<span class="pill on">Test ${curSet+1} / ${totalSets}</span>`:''}${(()=>{const _pm=!it.page&&it.e?String(it.e).match(/(?:पृष्ठ|page|pg)\s*[:.-]?\s*(\d+)/i):null;const _pv=it.page||(_pm?_pm[1]:'');return _pv?`<span class="pill off">📄 ${L('Page','पेज')}: ${esc(_pv)}</span>`:'';})()}</div>
+       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill">${L('Q','प्रश्न')} ${qi+1} / ${setItems.length}</span>${(()=>{const _pm=!it.page&&it.e?String(it.e).match(/(?:पृष्ठ|page|pg)\s*[:.-]?\s*(\d+)/i):null;const _pv=it.page||(_pm?_pm[1]:'');return _pv?`<span class="pill off">📄 ${L('Page','पेज')}: ${esc(_pv)}</span>`:'';})()}</div>
        ${it.q?`<p style="font-size:1.02rem"><b>${esc(trText(it.q,ui.lang))}</b></p>`:""}${it.img?`<img src="${esc(it.img)}" alt="Question image" data-act="viewimg" data-src="${esc(it.img)}" data-nm="gayan-jyoti-q.jpg" style="width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line)">`:""}
        <div style="display:flex;flex-direction:column;gap:8px">${optsHtml}</div>
       </div></section>
       <div class="actbar"><div class="in"><button class="btn ghost" data-act="sqprev" ${qi<=0?'disabled':''}>${L('‹ Previous','‹ पिछला')}</button>${isLast?`<button class="btn" style="background:var(--good);box-shadow:0 3px 0 #0B5D2A" data-act="sqsubmit" data-s="${esc(s.id)}" data-f="${esc(curFl.id)}" data-c="${esc(catObj.id)}">${L('Submit Test ✓','टेस्ट सबमिट करें ✓')}</button>`:`<button class="btn" data-act="sqnext">${L('Save & Next ›','सेव और अगला ›')}</button>`}</div></div>
       ${modalHtml}`;
     }
-    if((catObj.id==='short'||catObj.id==='long'||catObj.id==='theory'||catObj.id==='img')&&catItems.length){
+    if(catObj.id==='theory'&&catItems.length){
+      return `<section><div class="qs">${catItems.map(({it,idx},dispIdx)=>{
+        const key=cls+'|'+s.id+'|'+fl.id+'|'+idx, open=(ui.open===idx), read=!!S.studied[key];
+        return `<div class="q" style="padding:0;overflow:hidden;${read?'border-color:var(--good);background:#ECFDF5':''}">
+         <button type="button" data-act="toggletheory" data-i="${idx}" data-k="${esc(key)}" aria-expanded="${open}" style="width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:0;background:transparent;text-align:left;cursor:pointer;color:inherit">
+          <span style="flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.86rem;${read?'background:var(--good);color:#fff':'background:var(--soft);color:var(--primary);border:1.5px solid var(--line)'}">${dispIdx+1}</span>
+          <span style="flex:1;min-width:0;font-weight:700;font-size:.98rem;line-height:1.35;color:${read?'#065F46':'var(--ink)'}">${esc(trText(it.q||it.chapter||('Topic '+(dispIdx+1)),ui.lang))}</span>
+          ${it.page?`<span class="pill off" style="flex:none;font-size:.7rem">${L('Pg','पेज')} ${esc(it.page)}</span>`:''}
+          <span style="flex:none;font-size:1rem;color:var(--muted)">${open?'▲':'▼'}</span>
+         </button>
+         ${open?`<div style="padding:0 12px 12px;border-top:1px solid ${read?'#A7F3D0':'var(--line)'}">
+          ${it.img?`<img src="${esc(it.img)}" alt="Theory image" data-act="viewimg" data-src="${esc(it.img)}" data-nm="gayan-jyoti-theory.jpg" style="width:auto;max-width:100%;max-height:320px;height:auto;border-radius:10px;display:block;margin:10px auto 6px;cursor:pointer">`:''}
+          ${it.ans?`<div class="one" style="white-space:pre-line;margin-top:8px"><b>Ans:</b> ${esc(trText(it.ans,ui.lang))}</div>`:''}
+         </div>`:''}
+        </div>`;
+      }).join('')}</div></section><div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">${L('‹ Folders','‹ फ़ोल्डर')}</button>${nextSec?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`:(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="finishback">Completed ✓</button>`)}</div></div>`;
+    }
+    if((catObj.id==='short'||catObj.id==='long'||catObj.id==='img')&&catItems.length){
       const qi=Math.min(Math.max(0,ui.sqIdx||0),catItems.length-1);
       const {it,idx}=catItems[qi], key=cls+'|'+s.id+'|'+fl.id+'|'+idx, isLast=(qi===catItems.length-1);
       if(!S.studied[key]){S.studied[key]=1;S.studiedOn[key]=dk();markDay();save();}
@@ -2068,7 +2122,10 @@ document.addEventListener('click',e=>{
       return;
     }
     if(ui.tab==='study'){
-      if(ui.cat){awardStudyTime();ui.cat=null;ui.open=null;ui.qOpenAt=0;return render();}
+      if(ui.cat){
+        if((ui.cat==='mcq'||ui.cat==='tick')&&ui.sqSet!==null&&ui.sqSet!==undefined){awardStudyTime();ui.sqSet=null;ui.sqRes=null;ui.sqAns={};ui.sqIdx=0;ui.qOpenAt=0;return render();}
+        awardStudyTime();ui.cat=null;ui.sqSet=null;ui.open=null;ui.qOpenAt=0;return render();
+      }
       if(ui.subPath&&ui.subPath.length){ui.subPath.pop();return render();}
       if(ui.folder){ui.folder=null;ui.subPath=[];ui.payStep=0;ui.payState=null;return render();}
       if(ui.book){ui.book=null;return render();}
@@ -2193,8 +2250,15 @@ document.addEventListener('click',e=>{
   if(a==='backbook'){ui.book=null;ui.folder=null;ui.cat=null;ui.open=null;return render()}
   if(a==='folder'){ui.folder=v;ui.subPath=[];ui.cat=null;ui.payStep=0;ui.payState=null;ui.open=null;ui.anim=true;return render()}
   if(a==='opensub'){ui.subPath=[...(ui.subPath||[]),v];ui.cat=null;ui.open=null;ui.anim=true;return render()}
-  if(a==='cat'){ui.cat=v;ui.sqSet=0;ui.sqIdx=0;ui.sqAns={};ui.sqRes=null;ui.open=null;ui.anim=true;return render()}
+  if(a==='opencatset'){ui.cat=b.dataset.c;ui.sqSet=+v;ui.sqIdx=0;ui.sqAns={};ui.sqRes=null;ui.sqFilter='all';ui.open=null;ui.anim=true;try{window.scrollTo(0,0);}catch(ex){}return render()}
+  if(a==='cat'){ui.cat=v;ui.sqSet=(v==='mcq'||v==='tick')?null:0;ui.sqIdx=0;ui.sqAns={};ui.sqRes=null;ui.open=null;ui.anim=true;return render()}
   if(a==='sqpick'){ui.sqAns=ui.sqAns||{};ui.sqAns[+b.dataset.i]=+b.dataset.o;return render()}
+  if(a==='toggletheory'){
+    const idx=+b.dataset.i, k=b.dataset.k;
+    ui.open=(ui.open===idx)?null:idx;
+    if(k&&!S.studied[k]){S.studied[k]=1;S.studiedOn[k]=dk();markDay();save();}
+    return render();
+  }
   if(a==='sqprev'){ui.sqIdx=Math.max(0,(ui.sqIdx||0)-1);return render()}
   if(a==='sqnext'){ui.sqIdx=(ui.sqIdx||0)+1;return render()}
   if(a==='sqfinishnext'){const k=b.dataset.k;if(k){S.studied[k]=1;S.studiedOn[k]=dk();markDay();save();}ui.sqIdx=(ui.sqIdx||0)+1;try{window.scrollTo(0,0);}catch(ex){}return render()}
@@ -2229,7 +2293,7 @@ document.addEventListener('click',e=>{
     ui.sqRes={ok,wrong,skip,total:items.length,pts,showAnalysis:false};
     return render();
   }
-  if(a==='backcat'){awardStudyTime();ui.cat=null;ui.open=null;ui.qOpenAt=0;return render()}
+  if(a==='backcat'){awardStudyTime();ui.cat=null;ui.sqSet=null;ui.open=null;ui.qOpenAt=0;return render()}
     if(a==='backfolder'){if(b.dataset.finish){ui.payState=null;return render();}if(ui.subPath&&ui.subPath.length){ui.subPath.pop();return render();}ui.folder=null;ui.subPath=[];ui.cat=null;ui.open=null;ui.payState=null;ui.payStep=0;return render()}
   if(a==='startpay'){ui.payStep=1;return render()}
   if(a==='backpay'){ui.payStep=0;return render()}
