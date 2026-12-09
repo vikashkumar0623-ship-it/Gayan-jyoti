@@ -569,48 +569,65 @@ function initFirebaseStudent(){
       }
     }).catch(()=>{});}
     const _gjMediaMem={};
-    const _walkAdmMedia=(content,fn)=>{
-      if(!content||typeof content!=='object')return;
-      Object.values(content).forEach(clsMap=>{
-        if(!clsMap||typeof clsMap!=='object')return;
-        Object.values(clsMap).forEach(subs=>{
-          if(!Array.isArray(subs))return;
-          subs.forEach(s=>{
-            if(!s)return;
-            fn(s,'cover');
-            const walkF=arr=>(arr||[]).forEach(fl=>{
-              if(!fl)return;
-              fn(fl,'cover');
-              (fl.items||[]).forEach(it=>{if(it){fn(it,'img');fn(it,'videoUrl');}});
-              walkF(fl.folders);
-            });
-            walkF(s.folders);
-          });
-        });
+    const _walkAdmMedia=(root,fn)=>{
+      if(!root||typeof root!=='object')return;
+      if(Array.isArray(root)){
+        for(let i=0;i<root.length;i++){
+          const v=root[i];
+          if(typeof v==='string')fn(root,i);
+          else if(v&&typeof v==='object')_walkAdmMedia(v,fn);
+        }
+        return;
+      }
+      Object.keys(root).forEach(k=>{
+        const v=root[k];
+        if(typeof v==='string')fn(root,k);
+        else if(v&&typeof v==='object')_walkAdmMedia(v,fn);
       });
     };
     const _resolveAdmMedia=adm=>{
-      if(!_db||!adm||!adm.content)return;
-      const pending=[];
-      _walkAdmMedia(adm.content,(obj,k)=>{
-        const v=obj[k];
-        if(typeof v==='string'&&v.startsWith('@media:')){
-          const mid=v.slice(7);
-          if(_gjMediaMem[mid])obj[k]=_gjMediaMem[mid];
-          else{obj[k]='';pending.push([obj,k,mid]);}
+      if(!_db||!adm)return;
+      const contentJobs=[];
+      if(adm.content&&typeof adm.content==='object'){
+        Object.keys(adm.content).forEach(ck=>{
+          const v=adm.content[ck];
+          if(typeof v==='string'&&v.startsWith('@content:')){
+            const docId=v.slice(9).replace(/[^a-zA-Z0-9_-]/g,'_');
+            adm.content[ck]=[];
+            contentJobs.push(_db.collection('gayanContent').doc(docId).get().then(d=>{
+              if(d&&d.exists&&d.data()&&Array.isArray(d.data().subs))adm.content[ck]=d.data().subs;
+            }).catch(()=>{}));
+          }
+        });
+      }
+      Promise.all(contentJobs).then(()=>{
+        const pending=[];
+        _walkAdmMedia(adm,(obj,k)=>{
+          const v=obj[k];
+          if(typeof v==='string'&&v.startsWith('@media:')){
+            const mid=v.slice(7);
+            if(_gjMediaMem[mid])obj[k]=_gjMediaMem[mid];
+            else{obj[k]='';pending.push([obj,k,mid]);}
+          }
+        });
+        if(!pending.length){
+          if(contentJobs.length){
+            try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(ADM));}catch(e){}
+            if(typeof render==='function')render();
+          }
+          return;
         }
-      });
-      if(!pending.length)return;
-      const uniq=Array.from(new Set(pending.map(x=>x[2])));
-      Promise.all(uniq.map(mid=>_db.collection('gayanMedia').doc(mid).get().then(d=>{
-        if(d&&d.exists&&d.data()&&d.data().d)_gjMediaMem[mid]=d.data().d;
-      }).catch(()=>{}))).then(()=>{
-        let any=false;
-        pending.forEach(([obj,k,mid])=>{if(_gjMediaMem[mid]){obj[k]=_gjMediaMem[mid];any=true;}});
-        if(any){
-          try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(ADM));}catch(e){}
-          if(typeof render==='function')render();
-        }
+        const uniq=Array.from(new Set(pending.map(x=>x[2])));
+        Promise.all(uniq.map(mid=>_db.collection('gayanMedia').doc(mid).get().then(d=>{
+          if(d&&d.exists&&d.data()&&d.data().d)_gjMediaMem[mid]=d.data().d;
+        }).catch(()=>{}))).then(()=>{
+          let any=contentJobs.length>0;
+          pending.forEach(([obj,k,mid])=>{if(_gjMediaMem[mid]){obj[k]=_gjMediaMem[mid];any=true;}});
+          if(any){
+            try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(ADM));}catch(e){}
+            if(typeof render==='function')render();
+          }
+        });
       });
     };
     const _applyAdmDoc=doc=>{if(doc&&!doc.exists){_fbAdmStat='empty';if(typeof render==='function')render();return;}
