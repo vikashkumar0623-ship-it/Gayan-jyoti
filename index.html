@@ -1433,10 +1433,19 @@ function viewStudy(){
           <h3 style="margin:0;font-size:1.05rem">${catObj.icon} ${esc(catObj.name)}</h3>
           <span class="pill on">${L('Total','कुल')}: ${catItems.length} ${L('Qs','प्रश्न')} · ${totalSets} ${L('Tests','टेस्ट')}</span>
          </div>
-         <div style="display:flex;gap:8px;flex-wrap:wrap">${Array.from({length:totalSets},(_,si)=>{
+         <div style="display:flex;flex-direction:column;gap:8px">${Array.from({length:totalSets},(_,si)=>{
            const _sk=cls+'|'+s.id+'|'+curFl.id+'|'+catObj.id+'|'+si, _sc=S.setScores&&S.setScores[_sk];
            const _cnt=Math.min(setSize,catItems.length-si*setSize);
-           return `<button class="chip" data-act="sqset" data-v="${si}" style="min-width:54px;height:50px;padding:4px 10px;border-radius:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-weight:800;${_sc?'background:var(--good);color:#fff;border-color:var(--good)':''}"><span style="font-size:.95rem">${si+1}</span><span style="font-size:.68rem;font-weight:700;opacity:${_sc?'.95':'.7'}">${_sc?(_sc.ok+'/'+_sc.tot):(_cnt+' Qs')}</span></button>`;
+           return `<button type="button" data-act="sqset" data-v="${si}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid ${_sc?'var(--good)':'var(--line)'};background:${_sc?'#ECFDF5':'#fff'};color:var(--ink);cursor:pointer;text-align:left">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+             <span style="flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.92rem;${_sc?'background:var(--good);color:#fff':'background:var(--soft);color:var(--primary);border:1.5px solid var(--line)'}">${si+1}</span>
+             <div style="min-width:0">
+              <div style="font-weight:800;font-size:.96rem;color:${_sc?'#065F46':'var(--ink)'}">${L('Test','टेस्ट')} ${si+1}</div>
+              <div class="small muted">${_cnt} ${L('Questions','प्रश्न')}</div>
+             </div>
+            </div>
+            <span class="pill" style="flex:none;${_sc?'background:var(--good);color:#fff;border-color:var(--good)':'background:var(--soft);color:var(--primary);border-color:var(--line)'}">${_sc?(_sc.ok+'/'+_sc.tot+' ✓'):L('Start ›','शुरू करें ›')}</span>
+           </button>`;
          }).join('')}</div>
         </div></section><div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">${L('‹ Folders','‹ फ़ोल्डर')}</button></div></div>`;
       }
