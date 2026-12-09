@@ -568,11 +568,57 @@ function initFirebaseStudent(){
         handleGoogleUser(r.user);
       }
     }).catch(()=>{});}
+    const _gjMediaMem={};
+    const _walkAdmMedia=(content,fn)=>{
+      if(!content||typeof content!=='object')return;
+      Object.values(content).forEach(clsMap=>{
+        if(!clsMap||typeof clsMap!=='object')return;
+        Object.values(clsMap).forEach(subs=>{
+          if(!Array.isArray(subs))return;
+          subs.forEach(s=>{
+            if(!s)return;
+            fn(s,'cover');
+            const walkF=arr=>(arr||[]).forEach(fl=>{
+              if(!fl)return;
+              fn(fl,'cover');
+              (fl.items||[]).forEach(it=>{if(it){fn(it,'img');fn(it,'videoUrl');}});
+              walkF(fl.folders);
+            });
+            walkF(s.folders);
+          });
+        });
+      });
+    };
+    const _resolveAdmMedia=adm=>{
+      if(!_db||!adm||!adm.content)return;
+      const pending=[];
+      _walkAdmMedia(adm.content,(obj,k)=>{
+        const v=obj[k];
+        if(typeof v==='string'&&v.startsWith('@media:')){
+          const mid=v.slice(7);
+          if(_gjMediaMem[mid])obj[k]=_gjMediaMem[mid];
+          else{obj[k]='';pending.push([obj,k,mid]);}
+        }
+      });
+      if(!pending.length)return;
+      const uniq=Array.from(new Set(pending.map(x=>x[2])));
+      Promise.all(uniq.map(mid=>_db.collection('gayanMedia').doc(mid).get().then(d=>{
+        if(d&&d.exists&&d.data()&&d.data().d)_gjMediaMem[mid]=d.data().d;
+      }).catch(()=>{}))).then(()=>{
+        let any=false;
+        pending.forEach(([obj,k,mid])=>{if(_gjMediaMem[mid]){obj[k]=_gjMediaMem[mid];any=true;}});
+        if(any){
+          try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(ADM));}catch(e){}
+          if(typeof render==='function')render();
+        }
+      });
+    };
     const _applyAdmDoc=doc=>{if(doc&&!doc.exists){_fbAdmStat='empty';if(typeof render==='function')render();return;}
       if(doc&&doc.exists){
         const d=doc.data();
         if(d&&d.districts){
           ADM=d;_lastSchKey='';_lastPeerKey='';
+          _resolveAdmMedia(ADM);
           try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}
           applyAdminGeo();
           if(typeof render==='function')render();
