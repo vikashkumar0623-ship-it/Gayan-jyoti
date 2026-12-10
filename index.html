@@ -550,6 +550,7 @@ function initFirebaseStudent(){
     if(typeof firebase==='undefined'){_fbAdmStat='no-firebase';return;}
     if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
     _db=firebase.firestore();
+    try{_db.settings({experimentalAutoDetectLongPolling:true});}catch(e){}
     if(S&&S.profile&&!ui.loggedOut){
       if(S.profile.pin&&!S.profile.pinHash){gjSha256(S.profile.pin).then(h=>{S.profile.pinHash=h;save();syncToServer(true);});}
       else{syncToServer(true);}
