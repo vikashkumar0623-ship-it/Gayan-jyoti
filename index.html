@@ -1287,11 +1287,12 @@ function ytEmbedUrl(u){
   return 'https://www.youtube.com/embed/'+id+'?controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1'+orig;
 }
 window._gjVidInit=function(pid){
-  const fr=document.getElementById('vidf-'+pid);
-  if(!fr||!fr.contentWindow)return;
-  try{
-    fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:'vidf-'+pid}),'*');
-  }catch(e){}
+  const send=()=>{
+    const fr=document.getElementById('vidf-'+pid);
+    if(!fr||!fr.contentWindow)return;
+    try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:'vidf-'+pid}),'*');}catch(e){}
+  };
+  send();setTimeout(send,600);setTimeout(send,1600);
 };
 window._gjVidCmd=function(pid,cmd,args){
   const fr=document.getElementById('vidf-'+pid);
@@ -1308,8 +1309,10 @@ window._gjVidSync=function(pid,st){
   wrap.dataset.playing=playing?'1':'0';
   const btn=document.getElementById('vidb-'+pid);
   const ov=document.getElementById('vido-'+pid);
+  const cov=document.getElementById('vidcov-'+pid);
   if(btn)btn.textContent=playing?'⏸ Pause':'▶ Play';
   if(ov)ov.style.opacity=playing?'0':'1';
+  if(cov)cov.style.opacity=playing?'0':'1';
 };
 if(!window._gjVidMsgBound){
   window._gjVidMsgBound=true;
@@ -1700,11 +1703,12 @@ function viewStudy(){
         </div>
        </div>
       </div>`:em?`<div id="vidw-${pid}" data-playing="0" data-muted="0" oncontextmenu="return false" style="border-radius:14px;overflow:hidden;background:#0F172A;user-select:none;-webkit-user-select:none;border:1.5px solid var(--line)">
-       <div style="position:relative;padding-top:56.25%;background:#000">
+       <div style="position:relative;padding-top:56.25%;background:#0F172A">
         <iframe id="vidf-${pid}" src="${esc(em)}" onload="window._gjVidInit('${pid}')" title="${esc(it.q||'Class Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
-        <div style="position:absolute;top:0;left:0;right:0;height:56px;z-index:4;pointer-events:auto;background:linear-gradient(180deg,#0F172A 0%,rgba(15,23,42,.92) 72%,transparent 100%);display:flex;align-items:center;padding:0 12px"><span style="color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.2px">🎓 Gayan Jyoti Video</span></div>
+        <div id="vidcov-${pid}" style="position:absolute;inset:0;z-index:2;pointer-events:none;background:#0F172A url('https://i.ytimg.com/vi/${esc(vidId)}/hqdefault.jpg') center/cover no-repeat;transition:opacity .25s"></div>
+        <div style="position:absolute;top:0;left:0;right:0;height:24%;min-height:42px;z-index:4;pointer-events:auto;background:linear-gradient(180deg,#0F172A 0%,#0F172A 72%,rgba(15,23,42,0) 100%);display:flex;align-items:flex-start;padding:10px 12px"><span style="color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.2px">🎓 Gayan Jyoti Video</span></div>
         <div id="vido-${pid}" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:68px;height:68px;border-radius:50%;background:rgba(37,99,235,.94);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.55rem;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .2s">▶</div>
-        <div style="position:absolute;bottom:0;left:0;right:0;height:44px;z-index:4;pointer-events:auto;background:linear-gradient(0deg,rgba(15,23,42,.96) 0%,rgba(15,23,42,.6) 68%,transparent 100%)"></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:26%;min-height:46px;z-index:4;pointer-events:auto;background:linear-gradient(0deg,#0F172A 0%,#0F172A 76%,rgba(15,23,42,0) 100%)"></div>
        </div>
        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#0F172A;color:#fff">
         <button type="button" id="vidb-${pid}" onclick="window._gjVidToggle('${pid}')" style="border:0;background:var(--primary);color:#fff;font-weight:800;font-size:.82rem;padding:6px 14px;border-radius:8px;cursor:pointer">▶ Play</button>
