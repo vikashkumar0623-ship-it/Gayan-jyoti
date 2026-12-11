@@ -1,6 +1,9 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
-.gj-vid-wrap:fullscreen,.gj-vid-wrap:-webkit-full-screen{width:100vw!important;height:100vh!important;border-radius:0!important;border:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;background:#000!important}
-.gj-vid-wrap:fullscreen .gj-vid-stage,.gj-vid-wrap:-webkit-full-screen .gj-vid-stage{flex:1!important;padding-top:0!important;height:100%!important}
+.gj-vid-wrap:fullscreen,.gj-vid-wrap:-webkit-full-screen,.gj-vid-wrap.gj-vid-land{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100dvh!important;height:100vh!important;border-radius:0!important;border:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;background:#000!important}
+.gj-vid-wrap:fullscreen .gj-vid-stage,.gj-vid-wrap:-webkit-full-screen .gj-vid-stage,.gj-vid-wrap.gj-vid-land .gj-vid-stage{flex:1!important;min-height:0!important;padding-top:0!important;width:100%!important;height:100%!important}
+.gj-vid-wrap:fullscreen .gj-vid-top,.gj-vid-wrap:-webkit-full-screen .gj-vid-top,.gj-vid-wrap.gj-vid-land .gj-vid-top{max-height:44px!important;padding:6px 12px!important}
+.gj-vid-wrap:fullscreen .gj-vid-bot,.gj-vid-wrap:-webkit-full-screen .gj-vid-bot,.gj-vid-wrap.gj-vid-land .gj-vid-bot{max-height:44px!important}
+.gj-vid-wrap:fullscreen .gj-vid-bar,.gj-vid-wrap:-webkit-full-screen .gj-vid-bar,.gj-vid-wrap.gj-vid-land .gj-vid-bar{padding:4px 10px!important;gap:4px!important}
 </style></head><body>
 <title>Gayan Jyoti</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -12,11 +15,13 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;600;700&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
 <style>
 /* Layout: one-column phone app, sticky top bar, fixed bottom tab bar.
@@ -590,65 +595,93 @@ function initFirebaseStudent(){
         else if(v&&typeof v==='object')_walkAdmMedia(v,fn);
       });
     };
-    const _resolveAdmMedia=adm=>{
+    const _resolveMediaList=(root,onDone)=>{
+      const pending=[];
+      _walkAdmMedia(root,(obj,k)=>{
+        const v=obj[k];
+        if(typeof v==='string'&&v.startsWith('@media:')){
+          const mid=v.slice(7);
+          if(_gjMediaMem[mid])obj[k]=_gjMediaMem[mid];
+          else{obj[k]='';pending.push([obj,k,mid]);}
+        }
+      });
+      if(!pending.length){if(onDone)onDone(false);return;}
+      const uniq=Array.from(new Set(pending.map(x=>x[2])));
+      Promise.all(uniq.map(mid=>_db.collection('gayan').doc('media_'+mid).get().then(d=>{
+        if(d&&d.exists&&d.data()&&d.data().d)_gjMediaMem[mid]=d.data().d;
+      }).catch(()=>{}))).then(()=>{
+        let any=false;
+        pending.forEach(([obj,k,mid])=>{if(_gjMediaMem[mid]){obj[k]=_gjMediaMem[mid];any=true;}});
+        if(onDone)onDone(any);
+      });
+    };
+    window._gjContentRefs=window._gjContentRefs||{};
+    window._gjContentLoaded=window._gjContentLoaded||{};
+    const _matchCls=(ck,myCls)=>!!myCls&&(ck===myCls||ck.indexOf(myCls+'|')===0||ck.indexOf('|'+myCls)>-1);
+    const _loadClassKeys=(adm,myCls,prevAdm)=>{
+      if(!_db||!adm||!adm.content||!myCls)return;
+      const jobs=[];
+      Object.keys(window._gjContentRefs).forEach(ck=>{
+        if(!_matchCls(ck,myCls)||window._gjContentLoaded[ck])return;
+        const docId=window._gjContentRefs[ck];
+        window._gjContentLoaded[ck]='loading';
+        if(prevAdm&&prevAdm.content&&Array.isArray(prevAdm.content[ck])&&(!adm.content[ck]||!adm.content[ck].length)){
+          adm.content[ck]=prevAdm.content[ck];
+        }
+        jobs.push(_db.collection('gayan').doc('content_'+docId).get().then(d=>{
+          window._gjContentLoaded[ck]=true;
+          if(d&&d.exists&&d.data()&&Array.isArray(d.data().subs)){
+            adm.content[ck]=d.data().subs;
+          }
+        }).catch(()=>{window._gjContentLoaded[ck]=false;}));
+      });
+      if(!jobs.length)return;
+      Promise.all(jobs).then(()=>{
+        const targets=[];
+        Object.keys(adm.content).forEach(ck=>{if(_matchCls(ck,myCls))targets.push(adm.content[ck]);});
+        if(Array.isArray(adm.courses))targets.push(adm.courses);
+        Promise.all(targets.map(t=>new Promise(res=>_resolveMediaList(t,()=>res())))).then(()=>{
+          try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(ADM));}catch(e){}
+          if(typeof render==='function')render();
+        });
+      });
+    };
+    window._gjEnsureClassContent=cls=>{if(ADM&&cls)_loadClassKeys(ADM,String(cls),null);};
+    const _resolveAdmMedia=(adm,prevAdm)=>{
       if(!_db||!adm)return;
-      const contentJobs=[];
+      const myCls=(S&&S.profile&&S.profile.cls)?String(S.profile.cls):'';
+      window._gjContentRefs={};
+      window._gjContentLoaded={};
       if(adm.content&&typeof adm.content==='object'){
         Object.keys(adm.content).forEach(ck=>{
           const v=adm.content[ck];
           if(typeof v==='string'&&v.startsWith('@content:')){
-            const docId=v.slice(9).replace(/[^a-zA-Z0-9_-]/g,'_');
-            adm.content[ck]=[];
-            contentJobs.push(_db.collection('gayan').doc('content_'+docId).get().then(d=>{
-              if(d&&d.exists&&d.data()&&Array.isArray(d.data().subs))adm.content[ck]=d.data().subs;
-            }).catch(()=>{}));
+            window._gjContentRefs[ck]=v.slice(9).replace(/[^a-zA-Z0-9_-]/g,'_');
+            adm.content[ck]=(prevAdm&&prevAdm.content&&Array.isArray(prevAdm.content[ck]))?prevAdm.content[ck]:[];
           }
         });
       }
-      Promise.all(contentJobs).then(()=>{
-        const pending=[];
-        _walkAdmMedia(adm,(obj,k)=>{
-          const v=obj[k];
-          if(typeof v==='string'&&v.startsWith('@media:')){
-            const mid=v.slice(7);
-            if(_gjMediaMem[mid])obj[k]=_gjMediaMem[mid];
-            else{obj[k]='';pending.push([obj,k,mid]);}
-          }
-        });
-        if(!pending.length){
-          if(contentJobs.length){
-            try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(ADM));}catch(e){}
-            if(typeof render==='function')render();
-          }
-          return;
-        }
-        const uniq=Array.from(new Set(pending.map(x=>x[2])));
-        Promise.all(uniq.map(mid=>_db.collection('gayan').doc('media_'+mid).get().then(d=>{
-          if(d&&d.exists&&d.data()&&d.data().d)_gjMediaMem[mid]=d.data().d;
-        }).catch(()=>{}))).then(()=>{
-          let any=contentJobs.length>0;
-          pending.forEach(([obj,k,mid])=>{if(_gjMediaMem[mid]){obj[k]=_gjMediaMem[mid];any=true;}});
-          if(any){
-            try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(ADM));}catch(e){}
-            if(typeof render==='function')render();
-          }
-        });
-      });
+      if(myCls)_loadClassKeys(adm,myCls,prevAdm);
+      else if(Array.isArray(adm.courses))_resolveMediaList(adm.courses,any=>{if(any&&typeof render==='function')render();});
     };
+    let _lastAdmSig='';
     const _applyAdmDoc=doc=>{if(doc&&!doc.exists){_fbAdmStat='empty';if(typeof render==='function')render();return;}
       if(doc&&doc.exists){
         const d=doc.data();
         if(d&&d.districts){
+          const sig=String(d.updatedAt||'')+'|'+Object.keys(d.content||{}).length;
+          if(sig&&sig===_lastAdmSig&&doc.metadata&&doc.metadata.fromCache)return;
+          _lastAdmSig=sig;
+          const prevAdm=ADM;
           ADM=d;_lastSchKey='';_lastPeerKey='';
-          _resolveAdmMedia(ADM);
-          try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}
+          _resolveAdmMedia(ADM,prevAdm);
           applyAdminGeo();
           if(typeof render==='function')render();
         }
       }
     };
-    _db.collection('gayan').doc('adminState').get({source:'server'}).then(_applyAdmDoc).catch(err=>{_fbAdmStat='err:'+(err&&err.code||'fail');if(typeof render==='function')render();});
-    _db.collection('gayan').doc('adminState').onSnapshot(_applyAdmDoc,err=>{_fbAdmStat='err:'+(err&&err.code||'fail');if(typeof render==='function')render();});
+    try{_db.enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(e){}
+    _db.collection('gayan').doc('adminState').onSnapshot({includeMetadataChanges:false},_applyAdmDoc,err=>{_fbAdmStat='err:'+(err&&err.code||'fail');if(typeof render==='function')render();});
     _db.collection('gayan').doc('qStats').onSnapshot(doc=>{if(doc&&doc.exists){window._qStats=doc.data()||{};if((ui.sqRes&&ui.sqRes.showAnalysis)||(ui.test&&ui.test.stage==='done'))render();}},()=>{});
   }catch(e){}
 }
@@ -1399,12 +1432,49 @@ window._gjVidMute=function(pid){
 window._gjVidFull=function(pid){
   const wrap=document.getElementById('vidw-'+pid);
   if(!wrap)return;
-  if(document.fullscreenElement||document.webkitFullscreenElement){
-    try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}
+  const inFs=!!(document.fullscreenElement||document.webkitFullscreenElement||wrap.classList.contains('gj-vid-land'));
+  if(inFs){
+    wrap.classList.remove('gj-vid-land');
+    try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+    try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}
   }else{
-    try{if(wrap.requestFullscreen)wrap.requestFullscreen();else if(wrap.webkitRequestFullscreen)wrap.webkitRequestFullscreen();}catch(e){}
+    wrap.classList.add('gj-vid-land');
+    const lockLand=()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};
+    try{
+      const p=wrap.requestFullscreen?wrap.requestFullscreen():(wrap.webkitRequestFullscreen?wrap.webkitRequestFullscreen():null);
+      if(p&&typeof p.then==='function')p.then(lockLand).catch(lockLand);
+      else lockLand();
+    }catch(e){lockLand();}
   }
 };
+if(!window._gjVidOriBound){
+  window._gjVidOriBound=true;
+  const syncLand=()=>{
+    const isLand=window.innerWidth>window.innerHeight&&window.innerWidth<=1024;
+    const wraps=document.querySelectorAll('.gj-vid-wrap');
+    if(!wraps.length)return;
+    wraps.forEach(w=>{
+      if(isLand){
+        w.classList.add('gj-vid-land');
+      }else if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+        w.classList.remove('gj-vid-land');
+      }
+    });
+    if(isLand&&!document.fullscreenElement&&!document.webkitFullscreenElement){
+      try{if(wraps[0].requestFullscreen)wraps[0].requestFullscreen().catch(()=>{});}catch(e){}
+    }else if(!isLand&&(document.fullscreenElement||document.webkitFullscreenElement)){
+      try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}
+    }
+  };
+  window.addEventListener('orientationchange',()=>setTimeout(syncLand,120));
+  window.addEventListener('resize',syncLand);
+  document.addEventListener('fullscreenchange',()=>{
+    if(!document.fullscreenElement){
+      document.querySelectorAll('.gj-vid-wrap').forEach(w=>w.classList.remove('gj-vid-land'));
+      try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+    }
+  });
+}
 function findNewlyUnlocked(){
   if(!S||!S.profile||ui.loggedOut||!ADM||!ADM.approvedUnlocks)return null;
   const p=S.profile, k1=p.mobile||p.name, k2=p.email||'';
@@ -1757,11 +1827,11 @@ function viewStudy(){
        <div class="gj-vid-stage" style="position:relative;padding-top:56.25%;background:#0F172A">
         <iframe id="vidf-${pid}" src="${esc(em)}" onload="window._gjVidInit('${pid}')" title="${esc(it.q||'Class Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
         <div id="vidcov-${pid}" style="position:absolute;inset:0;z-index:2;pointer-events:none;background:#0F172A url('https://i.ytimg.com/vi/${esc(vidId)}/hqdefault.jpg') center/cover no-repeat;transition:opacity .25s"></div>
-        <div style="position:absolute;top:0;left:0;right:0;height:24%;min-height:42px;z-index:4;pointer-events:auto;background:linear-gradient(180deg,#0F172A 0%,#0F172A 72%,rgba(15,23,42,0) 100%);display:flex;align-items:flex-start;padding:10px 12px"><span style="color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.2px">🎓 Gayan Jyoti Video</span></div>
+        <div class="gj-vid-top" style="position:absolute;top:0;left:0;right:0;height:24%;min-height:42px;z-index:4;pointer-events:auto;background:linear-gradient(180deg,#0F172A 0%,#0F172A 72%,rgba(15,23,42,0) 100%);display:flex;align-items:flex-start;padding:10px 12px"><span style="color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.2px">🎓 Gayan Jyoti Video</span></div>
         <div id="vido-${pid}" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:68px;height:68px;border-radius:50%;background:rgba(37,99,235,.94);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.55rem;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .2s">▶</div>
-        <div style="position:absolute;bottom:0;left:0;right:0;height:26%;min-height:46px;z-index:4;pointer-events:auto;background:linear-gradient(0deg,#0F172A 0%,#0F172A 76%,rgba(15,23,42,0) 100%)"></div>
+        <div class="gj-vid-bot" style="position:absolute;bottom:0;left:0;right:0;height:26%;min-height:46px;z-index:4;pointer-events:auto;background:linear-gradient(0deg,#0F172A 0%,#0F172A 76%,rgba(15,23,42,0) 100%)"></div>
        </div>
-       <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#0F172A;color:#fff">
+       <div class="gj-vid-bar" style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#0F172A;color:#fff">
         <div style="display:flex;align-items:center;gap:8px">
          <input id="vidr-${pid}" type="range" min="0" max="100" value="0" oninput="window._gjVidSeek('${pid}',this.value)" style="flex:1;accent-color:#3B82F6;cursor:pointer;height:4px">
          <span id="vidt-${pid}" style="font-size:.72rem;color:#CBD5E1;font-variant-numeric:tabular-nums;min-width:68px;text-align:right">0:00</span>
@@ -2306,7 +2376,7 @@ function paint(){
   document.querySelectorAll('#app .card:not(.stair):not(.clean-card)').forEach((c,i)=>c.classList.add('f'+(i%4+1)));
   document.querySelectorAll('#app .row .rk').forEach((c,i)=>c.classList.add('f'+(i%4+1)));
 }
-function render(){
+function render(){if(typeof window._gjEnsureClassContent==='function'&&S&&S.profile&&S.profile.cls)window._gjEnsureClassContent(S.profile.cls);
   const app=$('#app');
   if(!S.profile||ui.loggedOut){const savedP=S.profile;if(ui.loggedOut)S.profile=null;app.innerHTML=shell(viewOnboard(),false);if(ui.loggedOut)S.profile=savedP;paint();return}
   if(ui.edit){app.innerHTML=shell(viewOnboard(),false);paint();return}
@@ -3011,7 +3081,8 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 const h=(location.hash||'').slice(1);
 if(['home','study','course','test','rank','me'].includes(h))ui.tab=h;
 render();
-initFirebaseStudent();
+if(typeof firebase!=='undefined')initFirebaseStudent();
+else window.addEventListener('DOMContentLoaded',()=>{initFirebaseStudent();if(typeof render==='function')render();});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 </script>
 
