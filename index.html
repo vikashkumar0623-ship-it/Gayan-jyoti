@@ -3044,7 +3044,7 @@ document.addEventListener('click',e=>{
     if(!comb.qs.length)return;
     ui.tab='test';
     const idx=comb.qs.map((_,i)=>i);
-    ui.test={stage:'run',subj:'Daily Test',pool:comb.qs,daily:true,qs:idx,i:0,sel:null,ans:{},skipped:{},times:{},start:Date.now(),qstart:Date.now(),modal:null};
+    ui.test={stage:'run',subj:'Daily Test',pool:comb.qs,daily:true,qs:idx,i:0,sel:null,ans:{},skip:{},times:{},start:Date.now(),qstart:Date.now(),modal:null};
     startTick();return render();
   }
   if(a==='tstart'){
@@ -3058,8 +3058,8 @@ document.addEventListener('click',e=>{
     startTick();try{window.scrollTo(0,0)}catch(err){}return render();
   }
   if(a==='topt'){const t=ui.test;if(!t||t.modal)return;t.sel=+b.dataset.o;return render()}
-  if(a==='tsave'){const t=ui.test;if(!t||t.sel===null)return;const qi=t.qs[t.i];t.ans[qi]=t.sel;delete t.skip[qi];advance(t);return render()}
-  if(a==='tskip'){const t=ui.test;if(!t)return;const qi=t.qs[t.i];delete t.ans[qi];t.skip[qi]=true;t.sel=null;advance(t);return render()}
+  if(a==='tsave'){const t=ui.test;if(!t||t.sel===null)return;if(!t.skip)t.skip={};const qi=t.qs[t.i];t.ans[qi]=t.sel;delete t.skip[qi];advance(t);return render()}
+  if(a==='tskip'){const t=ui.test;if(!t)return;if(!t.skip)t.skip={};const qi=t.qs[t.i];delete t.ans[qi];t.skip[qi]=true;t.sel=null;advance(t);return render()}
   if(a==='texit'){ui.test.modal='exit';return render()}
   if(a==='tmclose'){const t=ui.test;t.modal=null;t.qstart=Date.now();return render()}
   if(a==='treview'){const t=ui.test;t.modal=null;const j=t.qs.findIndex(q=>t.ans[q]===undefined);gotoQ(t,j>=0?j:t.qs.length-1);try{window.scrollTo(0,0)}catch(err){}return render()}
