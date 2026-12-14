@@ -806,6 +806,50 @@ function makePeersForSchool(s,cls,count){
   }
   _lastPeerKey=k;_lastPeerList=out;return _lastPeerList;
 }
+const LANG_LOCKED=new Set(['हिंदी','अंग्रेज़ी','संस्कृत']);
+function getBank(s){const b=(typeof BANK!=='undefined'&&BANK)?BANK:{},eb=(typeof EN_BANK!=='undefined'&&EN_BANK)?EN_BANK:{};if(LANG_LOCKED.has(s))return b[s]||[];return (ui.lang==='en'&&eb[s])?eb[s]:(b[s]||[]);}
+const GLYPH={"हिंदी":"अ","अंग्रेज़ी":"A","गणित":"∑","विज्ञान":"वि","सामाजिक विज्ञान":"सा","संस्कृत":"सं","भौतिकी":"भौ","रसायन":"रसा","जीव विज्ञान":"जी","इतिहास":"इ","भूगोल":"भू","राजनीति विज्ञान":"रा","अर्थशास्त्र":"अर्थ"};
+const subjectsFor=c=>c>=11?["भौतिकी","रसायन","जीव विज्ञान","गणित","हिंदी","अंग्रेज़ी","इतिहास","भूगोल","राजनीति विज्ञान","अर्थशास्त्र"]:["हिंदी","अंग्रेज़ी","गणित","विज्ञान","सामाजिक विज्ञान","संस्कृत"];
+const LET=['A','B','C','D'];
+/* ---------- State ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEG=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('hi',{granularity:'grapheme'}):null;
+const glyphs=s=>SEG?Array.from(SEG.segment(s),x=>x.segment):Array.from(s);
+function maskName(n){const g=glyphs(String(n).replace(/\s+/g,''));if(g.length<=2)return g.join('')+'•••';const k=g.length>=6?2:1;return g.slice(0,k).join('')+'•••'+g.slice(-k).join('')}
+const blankKid=id=>({id,profile:null,studied:{},studiedOn:{},tests:{},attempts:[],days:{},requests:[],consent:null,pageTime:{home:0,study:0,test:0,rank:0,me:0},dailyTime:{},subjTime:{},videoPts:0,videoLogs:[],theoryPts:0,theoryPtsBySub:{},setScores:{},testCorrectQ:{},unlocked:{},unlockReqs:{},basePts:0,classArchive:{}});
+function loadAll(){try{
+  const r2=localStorage.getItem('vidya-sopan-v2');if(r2)return JSON.parse(r2);
+  const r1=localStorage.getItem('vidya-sopan-v1');
+  if(r1){const o=JSON.parse(r1);const k=Object.assign(blankKid('k1'),o);return {kids:[k],active:'k1',parent:o.consent&&o.consent.email?o.consent:null}}
+}catch(e){}
+return {kids:[blankKid('k1')],active:'k1',parent:null}}
+function fixKid(S){S.studied=S.studied||{};S.studiedOn=S.studiedOn||{};S.days=S.days||{};S.pageTime=S.pageTime||{home:0,study:0,test:0,rank:0,me:0};S.dailyTime=S.dailyTime||{};S.subjTime=S.subjTime||{};S.videoPts=S.videoPts||0;S.videoLogs=S.videoLogs||[];S.theoryPts=S.theoryPts||0;S.theoryPtsBySub=S.theoryPtsBySub||{};S.setScores=S.setScores||{};S.testCorrectQ=S.testCorrectQ||{};S.unlocked=S.unlocked||{};S.unlockReqs=S.unlockReqs||{};S.basePts=S.basePts||0;S.classArchive=S.classArchive||{};
+if(!S.attempts){S.attempts=Object.entries(S.tests||{}).map(([k,r])=>{const [d,c,s]=k.split('|');return {d,cls:+c,subj:s,score:r.score,total:5,ts:0,rank:null}}).sort((a,b)=>a.d.localeCompare(b.d)).map((a,i)=>({...a,n:i+1}))}
+if(S.profile&&!DATA.districts[S.profile.dist]){S.profile=null;S.consent=null}
+if(S.consent&&!S.consent.email)S.consent=null;
+}
+let ALL=loadAll(); if(!ALL||!Array.isArray(ALL.kids))ALL={kids:[blankKid('k1')],active:'k1',parent:null}; ALL.kids.forEach(fixKid);
+if(!ALL.kids.length)ALL.kids=[blankKid('k1')];
+let S=ALL.kids.find(k=>k.id===ALL.active)||ALL.kids[0]; ALL.active=S.id;
+function save(){try{localStorage.setItem('vidya-sopan-v2',JSON.stringify(ALL))}catch(e){}}
+const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ui={tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,cat:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',hlevel:'block',edit:false,confirmReset:false,loggedOut:false,anim:false};
+const freshOb=em=>({name:'',mobile:'',board:'bihar',cls:'9',state:'Bihar',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:em||'',pin:'',err:''});
+let ob=freshOb('');
+function studyPts(){
+  return Object.values(S.studied||{}).reduce((sum,v)=>sum+(typeof v==='number'?v:1),0);
+}
+function latestTestPts(){
+  const bySub={};
+  (S.attempts||[]).forEach(a=>{if(a&&a.subj)bySub[a.cls+'|'+a.subj]=a;});
+  return Object.values(bySub).reduce((sum,a)=>sum+(a.netPts!==undefined?a.netPts:(a.score||0)),0);
+}
+const myPts=()=>Math.max(0,(S.basePts||0)+studyPts()+(S.videoPts||0)+(S.theoryPts||0)+latestTestPts());
+function streak(){let n=0;const d=new Date();const key=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(!S.days[key(d)])d.setDate(d.getDate()-1);
+  while(S.days[key(d)]){n++;d.setDate(d.getDate()-1)}return n}
+const markDay=()=>{S.days[dk()]=true};
 window._gjRankPeers=[];window._gjRankPeersTs=0;window._gjRankPeersKey='';
 function _gjLoadRankPeers(force){
   if(!_db||!S||!S.profile)return;
@@ -2210,7 +2254,7 @@ function viewTest(){
 
 function rowHTML(x,i){
   const sub=x.me?`${esc(x.schoolName)}`:`${esc(x.schoolName)}`;
-  return `<div class="row ${x.me?'me':''}"><span class="rk num">${i+1}</span><span class="nm"><b>${esc(x.me||i<3?x.name:maskName(x.name))}${x.me?' (You)':''}</b><span>${sub}${ui.rlevel==='district'||ui.rlevel==='state'?' · '+esc(x.block):''}</span></span><span class="pt num">${x.pts}</span></div>`;
+  return `<div class="row ${x.me?'me':''}"><span class="rk num">${i+1}</span><span class="nm"><b>${esc(x.name)}${x.me?' (You)':''}</b><span>${sub}${ui.rlevel==='district'||ui.rlevel==='state'?' · '+esc(x.block):''}</span></span><span class="pt num">${x.pts}</span></div>`;
 }
 function attemptRankHTML(){
   const L=(S.profile.sid==='pending'&&ui.rlevel==='school')?'block':ui.rlevel, A=S.attempts.filter(a=>a.rank&&a.rank[L]!=null);
@@ -2302,9 +2346,9 @@ function viewRank(){
   const showSchools=false;
   let rows='';
   if(!showSchools){
-    const s0=list.length>=3?3:0;
-    rows=list.slice(s0,N).map((x,i)=>rowHTML(x,i+s0)).join('');
-    if(my>=N){rows+=(my>N?'<div class="gap" aria-hidden="true">···</div>':'')+rowHTML(list[my],my)}
+    const s0=list.length>=3?3:0, maxShow=Math.max(N,100);
+    rows=list.slice(s0,maxShow).map((x,i)=>rowHTML(x,i+s0)).join('');
+    if(my>=maxShow){rows+=(my>maxShow?'<div class="gap" aria-hidden="true">···</div>':'')+rowHTML(list[my],my)}
   } else {
     const sb=schoolBoard(list), mi=sb.findIndex(s=>s.mine), n=10;
     const r=(s,i)=>`<div class="row ${s.mine?'me':''}"><span class="rk num">${i+1}</span><span class="nm"><b>${esc(s.name)}${s.mine?' (Yours)':''}</b><span>${esc(s.block)} · ${s.n} students</span></span><span class="pt num">${s.avg}</span></div>`;
@@ -2316,10 +2360,10 @@ function viewRank(){
   ${tharWelcomeHTML(list[0],my===0,scopeName,L)}
   <section><div class="card mine"><div><p class="muted small">Your position in ${esc(scopeName)}</p><div class="big num">#${my+1}</div></div><p class="muted num" style="text-align:right">of ${total} students<br>${myPts()} pts</p></div></section>
   <section>
-   <h3>${showSchools?'Top schools (average points)':'Top '+N+' students'}</h3>
+   <h3>${showSchools?'Top schools (average points)':'All Students ('+total+')'}</h3>
    ${showSchools?'':podiumHTML(list)}
    ${rows?`<div class="rows card" style="padding:6px 8px">${rows}</div>`:''}
-   <p class="small muted">For safety, the names of the top 3 students are visible to everyone. For the others, only the beginning and end of the name is shown.</p>
+   
    <p class="small muted">Points = Study (MCQ/Tick 1pt, Short 2pt, Long/Theory 4pt) + Video (2 pts/min, repeatable) + Latest Test (1 pt/correct; Re-attempt replaces previous test pts). Other students' numbers are samples for now.</p></section>
   ${attemptRankHTML()}`;
 }
