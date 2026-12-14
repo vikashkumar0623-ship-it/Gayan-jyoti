@@ -821,6 +821,8 @@ function makePeersForSchool(s,cls,count){
   _lastPeerKey=k;_lastPeerList=out;return _lastPeerList;
 }
 const LANG_LOCKED=new Set(['हिंदी','अंग्रेज़ी','संस्कृत']);
+function isLangLocked(s){const x=String(s||'').trim();if(LANG_LOCKED.has(x))return true;const l=x.toLowerCase();return l==='hindi'||l==='english'||l==='sanskrit';}
+function trText(v,lang){if(v==null)return '';if(typeof v==='object')return String(v[lang]||v.hi||v.en||Object.values(v)[0]||'');return String(v);}
 function getBank(s){const b=(typeof BANK!=='undefined'&&BANK)?BANK:{},eb=(typeof EN_BANK!=='undefined'&&EN_BANK)?EN_BANK:{};if(LANG_LOCKED.has(s))return b[s]||[];return (ui.lang==='en'&&eb[s])?eb[s]:(b[s]||[]);}
 const GLYPH={"हिंदी":"अ","अंग्रेज़ी":"A","गणित":"∑","विज्ञान":"वि","सामाजिक विज्ञान":"सा","संस्कृत":"सं","भौतिकी":"भौ","रसायन":"रसा","जीव विज्ञान":"जी","इतिहास":"इ","भूगोल":"भू","राजनीति विज्ञान":"रा","अर्थशास्त्र":"अर्थ"};
 const subjectsFor=c=>c>=11?["भौतिकी","रसायन","जीव विज्ञान","गणित","हिंदी","अंग्रेज़ी","इतिहास","भूगोल","राजनीति विज्ञान","अर्थशास्त्र"]:["हिंदी","अंग्रेज़ी","गणित","विज्ञान","सामाजिक विज्ञान","संस्कृत"];
