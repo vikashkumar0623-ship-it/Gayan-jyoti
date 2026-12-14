@@ -2645,8 +2645,7 @@ function goTab(t,keep){awardStudyTime();flushTime(true);
 window._gjShareAct=function(act){
   if(act==='close'){ui.shareOpen=false;ui.shareMsg='';render();return;}
   const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/GayanJyoti.apk';
-  const _wUrl='https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
-  const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n🌐 Open App: '+_wUrl+'\n📲 Download Android APK: '+_sUrl;
+  const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;
   const _full=_sTxt;
   const _doCopy=(msg)=>{
     let ok=false;
@@ -2679,9 +2678,9 @@ window._gjShareAct=function(act){
   if(act==='copy'){_doCopy('✅ Link aur message copy ho gaya!');return;}
   if(act==='wa'){_launch('https://wa.me/?text='+encodeURIComponent(_full));return;}
   if(act==='ig'){_doCopy('📸 Link copy ho gaya! Instagram par paste karein.');setTimeout(()=>_launch('https://www.instagram.com/'),350);return;}
-  if(act==='fb'){_launch('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(_wUrl)+'&quote='+encodeURIComponent(_sTxt));return;}
-  if(act==='tg'){_launch('https://t.me/share/url?url='+encodeURIComponent(_wUrl)+'&text='+encodeURIComponent(_sTxt));return;}
-  if(act==='x'){_launch('https://twitter.com/intent/tweet?text='+encodeURIComponent('📚 GYAN JYOTI Learning App — 📲 APK: '+_sUrl)+'&url='+encodeURIComponent(_wUrl));return;}
+  if(act==='fb'){_launch('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(_sUrl)+'&quote='+encodeURIComponent(_sTxt));return;}
+  if(act==='tg'){_launch('https://t.me/share/url?url='+encodeURIComponent(_sUrl)+'&text='+encodeURIComponent('📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!'));return;}
+  if(act==='x'){_launch('https://twitter.com/intent/tweet?text='+encodeURIComponent(_sTxt));return;}
   if(act==='sms'){_launch('sms:?body='+encodeURIComponent(_full));return;}
   if(act==='mail'){_launch('mailto:?subject='+encodeURIComponent('GYAN JYOTI Learning App')+'&body='+encodeURIComponent(_full));return;}
   if(act==='more'){
