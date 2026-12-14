@@ -1014,9 +1014,9 @@ function viewLogin(){
     </div>`;
   }
   return `<div class="card clean-card" style="display:flex;flex-direction:column;gap:12px;margin-block:auto">
-   <div style="text-align:center"><h2>Student Login</h2><p class="muted small">Apna registered Mobile Number ya Email daal kar login karein.</p></div>
+   <div style="text-align:center"><h2>Student Login</h2><p class="muted small">Please log in using your registered Mobile Number or Email ID.</p></div>
    <button type="button" class="btn block" style="background:#fff;color:#1E1B4B;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);display:flex;align-items:center;justify-content:center;gap:10px" data-act="googlesignup"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 3.4 14.7 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/></svg><span>Continue with Google</span></button>
-   <div class="field"><label for="f-lmob">Mobile Number ya Email</label><input id="f-lmob" data-f="loginMob" type="text" value="${esc(ui.loginMob)}" placeholder="10-digit mobile ya email"></div>
+   <div class="field"><label for="f-lmob">Mobile Number or Email ID</label><input id="f-lmob" data-f="loginMob" type="text" value="${esc(ui.loginMob)}" placeholder="10-digit mobile number or email"></div>
    ${err}
    ${ui.loginNotFound?`<button class="btn ghost block" data-act="gotosignup">Pehle Sign Up karein ›</button>`:''}
    <button class="btn block" data-act="sendloginotp">Continue ›</button>
@@ -2529,6 +2529,12 @@ function viewMe(){
      <span class="muted">${esc(p.block)}, ${esc(p.dist)}, Bihar</span>
    </div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" data-act="edit">Edit profile</button><button class="btn warn" data-act="logout">Logout</button></div></section>
+  <section><h3>📤 Share Gayan Jyoti App</h3>
+   <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <p class="muted small" style="margin:0">Apne doston aur classmates ko one-tap se Gayan Jyoti App share karein!</p>
+    <button type="button" class="btn block" data-act="openshare">📤 Share Gayan Jyoti App ›</button>
+   </div>
+  </section>
   ${studentsHTML()}
   ${syllabusProgressHTML(p)}
   ${recordHTML()}
@@ -2580,7 +2586,28 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       </div>`;
     }
   }
-  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal;
+  const _shareModal=ui.shareOpen?`<div data-act="closeshare" style="position:fixed;inset:0;z-index:1001;background:rgba(15,31,75,.68);display:flex;align-items:flex-end;justify-content:center;padding:12px">
+   <div class="card" onclick="event.stopPropagation()" style="max-width:420px;width:100%;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:12px;padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+     <h3 style="margin:0;font-size:1.08rem">📤 Share Gayan Jyoti</h3>
+     <button type="button" class="btn ghost sm" data-act="closeshare" aria-label="Close" style="min-height:32px;padding:0 10px">✕</button>
+    </div>
+    <p class="small muted" style="margin:0">Kisi bhi platform par one-tap se share karein:</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+     <button type="button" class="btn ghost sm" data-act="sharewa" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #86EFAC;background:#ECFDF5;color:#047857;font-weight:800"><span style="font-size:1.35rem">💬</span><span>WhatsApp</span></button>
+     <button type="button" class="btn ghost sm" data-act="shareig" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #FBCFE8;background:#FDF2F8;color:#BE185D;font-weight:800"><span style="font-size:1.35rem">📸</span><span>Instagram</span></button>
+     <button type="button" class="btn ghost sm" data-act="sharefb" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8;font-weight:800"><span style="font-size:1.35rem">📘</span><span>Facebook</span></button>
+     <button type="button" class="btn ghost sm" data-act="sharetg" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #BAE6FD;background:#F0F9FF;color:#0369A1;font-weight:800"><span style="font-size:1.35rem">✈️</span><span>Telegram</span></button>
+     <button type="button" class="btn ghost sm" data-act="sharex" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#0F172A;font-weight:800"><span style="font-size:1.35rem">𝕏</span><span>X / Twitter</span></button>
+     <button type="button" class="btn ghost sm" data-act="sharesms" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #FDE68A;background:#FFFBEB;color:#B45309;font-weight:800"><span style="font-size:1.35rem">📩</span><span>SMS</span></button>
+     <button type="button" class="btn ghost sm" data-act="sharemail" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #DDD6FE;background:#F5F3FF;color:#6D28D9;font-weight:800"><span style="font-size:1.35rem">📧</span><span>Email</span></button>
+     <button type="button" class="btn ghost sm" data-act="sharecopy" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #A7F3D0;background:#ECFDF5;color:#065F46;font-weight:800"><span style="font-size:1.35rem">${ui.shareCopied?'✅':'🔗'}</span><span>${ui.shareCopied?'Copied!':'Copy Link'}</span></button>
+     <button type="button" class="btn ghost sm" data-act="shareapp" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #93C5FD;background:#EFF6FF;color:#1E40AF;font-weight:800"><span style="font-size:1.35rem">📱</span><span>More Apps</span></button>
+    </div>
+    ${ui.shareMsg?`<p class="small" style="margin:0;color:#047857;font-weight:700;text-align:center">${esc(ui.shareMsg)}</p>`:''}
+   </div>
+  </div>`:'';
+  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal;
   paint();
   ui.anim=false;
   if(ui.tab==='chat')scrollChatBottom();
@@ -2597,6 +2624,33 @@ function goTab(t,keep){awardStudyTime();flushTime(true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
   const a=b.dataset.act, v=b.dataset.v, p=S.profile;
+  if(a==='openshare'){ui.shareOpen=true;ui.shareMsg='';return render();}
+  if(a==='closeshare'){ui.shareOpen=false;ui.shareMsg='';return render();}
+  if(a==='shareapp'||a==='sharewa'||a==='shareig'||a==='sharefb'||a==='sharetg'||a==='sharex'||a==='sharesms'||a==='sharemail'||a==='sharecopy'){
+    const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
+    const _sTxt='📚 Gayan Jyoti Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking! Abhi join karein:';
+    const _copyShare=(msg)=>{
+      const full=_sTxt+' '+_sUrl;
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(full).catch(()=>{});
+        else{const ta=document.createElement('textarea');ta.value=full;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+      }catch(ex){}
+      ui.shareCopied=true;ui.shareMsg=msg||'✅ Link aur message copy ho gaya!';render();
+      setTimeout(()=>{ui.shareCopied=false;ui.shareMsg='';if(ui.tab==='me')render();},2800);
+    };
+    const _openUrl=u=>{try{window.open(u,'_blank','noopener');}catch(ex){_copyShare();}};
+    if(a==='sharewa'){_openUrl('https://wa.me/?text='+encodeURIComponent(_sTxt+' '+_sUrl));return;}
+    if(a==='shareig'){_copyShare('📸 Link copy ho gaya! Instagram par paste karein.');_openUrl('https://www.instagram.com/');return;}
+    if(a==='sharefb'){_openUrl('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(_sUrl)+'&quote='+encodeURIComponent(_sTxt));return;}
+    if(a==='sharetg'){_openUrl('https://t.me/share/url?url='+encodeURIComponent(_sUrl)+'&text='+encodeURIComponent(_sTxt));return;}
+    if(a==='sharex'){_openUrl('https://twitter.com/intent/tweet?text='+encodeURIComponent(_sTxt)+'&url='+encodeURIComponent(_sUrl));return;}
+    if(a==='sharesms'){_openUrl('sms:?body='+encodeURIComponent(_sTxt+' '+_sUrl));return;}
+    if(a==='sharemail'){_openUrl('mailto:?subject='+encodeURIComponent('Gayan Jyoti Learning App')+'&body='+encodeURIComponent(_sTxt+' '+_sUrl));return;}
+    if(a==='sharecopy'){_copyShare('✅ Link aur message copy ho gaya!');return;}
+    if(navigator.share){navigator.share({title:'Gayan Jyoti Learning App',text:_sTxt,url:_sUrl}).catch(err=>{if(!err||err.name!=='AbortError')_copyShare();});}
+    else _copyShare('✅ Link copy ho gaya! Ab kisi bhi app par paste karein.');
+    return;
+  }
   if(a==='togglelang'){ui.lang=(ui.lang==='en'?'hi':'en');ui.trActive=true;return render()}
   if(a==='topback'){
     if(ui.edit){ui.edit=false;return render();}
