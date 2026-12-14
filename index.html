@@ -2600,7 +2600,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       </div>`;
     }
   }
-  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
+  const _sUrl='https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/download.html';
   const _shareModal=ui.shareOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,31,75,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px">
    <div onclick="window._gjShareAct('close')" style="position:absolute;inset:0"></div>
    <div class="card clean-card" style="position:relative;z-index:2;max-width:420px;width:100%;background:#FFFFFF;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:12px;padding:16px">
@@ -2644,7 +2644,7 @@ function goTab(t,keep){awardStudyTime();flushTime(true);
 
 window._gjShareAct=function(act){
   if(act==='close'){ui.shareOpen=false;ui.shareMsg='';render();return;}
-  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
+  const _sUrl='https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/download.html';
   const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;
   const _full=_sTxt;
   const _doCopy=(msg)=>{
@@ -2695,7 +2695,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
   const a=b.dataset.act, v=b.dataset.v, p=S.profile;
   if(a==='openshare'){
-    const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
+    const _sUrl='https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/download.html';
     const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;
     if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){
       try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}
