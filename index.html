@@ -2586,21 +2586,25 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       </div>`;
     }
   }
-  const _shareModal=ui.shareOpen?`<div data-act="closeshare" style="position:fixed;inset:0;z-index:1001;background:rgba(15,31,75,.68);display:flex;align-items:flex-end;justify-content:center;padding:12px">
-   <div class="card" onclick="event.stopPropagation()" style="max-width:420px;width:100%;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:12px;padding:16px">
+  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
+  const _sTxt='📚 Gayan Jyoti Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking! Abhi join karein:';
+  const _sFull=encodeURIComponent(_sTxt+' '+_sUrl), _sEncU=encodeURIComponent(_sUrl), _sEncT=encodeURIComponent(_sTxt);
+  const _shareModal=ui.shareOpen?`<div style="position:fixed;inset:0;z-index:1001;background:rgba(15,31,75,.68);display:flex;align-items:flex-end;justify-content:center;padding:12px">
+   <div data-act="closeshare" style="position:absolute;inset:0"></div>
+   <div class="card" style="position:relative;z-index:1;max-width:420px;width:100%;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:12px;padding:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
      <h3 style="margin:0;font-size:1.08rem">📤 Share Gayan Jyoti</h3>
      <button type="button" class="btn ghost sm" data-act="closeshare" aria-label="Close" style="min-height:32px;padding:0 10px">✕</button>
     </div>
     <p class="small muted" style="margin:0">Kisi bhi platform par one-tap se share karein:</p>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-     <button type="button" class="btn ghost sm" data-act="sharewa" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #86EFAC;background:#ECFDF5;color:#047857;font-weight:800"><span style="font-size:1.35rem">💬</span><span>WhatsApp</span></button>
+     <a href="https://wa.me/?text=${_sFull}" target="_blank" rel="noopener noreferrer" class="btn ghost sm" style="text-decoration:none;flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #86EFAC;background:#ECFDF5;color:#047857;font-weight:800"><span style="font-size:1.35rem">💬</span><span>WhatsApp</span></a>
      <button type="button" class="btn ghost sm" data-act="shareig" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #FBCFE8;background:#FDF2F8;color:#BE185D;font-weight:800"><span style="font-size:1.35rem">📸</span><span>Instagram</span></button>
-     <button type="button" class="btn ghost sm" data-act="sharefb" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8;font-weight:800"><span style="font-size:1.35rem">📘</span><span>Facebook</span></button>
-     <button type="button" class="btn ghost sm" data-act="sharetg" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #BAE6FD;background:#F0F9FF;color:#0369A1;font-weight:800"><span style="font-size:1.35rem">✈️</span><span>Telegram</span></button>
-     <button type="button" class="btn ghost sm" data-act="sharex" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#0F172A;font-weight:800"><span style="font-size:1.35rem">𝕏</span><span>X / Twitter</span></button>
-     <button type="button" class="btn ghost sm" data-act="sharesms" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #FDE68A;background:#FFFBEB;color:#B45309;font-weight:800"><span style="font-size:1.35rem">📩</span><span>SMS</span></button>
-     <button type="button" class="btn ghost sm" data-act="sharemail" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #DDD6FE;background:#F5F3FF;color:#6D28D9;font-weight:800"><span style="font-size:1.35rem">📧</span><span>Email</span></button>
+     <a href="https://www.facebook.com/sharer/sharer.php?u=${_sEncU}&quote=${_sEncT}" target="_blank" rel="noopener noreferrer" class="btn ghost sm" style="text-decoration:none;flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8;font-weight:800"><span style="font-size:1.35rem">📘</span><span>Facebook</span></a>
+     <a href="https://t.me/share/url?url=${_sEncU}&text=${_sEncT}" target="_blank" rel="noopener noreferrer" class="btn ghost sm" style="text-decoration:none;flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #BAE6FD;background:#F0F9FF;color:#0369A1;font-weight:800"><span style="font-size:1.35rem">✈️</span><span>Telegram</span></a>
+     <a href="https://twitter.com/intent/tweet?text=${_sEncT}&url=${_sEncU}" target="_blank" rel="noopener noreferrer" class="btn ghost sm" style="text-decoration:none;flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#0F172A;font-weight:800"><span style="font-size:1.35rem">𝕏</span><span>X / Twitter</span></a>
+     <a href="sms:?body=${_sFull}" class="btn ghost sm" style="text-decoration:none;flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #FDE68A;background:#FFFBEB;color:#B45309;font-weight:800"><span style="font-size:1.35rem">📩</span><span>SMS</span></a>
+     <a href="mailto:?subject=${encodeURIComponent('Gayan Jyoti Learning App')}&body=${_sFull}" class="btn ghost sm" style="text-decoration:none;flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #DDD6FE;background:#F5F3FF;color:#6D28D9;font-weight:800"><span style="font-size:1.35rem">📧</span><span>Email</span></a>
      <button type="button" class="btn ghost sm" data-act="sharecopy" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #A7F3D0;background:#ECFDF5;color:#065F46;font-weight:800"><span style="font-size:1.35rem">${ui.shareCopied?'✅':'🔗'}</span><span>${ui.shareCopied?'Copied!':'Copy Link'}</span></button>
      <button type="button" class="btn ghost sm" data-act="shareapp" style="flex-direction:column;gap:4px;padding:10px 6px;border:1.5px solid #93C5FD;background:#EFF6FF;color:#1E40AF;font-weight:800"><span style="font-size:1.35rem">📱</span><span>More Apps</span></button>
     </div>
