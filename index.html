@@ -2600,7 +2600,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       </div>`;
     }
   }
-  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/GayanJyoti.apk';
+  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
   const _shareModal=ui.shareOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,31,75,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px">
    <div onclick="window._gjShareAct('close')" style="position:absolute;inset:0"></div>
    <div class="card clean-card" style="position:relative;z-index:2;max-width:420px;width:100%;background:#FFFFFF;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:12px;padding:16px">
@@ -2644,7 +2644,7 @@ function goTab(t,keep){awardStudyTime();flushTime(true);
 
 window._gjShareAct=function(act){
   if(act==='close'){ui.shareOpen=false;ui.shareMsg='';render();return;}
-  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/GayanJyoti.apk';
+  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
   const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;
   const _full=_sTxt;
   const _doCopy=(msg)=>{
@@ -2684,7 +2684,8 @@ window._gjShareAct=function(act){
   if(act==='sms'){_launch('sms:?body='+encodeURIComponent(_full));return;}
   if(act==='mail'){_launch('mailto:?subject='+encodeURIComponent('GYAN JYOTI Learning App')+'&body='+encodeURIComponent(_full));return;}
   if(act==='more'){
-    if(navigator.share){navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt,url:_sUrl}).catch(err=>{if(!err||err.name!=='AbortError')_doCopy();});}
+    if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}}
+    if(navigator.share){navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt}).catch(err=>{if(!err||err.name!=='AbortError')_doCopy();});}
     else _doCopy('📋 Link copy ho gaya! Ab kisi bhi app me paste karein.');
     return;
   }
@@ -2693,7 +2694,20 @@ window._gjShareAct=function(act){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
   const a=b.dataset.act, v=b.dataset.v, p=S.profile;
-  if(a==='openshare'){ui.shareOpen=true;ui.shareMsg='';return render();}
+  if(a==='openshare'){
+    const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
+    const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;
+    if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){
+      try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}
+    }
+    if(navigator.share){
+      navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt}).catch(err=>{
+        if(!err||err.name!=='AbortError'){ui.shareOpen=true;ui.shareMsg='';render();}
+      });
+      return;
+    }
+    ui.shareOpen=true;ui.shareMsg='';return render();
+  }
   if(a==='closeshare'){ui.shareOpen=false;ui.shareMsg='';return render();}
   if(a==='shareapp'||a==='sharewa'||a==='shareig'||a==='sharefb'||a==='sharetg'||a==='sharex'||a==='sharesms'||a==='sharemail'||a==='sharecopy'){
     const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
@@ -3177,7 +3191,7 @@ document.addEventListener('click',e=>{
     const m=(ui.loginMob||'').trim(), ml=m.toLowerCase();
     const found=ALL.kids.find(k=>k.profile&&(k.profile.mobile===m||(k.profile.email&&k.profile.email.toLowerCase()===ml)));
     if(!found||!found.profile.email){ui.loginErr='Is account mein email nahi juda hai.';return render();}
-    if(typeof firebase==='undefined'||!firebase.auth){ui.loginErr='Firebase Auth load nahi hua.';return render();}
+    if(typeof firebase==='undefined'||!firebase.auth){ui.loginErr='Network error: Server load nahi hua. Dubara try karein.';return render();}
     ui.loginErr='';ui.fpSentMsg='';
     firebase.auth().sendPasswordResetEmail(found.profile.email).then(()=>{
       logAuthAlert('forgot_pin',found.profile.mobile||found.profile.email,'Gmail reset link bheja gaya');
@@ -3227,7 +3241,7 @@ document.addEventListener('click',e=>{
         }
         if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
         const msg=(c==='auth/operation-not-allowed'||c==='auth/unauthorized-domain')
-          ?'Google Sign-In abhi Firebase Console mein enable nahi hai — Mobile/Email se Login ya Sign Up karein.'
+          ?'Google Sign-In abhi available nahi hai — Mobile/Email se Login ya Sign Up karein.'
           :'Google Sign-In error: '+(err&&err.message||'Dubara try karein.');
         if(ui.authMode==='login')ui.loginErr=msg;else ob.err=msg;
         render();
@@ -3260,7 +3274,7 @@ document.addEventListener('click',e=>{
           }else{
             logAuthAlert('not_found',m,'Account nahi mila');ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;render();
           }
-        }).catch(err=>{ui.loginErr='Firebase check error: '+((err&&err.code)||'Network error')+'. Dubara try karein.';ui.loginNotFound=true;render();});
+        }).catch(err=>{ui.loginErr='Error: '+((err&&err.code)||'Network error')+'. Dubara try karein.';ui.loginNotFound=true;render();});
         return;
       }
       ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;return render();
