@@ -2658,6 +2658,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
   </div>`:'';
   const _supPh=(ADM&&ADM.supportPhone)?String(ADM.supportPhone).replace(/[^0-9+]/g,''):(ADM&&ADM.supportWa)?String(ADM.supportWa).replace(/[^0-9+]/g,''):'';
   const _rateUrl=(ADM&&ADM.playStoreUrl)?String(ADM.playStoreUrl).trim():'https://play.google.com/store/apps/details?id=com.gayanjyoti.app';
+  const _ts=ui.traySec||'';
   const _trayModal=ui.trayOpen?`<div style="position:fixed;inset:0;z-index:9998;background:rgba(15,31,75,.68);display:flex;justify-content:flex-end">
    <div data-act="closetray" style="flex:1"></div>
    <div class="card clean-card" style="width:min(330px,86vw);height:100%;border-radius:22px 0 0 22px;background:#FFFFFF;box-shadow:-12px 0 36px rgba(0,0,0,.32);padding:18px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
@@ -2669,32 +2670,44 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
      <button type="button" class="btn ghost sm" data-act="closetray" aria-label="Close" style="min-height:36px;min-width:36px;padding:0 10px;font-weight:900">✕</button>
     </div>
 
-    <div style="border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;background:#F8FAFC;display:flex;flex-direction:column;gap:8px">
-     <div style="font-weight:800;font-size:.95rem;color:#0F1F4B">1. 👤 Profile</div>
-     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button type="button" class="btn sm" data-act="trayedit">✏️ Edit Profile</button>
-      <button type="button" class="btn ghost sm" data-act="traylogout" style="color:#DC2626;border-color:#FECACA">🚪 Logout</button>
-     </div>
-    </div>
-
-    <button type="button" class="btn ghost block" data-act="trayshare" style="justify-content:space-between;padding:13px 14px;border-radius:16px;border:1.5px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8;font-weight:800">
-     <span>2. 📤 Share App</span><span>›</span>
-    </button>
-
-    <div style="border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;background:#F8FAFC;display:flex;flex-direction:column;gap:8px">
-     <button type="button" data-act="togtrayhelp" style="background:none;border:0;padding:0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.95rem;color:#0F1F4B;cursor:pointer">
-      <span>3. 🎧 Help &amp; Support</span><span>${ui.trayHelp?'▾':'›'}</span>
+    <div style="border:1.5px solid ${_ts==='profile'?'#93C5FD':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='profile'?'#EFF6FF':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
+     <button type="button" data-act="togtraysec" data-v="profile" style="background:none;border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
+      <span>1. 👤 Profile</span><span>${_ts==='profile'?'▾':'›'}</span>
      </button>
-     ${ui.trayHelp?`<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
-      ${_supPh?`<a class="btn sm" href="tel:${esc(_supPh)}" style="text-decoration:none;background:#059669">📞 Call: ${esc(_supPh)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp">📞 Call Support (Set in Admin)</button>`}
-      ${_supEm?`<a class="btn ghost sm" href="mailto:${esc(_supEm)}?subject=${encodeURIComponent('GYAN JYOTI App Support')}" style="text-decoration:none;border-color:#BFDBFE;color:#1D4ED8">📧 Email: ${esc(_supEm)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp">📧 Email Support (Set in Admin)</button>`}
-      <button type="button" class="btn ghost sm" data-act="helpchat">💬 Live Chat Support</button>
+     ${_ts==='profile'?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:4px">
+      <button type="button" class="btn sm" data-act="trayedit">✏️ Edit Profile</button>
+      <button type="button" class="btn ghost sm" data-act="traylogout" style="color:#DC2626;border-color:#FECACA;background:#fff">🚪 Logout</button>
      </div>`:''}
     </div>
 
-    <a class="btn ghost block" href="${esc(_rateUrl)}" target="_blank" rel="noopener" style="justify-content:space-between;padding:13px 14px;border-radius:16px;border:1.5px solid #FDE68A;background:#FFFBEB;color:#B45309;font-weight:800;text-decoration:none">
-     <span>4. ⭐ Rate on Play Store</span><span>›</span>
-    </a>
+    <div style="border:1.5px solid ${_ts==='share'?'#93C5FD':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='share'?'#EFF6FF':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
+     <button type="button" data-act="togtraysec" data-v="share" style="background:none;border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
+      <span>2. 📤 Share</span><span>${_ts==='share'?'▾':'›'}</span>
+     </button>
+     ${_ts==='share'?`<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+      <button type="button" class="btn sm" data-act="trayshare">📤 Share GYAN JYOTI App ›</button>
+     </div>`:''}
+    </div>
+
+    <div style="border:1.5px solid ${_ts==='help'?'#93C5FD':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='help'?'#EFF6FF':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
+     <button type="button" data-act="togtraysec" data-v="help" style="background:none;border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
+      <span>3. 🎧 Help &amp; Support</span><span>${_ts==='help'?'▾':'›'}</span>
+     </button>
+     ${_ts==='help'?`<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+      ${_supPh?`<a class="btn sm" href="tel:${esc(_supPh)}" style="text-decoration:none;background:#059669">📞 Call: ${esc(_supPh)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp" style="background:#fff">📞 Call Support</button>`}
+      ${_supEm?`<a class="btn ghost sm" href="mailto:${esc(_supEm)}?subject=${encodeURIComponent('GYAN JYOTI App Support')}" style="text-decoration:none;border-color:#BFDBFE;color:#1D4ED8;background:#fff">📧 Email: ${esc(_supEm)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp" style="background:#fff">📧 Email Support</button>`}
+      <button type="button" class="btn ghost sm" data-act="helpchat" style="background:#fff">💬 Live Chat</button>
+     </div>`:''}
+    </div>
+
+    <div style="border:1.5px solid ${_ts==='rate'?'#FDE68A':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='rate'?'#FFFBEB':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
+     <button type="button" data-act="togtraysec" data-v="rate" style="background:none;border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
+      <span>4. ⭐ Rate App</span><span>${_ts==='rate'?'▾':'›'}</span>
+     </button>
+     ${_ts==='rate'?`<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+      <a class="btn sm" href="${esc(_rateUrl)}" target="_blank" rel="noopener" style="text-decoration:none;background:#D97706">⭐ Rate on Play Store ›</a>
+     </div>`:''}
+    </div>
    </div>
   </div>`:'';
   app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal+_helpModal+_trayModal;
@@ -2780,9 +2793,9 @@ document.addEventListener('click',e=>{
   if(a==='openhelp'){ui.helpOpen=true;return render();}
   if(a==='closehelp'){ui.helpOpen=false;return render();}
   if(a==='helpchat'){ui.helpOpen=false;goTab('chat');return;}
-  if(a==='opentray'){ui.trayOpen=true;ui.trayHelp=true;return render();}
+  if(a==='opentray'){ui.trayOpen=true;ui.traySec='';return render();}
   if(a==='closetray'){ui.trayOpen=false;return render();}
-  if(a==='togtrayhelp'){ui.trayHelp=!ui.trayHelp;return render();}
+  if(a==='togtraysec'){ui.traySec=(ui.traySec===v?'':v);return render();}
   if(a==='trayedit'){ui.trayOpen=false;ob={step:1,edit:true,name:p.name,cls:p.cls,board:p.board,dist:p.dist,block:p.block,schoolName:p.schoolName,schoolId:p.schoolId,pin:p.pin||'',mobile:p.mobile||'',email:p.email||'',err:'',sent:false};return render();}
   if(a==='traylogout'){ui.trayOpen=false;return doLogout();}
   if(a==='trayshare'){ui.trayOpen=false;const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}}if(navigator.share){navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt}).catch(err=>{if(!err||err.name!=='AbortError'){ui.shareOpen=true;ui.shareMsg='';render();}});return;}ui.shareOpen=true;ui.shareMsg='';return render();}
