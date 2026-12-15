@@ -991,7 +991,7 @@ function shell(body,withNav){
     :`<div class="logo" style="justify-self:center">${LOGO}<span>GYAN JYOTI</span></div>`;
   const rightHtml=stHdr
     ?`<div style="justify-self:end">${stHdr.locked?'':`<button type="button" class="pill" style="cursor:pointer;border-color:var(--primary);color:var(--primary)" data-act="togglelang">🌐 ${ui.lang==='en'?'English':'हिन्दी'}</button>`}</div>`
-    :`<div style="justify-self:end">${p?`<div style="display:flex;flex-direction:column;align-items:stretch;gap:4px">${ui.tab!=='chat'?`<button type="button" class="pill" data-act="openchat" style="justify-content:center;background:var(--primary);border-color:var(--primary);color:#fff;cursor:pointer">💬 Chat${(ui.chatData&&ui.chatData.unreadStudent)?`<span style="background:#EF4444;color:#fff;border-radius:99px;padding:0 6px;font-size:.72rem;font-weight:800;line-height:1.35">${ui.chatData.unreadStudent}</span>`:''}</button>`:''}<span class="pill num" style="justify-content:center">${ic("star")}${myPts()} pts</span></div>`:''}</div>`;
+    :`<div style="justify-self:end">${p?(ui.tab==='me'?`<button type="button" class="pill" data-act="opentray" style="cursor:pointer;background:#EFF6FF;border-color:#BFDBFE;color:var(--primary);font-weight:800;padding:8px 12px">☰ Menu</button>`:`<div style="display:flex;flex-direction:column;align-items:stretch;gap:4px">${ui.tab!=='chat'?`<button type="button" class="pill" data-act="openchat" style="justify-content:center;background:var(--primary);border-color:var(--primary);color:#fff;cursor:pointer">💬 Chat${(ui.chatData&&ui.chatData.unreadStudent)?`<span style="background:#EF4444;color:#fff;border-radius:99px;padding:0 6px;font-size:.72rem;font-weight:800;line-height:1.35">${ui.chatData.unreadStudent}</span>`:''}</button>`:''}<span class="pill num" style="justify-content:center">${ic("star")}${myPts()} pts</span></div>`):''}</div>`;
   return `<div class="wrap"><header class="top"><div style="justify-self:start"><button class="topback" data-act="topback" aria-label="Back" ${cb?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M10 12h9"/></svg></button></div>${centerHtml}${rightHtml}</header><main>${body}</main></div>`+
   (withNav?`<nav aria-label="Main menu"><div class="in">${tabs.map(([k,l])=>`<button data-act="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}</div></nav>`:'');
 }
@@ -2288,7 +2288,7 @@ function gjAwardSVG(level){
   const title=isState?'State Topper · Cup + Gold Medal':isDist?'District Topper · Gold Medal':isBlk?'Block Topper · Silver Medal':'School Topper · Bronze Medal';
   const imgSrc=isState||isDist?GJ_MEDAL_GOLD:isBlk?GJ_MEDAL_SILVER:GJ_MEDAL_BRONZE;
   const rimCol=isState||isDist?'#FACC15':isBlk?'#E2E8F0':'#FDBA74';
-  const medalHtml=`<img src="${imgSrc}" alt="${title}" style="width:${isState?'74px':'88px'};height:auto;border-radius:14px;border:2px solid ${rimCol};box-shadow:0 8px 18px rgba(0,0,0,.45);display:block">`;
+  const medalHtml=`<img src="${imgSrc}" alt="${title}" style="width:${isState?'74px':'88px'};height:${isState?'130px':'155px'};object-fit:cover;border-radius:14px;border:2px solid ${rimCol};box-shadow:0 8px 18px rgba(0,0,0,.45);display:block">`;
   if(!isState)return medalHtml;
   const cupSvg=`<svg viewBox="0 0 100 112" style="width:82px;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))" aria-label="State Topper Cup">
    <defs>
@@ -2326,9 +2326,10 @@ function tharWelcomeHTML(top1,isMe,scopeName,level){
     ?`<div>🎉 Congratulations! 🎉</div><div style="font-size:.92rem;color:#FFFFFF;margin-top:2px">You are a ${lvName} Topper!</div>`
     :`<div>👑 ${lvName} Topper</div><div style="font-size:.82rem;color:#FFFFFF;margin-top:2px">Rank #1 Champion</div>`;
   const ringCol=lv==='state'||lv==='district'?'#FACC15':lv==='block'?'#E2E8F0':'#FDBA74';
+  const _mW=lv==='state'?74:88, _mH=lv==='state'?130:155;
   const avHtml=top1.photo
-    ?`<img src="${esc(top1.photo)}" alt="${esc(top1.name)}" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:3px solid ${ringCol};box-shadow:0 4px 14px rgba(0,0,0,.35);display:block">`
-    :`<span style="width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;font-size:1.9rem;font-weight:900;display:grid;place-items:center;border:3px solid ${ringCol};box-shadow:0 4px 14px rgba(0,0,0,.35)">${esc(ini)}</span>`;
+    ?`<img src="${esc(top1.photo)}" alt="${esc(top1.name)}" style="width:${_mW}px;height:${_mH}px;border-radius:14px;object-fit:cover;border:2px solid ${ringCol};box-shadow:0 8px 18px rgba(0,0,0,.45);display:block">`
+    :`<span style="width:${_mW}px;height:${_mH}px;border-radius:14px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;font-size:2.2rem;font-weight:900;display:grid;place-items:center;border:2px solid ${ringCol};box-shadow:0 8px 18px rgba(0,0,0,.45)">${esc(ini)}</span>`;
   const petals=Array.from({length:16},(_,i)=>{
     const left=(i*6.3+2)%96, dur=(3.4+(i%5)*0.7).toFixed(1), del=((i*0.42)%3.2).toFixed(2);
     const bg=['linear-gradient(135deg,#FB7185,#E11D48)','linear-gradient(135deg,#F43F5E,#BE123C)','linear-gradient(135deg,#FDA4AF,#E11D48)'][i%3];
@@ -2343,9 +2344,9 @@ function tharWelcomeHTML(top1,isMe,scopeName,level){
    <div style="position:relative;z-index:2">
     <div style="font-size:.82rem;font-weight:800;letter-spacing:.3px;color:#FDE047;line-height:1.35">${msgHtml}</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:${lv==='state'?'10px':'14px'};margin:10px 0 8px;flex-wrap:nowrap">
-     ${lv==='state'?`<img src="${GJ_CUP_STATE}" alt="State Topper Cup" style="width:78px;height:auto;border-radius:14px;border:2px solid #FACC15;box-shadow:0 8px 18px rgba(0,0,0,.45);display:block;flex:none">`:''}
+     ${lv==='state'?`<img src="${GJ_CUP_STATE}" alt="State Topper Cup" style="width:78px;height:130px;object-fit:cover;border-radius:14px;border:2px solid #FACC15;box-shadow:0 8px 18px rgba(0,0,0,.45);display:block;flex:none">`:''}
      <div style="position:relative;display:inline-block;flex:none">${avHtml}<span style="position:absolute;bottom:-4px;right:-4px;background:${ringCol};color:#0F172A;font-size:.7rem;font-weight:900;padding:2px 6px;border-radius:999px;border:1.5px solid #0F172A">#1</span></div>
-     ${lv==='state'?`<img src="${GJ_MEDAL_GOLD}" alt="State Topper Gold Medal" style="width:74px;height:auto;border-radius:14px;border:2px solid #FACC15;box-shadow:0 8px 18px rgba(0,0,0,.45);display:block;flex:none">`:gjAwardSVG(lv)}
+     ${lv==='state'?`<img src="${GJ_MEDAL_GOLD}" alt="State Topper Gold Medal" style="width:74px;height:130px;object-fit:cover;border-radius:14px;border:2px solid #FACC15;box-shadow:0 8px 18px rgba(0,0,0,.45);display:block;flex:none">`:gjAwardSVG(lv)}
     </div>
     <h3 style="color:#fff;font-size:1.15rem;margin:2px 0 3px">${esc(top1.name)} ${isMe?'(You!)':''}</h3>
     <p style="font-size:.82rem;opacity:.92;margin:0">${esc(scopeName)} · <b>${top1.pts} pts</b></p>
@@ -2374,7 +2375,7 @@ function viewRank(){
   return `<section><h2>Ranking</h2><p class="muted small">Among Class ${p.cls} · ${BOARDS[p.board]} students</p>
    <div class="seg" role="group" aria-label="Level">${levels.map(([k,l])=>`<button data-act="rlevel" data-v="${k}" aria-pressed="${L===k}">${l}</button>`).join('')}</div></section>
   ${tharWelcomeHTML(list[0],my===0,scopeName,L)}
-  <section><div class="card mine"><div><p class="muted small">Your position in ${esc(scopeName)}</p><div class="big num">#${my+1}</div></div><p class="muted num" style="text-align:right">of ${total} students<br>${myPts()} pts</p></div></section>
+  <section><div class="card mine" style="align-items:center"><div style="display:flex;align-items:center;gap:12px">${my>=0&&my<3?`<img src="${my===0?GJ_MEDAL_GOLD:my===1?GJ_MEDAL_SILVER:GJ_MEDAL_BRONZE}" alt="Rank #${my+1} Medal" style="width:46px;height:auto;border-radius:10px;border:2px solid ${my===0?'#F59E0B':my===1?'#94A3B8':'#D97706'};box-shadow:0 4px 10px rgba(0,0,0,.22);flex:none">`:''}<div><p class="muted small">Your position in ${esc(scopeName)}</p><div class="big num">#${my+1}</div></div></div><p class="muted num" style="text-align:right">of ${total} students<br>${myPts()} pts</p></div></section>
   <section>
    <h3>${showSchools?'Top schools (average points)':'All Students ('+total+')'}</h3>
    ${showSchools?'':podiumHTML(list)}
@@ -2545,12 +2546,7 @@ function viewMe(){
      <span class="muted">${esc(p.block)}, ${esc(p.dist)}, Bihar</span>
    </div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" data-act="edit">Edit profile</button><button class="btn warn" data-act="logout">Logout</button></div></section>
-  <section><h3>📤 Share GYAN JYOTI App</h3>
-   <div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <p class="muted small" style="margin:0">Apne doston aur classmates ko one-tap se GYAN JYOTI App share karein!</p>
-    <button type="button" class="btn block" data-act="openshare">📤 Share GYAN JYOTI App ›</button>
-   </div>
-  </section>
+
   ${studentsHTML()}
   ${syllabusProgressHTML(p)}
   ${recordHTML()}
@@ -2562,10 +2558,12 @@ function viewMe(){
 
 /* ---------- Render ---------- */
 /* Give every card its own colour and corner shape: yellow, orange, teal, pink in turn. */
+
 function paint(){
   if(!document.querySelectorAll)return;
   document.querySelectorAll('#app .card:not(.stair):not(.clean-card)').forEach((c,i)=>c.classList.add('f'+(i%4+1)));
   document.querySelectorAll('#app .row .rk').forEach((c,i)=>c.classList.add('f'+(i%4+1)));
+
 }
 function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')window._gjSyncLand();},0);if(typeof window._gjEnsureClassContent==='function'&&S&&S.profile&&S.profile.cls)window._gjEnsureClassContent(S.profile.cls);
   const app=$('#app');
@@ -2602,7 +2600,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       </div>`;
     }
   }
-  const _sUrl='https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/download.html';
+  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
   const _shareModal=ui.shareOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,31,75,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px">
    <div onclick="window._gjShareAct('close')" style="position:absolute;inset:0"></div>
    <div class="card clean-card" style="position:relative;z-index:2;max-width:420px;width:100%;background:#FFFFFF;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:12px;padding:16px">
@@ -2631,7 +2629,75 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
     ${ui.shareMsg?`<p class="small" style="margin:0;color:#047857;font-weight:700;text-align:center">${esc(ui.shareMsg)}</p>`:''}
    </div>
   </div>`:'';
-  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal;
+  const _supWa=(ADM&&ADM.supportWa)?String(ADM.supportWa).replace(/[^0-9]/g,''):'';
+  const _supEm=(ADM&&ADM.supportEmail)?String(ADM.supportEmail).trim():'';
+  const _helpModal=ui.helpOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,31,75,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px">
+   <div data-act="closehelp" style="position:absolute;inset:0"></div>
+   <div class="card clean-card" style="position:relative;z-index:2;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;background:#FFFFFF;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:10px;padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+     <div style="display:flex;align-items:center;gap:10px">
+      <img src="${GJ_LOGO_3D}" alt="GYAN JYOTI" style="width:40px;height:40px;border-radius:50%;border:2px solid #DBEAFE;object-fit:cover">
+      <div><h3 style="margin:0;font-size:1.05rem;color:#0F1F4B">Help &amp; Support</h3><span class="small muted">GYAN JYOTI Student Support</span></div>
+     </div>
+     <button type="button" class="btn ghost sm" data-act="closehelp" aria-label="Close" style="min-height:36px;min-width:36px;padding:0 10px;font-weight:900">✕</button>
+    </div>
+    <p class="small muted" style="margin:0">${esc((ADM&&ADM.supportNote)||'Kisi bhi madad ke liye neeche Live Chat ya Contact option chunein.')}</p>
+    <div style="display:grid;grid-template-columns:${(_supWa||_supEm)?'1fr 1fr':'1fr'};gap:8px">
+     <button type="button" class="btn sm" data-act="helpchat">💬 Live Support Chat ›</button>
+     ${_supWa?`<a class="btn ghost sm" href="https://wa.me/${esc(_supWa.length===10?'91'+_supWa:_supWa)}?text=${encodeURIComponent('Namaste! Mujhe GYAN JYOTI App me help chahiye.')}" target="_blank" rel="noopener" style="border:1.5px solid #86EFAC;color:#047857;text-decoration:none">📱 WhatsApp Help</a>`:''}
+     ${_supEm?`<a class="btn ghost sm" href="mailto:${esc(_supEm)}?subject=${encodeURIComponent('GYAN JYOTI App Support')}" style="text-decoration:none">📧 Email Support</a>`:''}
+    </div>
+    <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px;font-size:.86rem">
+     <b style="color:#0F1F4B">❓ Aksar Puche Jane Wale Sawal (FAQ)</b>
+     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px"><b>1. Login ya PIN bhool gaye?</b><br><span class="muted">Login page par Mobile/Email daal kar Forgot PIN ya Live Chat se madad lein.</span></div>
+     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px"><b>2. Chapter / Course Unlock kaise karein?</b><br><span class="muted">Locked chapter par tap karke payment karein — verify hote hi turant unlock ho jayega.</span></div>
+     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px"><b>3. Ranking points kaise badhte hain?</b><br><span class="muted">Daily Quiz, MCQ practice, Study time aur Daily Streak se aapke points badhte hain.</span></div>
+     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px"><b>4. School list me aapka school nahi hai?</b><br><span class="muted">Live Chat me apne School ka naam aur UDISE code bhejein, hum turant add kar denge.</span></div>
+    </div>
+   </div>
+  </div>`:'';
+  const _supPh=(ADM&&ADM.supportPhone)?String(ADM.supportPhone).replace(/[^0-9+]/g,''):(ADM&&ADM.supportWa)?String(ADM.supportWa).replace(/[^0-9+]/g,''):'';
+  const _rateUrl=(ADM&&ADM.playStoreUrl)?String(ADM.playStoreUrl).trim():'https://play.google.com/store/apps/details?id=com.gayanjyoti.app';
+  const _trayModal=ui.trayOpen?`<div style="position:fixed;inset:0;z-index:9998;background:rgba(15,31,75,.68);display:flex;justify-content:flex-end">
+   <div data-act="closetray" style="flex:1"></div>
+   <div class="card clean-card" style="width:min(330px,86vw);height:100%;border-radius:22px 0 0 22px;background:#FFFFFF;box-shadow:-12px 0 36px rgba(0,0,0,.32);padding:18px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)">
+     <div style="display:flex;align-items:center;gap:10px">
+      <img src="${GJ_LOGO_3D}" alt="GYAN JYOTI" style="width:38px;height:38px;border-radius:50%;border:2px solid #DBEAFE;object-fit:cover">
+      <div><b style="font-size:1rem;color:#0F1F4B">GYAN JYOTI</b><div class="small muted">Profile Menu</div></div>
+     </div>
+     <button type="button" class="btn ghost sm" data-act="closetray" aria-label="Close" style="min-height:36px;min-width:36px;padding:0 10px;font-weight:900">✕</button>
+    </div>
+
+    <div style="border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;background:#F8FAFC;display:flex;flex-direction:column;gap:8px">
+     <div style="font-weight:800;font-size:.95rem;color:#0F1F4B">1. 👤 Profile</div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" class="btn sm" data-act="trayedit">✏️ Edit Profile</button>
+      <button type="button" class="btn ghost sm" data-act="traylogout" style="color:#DC2626;border-color:#FECACA">🚪 Logout</button>
+     </div>
+    </div>
+
+    <button type="button" class="btn ghost block" data-act="trayshare" style="justify-content:space-between;padding:13px 14px;border-radius:16px;border:1.5px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8;font-weight:800">
+     <span>2. 📤 Share App</span><span>›</span>
+    </button>
+
+    <div style="border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;background:#F8FAFC;display:flex;flex-direction:column;gap:8px">
+     <button type="button" data-act="togtrayhelp" style="background:none;border:0;padding:0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.95rem;color:#0F1F4B;cursor:pointer">
+      <span>3. 🎧 Help &amp; Support</span><span>${ui.trayHelp?'▾':'›'}</span>
+     </button>
+     ${ui.trayHelp?`<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+      ${_supPh?`<a class="btn sm" href="tel:${esc(_supPh)}" style="text-decoration:none;background:#059669">📞 Call: ${esc(_supPh)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp">📞 Call Support (Set in Admin)</button>`}
+      ${_supEm?`<a class="btn ghost sm" href="mailto:${esc(_supEm)}?subject=${encodeURIComponent('GYAN JYOTI App Support')}" style="text-decoration:none;border-color:#BFDBFE;color:#1D4ED8">📧 Email: ${esc(_supEm)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp">📧 Email Support (Set in Admin)</button>`}
+      <button type="button" class="btn ghost sm" data-act="helpchat">💬 Live Chat Support</button>
+     </div>`:''}
+    </div>
+
+    <a class="btn ghost block" href="${esc(_rateUrl)}" target="_blank" rel="noopener" style="justify-content:space-between;padding:13px 14px;border-radius:16px;border:1.5px solid #FDE68A;background:#FFFBEB;color:#B45309;font-weight:800;text-decoration:none">
+     <span>4. ⭐ Rate on Play Store</span><span>›</span>
+    </a>
+   </div>
+  </div>`:'';
+  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal+_helpModal+_trayModal;
   paint();
   ui.anim=false;
   if(ui.tab==='chat')scrollChatBottom();
@@ -2646,7 +2712,7 @@ function goTab(t,keep){awardStudyTime();flushTime(true);
 
 window._gjShareAct=function(act){
   if(act==='close'){ui.shareOpen=false;ui.shareMsg='';render();return;}
-  const _sUrl='https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/download.html';
+  const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
   const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;
   const _full=_sTxt;
   const _doCopy=(msg)=>{
@@ -2697,7 +2763,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
   const a=b.dataset.act, v=b.dataset.v, p=S.profile;
   if(a==='openshare'){
-    const _sUrl='https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/download.html';
+    const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
     const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;
     if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){
       try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}
@@ -2711,6 +2777,15 @@ document.addEventListener('click',e=>{
     ui.shareOpen=true;ui.shareMsg='';return render();
   }
   if(a==='closeshare'){ui.shareOpen=false;ui.shareMsg='';return render();}
+  if(a==='openhelp'){ui.helpOpen=true;return render();}
+  if(a==='closehelp'){ui.helpOpen=false;return render();}
+  if(a==='helpchat'){ui.helpOpen=false;goTab('chat');return;}
+  if(a==='opentray'){ui.trayOpen=true;ui.trayHelp=true;return render();}
+  if(a==='closetray'){ui.trayOpen=false;return render();}
+  if(a==='togtrayhelp'){ui.trayHelp=!ui.trayHelp;return render();}
+  if(a==='trayedit'){ui.trayOpen=false;ob={step:1,edit:true,name:p.name,cls:p.cls,board:p.board,dist:p.dist,block:p.block,schoolName:p.schoolName,schoolId:p.schoolId,pin:p.pin||'',mobile:p.mobile||'',email:p.email||'',err:'',sent:false};return render();}
+  if(a==='traylogout'){ui.trayOpen=false;return doLogout();}
+  if(a==='trayshare'){ui.trayOpen=false;const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: '+_sUrl;if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}}if(navigator.share){navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt}).catch(err=>{if(!err||err.name!=='AbortError'){ui.shareOpen=true;ui.shareMsg='';render();}});return;}ui.shareOpen=true;ui.shareMsg='';return render();}
   if(a==='shareapp'||a==='sharewa'||a==='shareig'||a==='sharefb'||a==='sharetg'||a==='sharex'||a==='sharesms'||a==='sharemail'||a==='sharecopy'){
     const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
     const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking! Abhi join karein:';
