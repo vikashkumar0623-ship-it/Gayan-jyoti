@@ -1635,7 +1635,7 @@ function viewStudy(isBookMode){
       return `<section>${subsList.length?`<div style="display:flex;flex-direction:column;gap:12px">${subsList.map((s,si)=>{
         const allItems=s.folders.reduce((a,f)=>a.concat(collectFolderItems(f).map((_,idx)=>({f,idx}))),[]);
         const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
-        return _bkRowCard('subj',s.id,esc((s.name||'S')[0]),esc(s.name),`${s.folders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'Empty'}`,_BK_PALS[si%_BK_PALS.length]);
+        return _bkRowCard('subj',s.id,esc((s.name||'S')[0]),esc(s.name),`${s.folders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}`,_BK_PALS[si%_BK_PALS.length]);
       }).join('')}</div>`:`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small">Book section mein abhi questions upload nahi hue hain.</p></div>`}</section>`;
     }
     return `<section>${subsList.length?`<div class="grid cv">${subsList.map((s,si)=>{const _sPal=['linear-gradient(135deg,#2563EB,#4F46E5)','linear-gradient(135deg,#059669,#0D9488)','linear-gradient(135deg,#7C3AED,#EC4899)','linear-gradient(135deg,#EA580C,#F59E0B)','linear-gradient(135deg,#0284C7,#2563EB)','linear-gradient(135deg,#BE123C,#F43F5E)'][si%6];
@@ -1647,7 +1647,7 @@ function viewStudy(isBookMode){
         return `<button class="cover" style="--p:${pct}%" data-act="subj" data-v="${esc(s.id)}"><span class="mo" aria-hidden="true">${subjIcon(s.raw)}</span><span class="bd">${BOARDS[p.board]} · Class ${cls}</span><span class="ti">${esc(s.name)}</span><span class="ft num">${read===allItems.length?'✓ Completed':read+'/'+allItems.length+' read'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
       }
       const bgStyle=`background:${_sPal};--p:${pct}%`;
-      return `<button class="cover pg-subj" style="${bgStyle}" data-act="subj" data-v="${esc(s.id)}"><span class="mo" aria-hidden="true">${esc((s.name||'S')[0])}</span><span class="bd">${s.folders.length} chapters</span><span class="ti">${esc(s.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'Empty'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
+      return `<button class="cover pg-subj" style="${bgStyle}" data-act="subj" data-v="${esc(s.id)}"><span class="mo" aria-hidden="true">${esc((s.name||'S')[0])}</span><span class="bd">${s.folders.length} chapters</span><span class="ti">${esc(s.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
     }).join('')}</div>`:`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small">Class ${cls} (${BOARDS[p.board]}) ke subjects jald hi aane wale hain.</p></div>`}</section>`;
   }
 
@@ -1663,7 +1663,7 @@ function viewStudy(isBookMode){
         const allItems=bFolders.reduce((a,f)=>a.concat(collectFolderItems(f).map((_,idx)=>({f,idx}))),[]);
         const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
         const _bPal=bk.id==='ncert'?_BK_PALS[1]:bk.id==='bharti'?_BK_PALS[3]:_BK_PALS[0];
-        return _bkRowCard('book',bk.id,bk.icon,esc(bk.name),`${bFolders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'No chapters yet'}`,_bPal);
+        return _bkRowCard('book',bk.id,bk.icon,esc(bk.name),`${bFolders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}`,_bPal);
       }).join('')}</div></section>`;
     }
     return `<section><button class="link" data-act="back">‹ All subjects</button></section>
@@ -1674,7 +1674,7 @@ function viewStudy(isBookMode){
       const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
       const pct=allItems.length?Math.round(read/total*100):0;
       const _bPal=bk.id==='ncert'?'linear-gradient(135deg,#047857,#10B981)':bk.id==='bharti'?'linear-gradient(135deg,#B45309,#F59E0B)':'linear-gradient(135deg,#4338CA,#6366F1)';
-      return `<button class="cover pg-book" style="background:${_bPal};--p:${pct}%" data-act="book" data-v="${bk.id}"><span class="mo" aria-hidden="true" style="font-size:1.7rem">${bk.icon}</span><span class="bd">${bFolders.length} chapters</span><span class="ti">${esc(bk.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'No chapters yet'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
+      return `<button class="cover pg-book" style="background:${_bPal};--p:${pct}%" data-act="book" data-v="${bk.id}"><span class="mo" aria-hidden="true" style="font-size:1.7rem">${bk.icon}</span><span class="bd">${bFolders.length} chapters</span><span class="ti">${esc(bk.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
     }).join('')}</div></section>`;
   }
 
@@ -1687,9 +1687,9 @@ function viewStudy(isBookMode){
       <section><div style="display:flex;flex-direction:column;gap:12px">${bookFolders.map((fl,fi)=>{
         const items=collectFolderItems(fl), locked=!!fl.paid&&!isUnlocked(fl.id);
         const read=items.filter((_,i)=>S.studied[cls+'|'+s.id+'|'+fl.id+'|'+i]).length;
-        const subTxt=locked?('Paid · ₹'+(fl.price||99)+' · Tap to Unlock'):(items.length?read+'/'+items.length+' read':'Empty');
+        const subTxt=locked?('Paid · ₹'+(fl.price||99)+' · Tap to Unlock'):(items.length?read+'/'+items.length+' read':'⏳ Coming Soon');
         return _bkRowCard('folder',fl.id,locked?'🔒':'📁',esc(fl.name),subTxt,_BK_PALS[fi%_BK_PALS.length]);
-      }).join('')||`<p class="muted">No chapters added for ${esc(bkObj.name)} yet.</p>`}</div></section>`;
+      }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(bkObj.name)} mein naye chapters jald hi aayenge.</p></div>`}</div></section>`;
     }
     return `<section><button class="link" data-act="backbook">‹ ${esc(s.name)} books</button></section>
     <section><div class="grid cv">${bookFolders.map((fl,fi)=>{const _fPal=['linear-gradient(135deg,#0F766E,#14B8A6)','linear-gradient(135deg,#0369A1,#0EA5E9)','linear-gradient(135deg,#1D4ED8,#3B82F6)','linear-gradient(135deg,#6D28D9,#8B5CF6)'][fi%4];
@@ -1698,8 +1698,8 @@ function viewStudy(isBookMode){
       const read=items.filter((_,i)=>S.studied[cls+'|'+s.id+'|'+fl.id+'|'+i]).length;
       const pct=locked?0:(items.length?Math.round(read/total*100):0);
       const bgStyle=`background:${_fPal};--p:${pct}%`;
-      return `<button class="cover pg-fld" style="${bgStyle}" data-act="folder" data-v="${esc(fl.id)}"><span class="mo" aria-hidden="true">${locked?'🔒':'📁'}</span><span class="bd">${locked?'Paid · ₹'+(fl.price||99):'Free'}</span><span class="ti">${esc(fl.name)}</span><span class="ft num">${locked?'Tap to Unlock':(items.length?read+'/'+items.length+' read':'Empty')}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
-    }).join('')||`<p class="muted">No chapters added for ${esc(bkObj.name)} yet.</p>`}</div></section>`;
+      return `<button class="cover pg-fld" style="${bgStyle}" data-act="folder" data-v="${esc(fl.id)}"><span class="mo" aria-hidden="true">${locked?'🔒':'📁'}</span><span class="bd">${locked?'Paid · ₹'+(fl.price||99):'Free'}</span><span class="ti">${esc(fl.name)}</span><span class="ft num">${locked?'Tap to Unlock':(items.length?read+'/'+items.length+' read':'⏳ Coming Soon')}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
+    }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(bkObj.name)} mein naye chapters jald hi aayenge.</p></div>`}</div></section>`;
   }
 
   const fl=bookFolders.find(x=>x.id===ui.folder);
@@ -1988,7 +1988,7 @@ function viewStudy(isBookMode){
 ${esc(it.ans)}</div>${twoBtns(nxt)}`;
     }
     return `<div class="q ${read?'read':''}" style="--i:${dispIdx}"><button class="head" data-act="q" data-v="${idx}" aria-expanded="${open}"><span class="no num">${read?'✓':dispIdx+1}</span><span class="qt">${esc(it.q?trText(it.q,ui.lang):"🖼️ Image")}${it.page?`<small class="muted" style="display:block;font-weight:600">${L('Page','पेज')}: ${esc(it.page)}</small>`:''}</span></button>${open?`<div class="body">${_validImg(it.img)?`<img src="${esc(_validImg(it.img))}" alt="Item image" data-act="viewimg" data-src="${esc(it.img)}" data-nm="gayan-jyoti-item.jpg" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);margin-bottom:8px">`:''}${inner}</div>`:''}</div>`;
-  }).join('')||`<p class="muted">No ${esc(catObj.name)} items in ${esc(fl.name)} (${esc(bkObj.name)}) yet.</p>`}</section>
+  }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(fl.name)} mein ${esc(catObj.name)} content jald hi aayega.</p></div>`}</section>
   ${catObj.id==='video'?'':`<div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">‹ Folders</button>${nextSec?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`:(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="backcat">Completed ✓</button>`)}</div></div>`}`;})()}</div>${ui.chapPopup?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><div style="font-size:2rem">🎉</div><h3>Thank You!</h3><p class="small"><b>${esc(ui.chapPopup.prevTitle)}</b> complete karne ke liye dhanyawad!</p><p class="small">Ab aap <b>${esc(ui.chapPopup.nextChap)}</b> ke <b>${esc(ui.chapPopup.catName)}</b> section par ja rahe hain.</p><button class="btn block" data-act="closecpop">Shuru Karein ›</button></div></div>`:''}`;
 }
 
@@ -2138,7 +2138,7 @@ function viewCourse(){
     }
     const unlocked=!c.paid||isUnlocked(c.id);
     return `<section><button class="link" data-act="backcourse">‹ सभी कोर्स</button>
-     ${c.thumbnail?`<div style="margin:6px 0 10px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line)"><img referrerpolicy="no-referrer" src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;max-height:260px;object-fit:cover;display:block" onerror="var m=this.src.match(/id=([a-zA-Z0-9_-]+)/);if(m&&!this.dataset.fb){this.dataset.fb=1;this.src='https://lh3.googleusercontent.com/d/'+m[1];}else{this.parentElement.style.display='none';}"></div>`:''}
+     ${c.thumbnail?`<div style="margin:6px -14px 10px;overflow:hidden;cursor:pointer" data-act="fullthumb" data-src="${esc(c.thumbnail)}"><img referrerpolicy="no-referrer" src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;height:auto;display:block" onerror="var m=this.src.match(/id=([a-zA-Z0-9_-]+)/);if(m&&!this.dataset.fb){this.dataset.fb=1;this.src='https://lh3.googleusercontent.com/d/'+m[1];}else{this.parentElement.style.display='none';}"></div>`:''}
      <div class="pay-hdr">
       <div><p class="small" style="opacity:.9">${esc(c.sub)}</p><h3>${esc(c.title)}</h3></div>
       <div class="pay-amt">${unlocked?(c.paid?'✓':'FREE'):'₹'+c.price}</div>
@@ -2166,17 +2166,19 @@ function viewCourse(){
     const unlocked=!c.paid||isUnlocked(c.id);
     const showDemo=!unlocked&&globalDemo&&(c.demoEnabled!==false);
     const cols=unlocked?'1fr 1fr':(showDemo?'1fr 1fr 1fr':'1fr 1fr');
-    return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
-     ${c.thumbnail?`<div style="border-radius:12px;overflow:hidden;margin-bottom:2px"><img referrerpolicy="no-referrer" src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;max-height:220px;object-fit:cover;display:block" onerror="var m=this.src.match(/id=([a-zA-Z0-9_-]+)/);if(m&&!this.dataset.fb){this.dataset.fb=1;this.src='https://lh3.googleusercontent.com/d/'+m[1];}else{this.parentElement.style.display='none';}"></div>`:''}
-     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-      <div><h3>${esc(c.title)}</h3><p class="small muted">${esc(c.sub)}</p></div>
-      <span class="pill">${unlocked?(c.paid?'✓ अनलॉक':'🆓 FREE'):'🔒 ₹'+c.price}</span>
-     </div>
-     <p class="small"><b>विषय:</b> ${esc(c.subjects.join(', '))}</p>
-     <p class="small muted">${esc(c.desc)}</p>
-     <div style="display:grid;grid-template-columns:${cols};gap:6px">
-      <button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">विवरण</button>
-      ${unlocked?`<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="tab" data-v="study">खोलें ›</button>`:`${showDemo?`<button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 डेमो</button>`:''}<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">खरीदें ₹${c.price}</button>`}
+    return `<div class="card" style="${c.thumbnail?'padding:0;overflow:hidden;':''}display:flex;flex-direction:column">
+     ${c.thumbnail?`<div style="width:100%;overflow:hidden;cursor:pointer" data-act="fullthumb" data-src="${esc(c.thumbnail)}"><img referrerpolicy="no-referrer" src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;height:auto;display:block" onerror="var m=this.src.match(/id=([a-zA-Z0-9_-]+)/);if(m&&!this.dataset.fb){this.dataset.fb=1;this.src='https://lh3.googleusercontent.com/d/'+m[1];}else{this.parentElement.style.display='none';}"></div>`:''}
+     <div style="${c.thumbnail?'padding:12px 14px 14px;':''}display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+       <div><h3>${esc(c.title)}</h3><p class="small muted">${esc(c.sub)}</p></div>
+       <span class="pill">${unlocked?(c.paid?'✓ अनलॉक':'🆓 FREE'):'🔒 ₹'+c.price}</span>
+      </div>
+      <p class="small"><b>विषय:</b> ${esc(c.subjects.join(', '))}</p>
+      <p class="small muted">${esc(c.desc)}</p>
+      <div style="display:grid;grid-template-columns:${cols};gap:6px">
+       <button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">विवरण</button>
+       ${unlocked?`<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="tab" data-v="study">खोलें ›</button>`:`${showDemo?`<button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 डेमो</button>`:''}<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">खरीदें ₹${c.price}</button>`}
+      </div>
      </div>
     </div>`;
   };
@@ -2192,7 +2194,7 @@ function viewCourse(){
       if(!cList.length)return '';
       return `<section><h3>कक्षा ${cl} ${showYourBadge&&cl===+p.cls?'<span class="pill" style="font-size:.75rem;margin-left:6px">आपकी कक्षा</span>':''}</h3>${cList.map(cardHTML).join('')}</section>`;
     }).join('');
-    return secs || `<section><div class="card"><p class="muted" style="margin:0">अभी कोई कोर्स उपलब्ध नहीं है। Admin Panel → Courses से नया कोर्स जोड़ें।</p></div></section>`;
+    return secs || `<section><div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">इस कक्षा के लिए नया कोर्स जल्द ही आ रहा है।</p></div></section>`;
   })()}`;
 }
 function autoDailyQs(board,cls,subj){
@@ -2263,7 +2265,7 @@ function viewBook(){
        </span>
        <span style="flex:none;font-size:1.2rem;font-weight:800;color:${col}">›</span>
       </button>`;
-    }).join('')||`<p class="muted">Is book mein abhi koi chapter nahi hai.</p>`}</div></section>`;
+    }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">Is book mein naye chapters jald hi aayenge.</p></div>`}</div></section>`;
   }
   return `<section><div class="grid cv">${enabledBooks.map(bk=>{
     const bSubs=admSubs.filter(s=>(s.folders||[]).some(f=>(f.book||'bseb')===bk.id));
@@ -3112,6 +3114,16 @@ document.addEventListener('click',e=>{
   if(a==='ccls'){ui.cCls=v;return render()}
   if(a==='cmed'){ui.cMed=v;return render()}
   if(a==='openbatch'){ui.tab='course';ui.buyCourse=null;ui.cCls='all';ui.cMed='all';ui.payState=null;ui.payStep=0;ui.uerr='';return render()}
+  if(a==='fullthumb'){
+    const src=b.dataset.src||'';
+    if(!src)return;
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML='<button type="button" aria-label="Close" style="position:fixed;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:20px;font-weight:700;cursor:pointer">✕</button><img referrerpolicy="no-referrer" src="'+esc(src)+'" style="max-width:100%;max-height:92vh;object-fit:contain;border-radius:10px">';
+    ov.onclick=()=>ov.remove();
+    document.body.appendChild(ov);
+    return;
+  }
   if(a==='buycourse'){ui.buyCourse=v;ui.payState=null;ui.payStep=0;ui.uerr='';return render()}
   if(a==='backcourse'){ui.buyCourse=null;ui.payState=null;ui.payStep=0;ui.uerr='';return render()}
   if(a==='autounlockc'){S.unlocked=S.unlocked||{};S.unlocked[v]=true;ui.buyCourse=null;save();return render()}
