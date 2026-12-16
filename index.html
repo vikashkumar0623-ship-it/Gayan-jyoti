@@ -477,7 +477,7 @@ function restoreKidFromFb(d,fallbackEmail,fallbackName){
   nk.attempts=Array.isArray(d.allAttempts)?d.allAttempts:(Array.isArray(d.attempts)?[...d.attempts].reverse():[]);
   nk.unlocked=d.unlockedMap||(Array.isArray(d.unlocked)?d.unlocked.reduce((a,k)=>(a[k]=true,a),{}):{});
   const sPts=Object.values(nk.studied).reduce((a,b)=>a+(b||0),0);
-  const bySub={};(nk.attempts||[]).forEach(a=>{if(a&&a.subj)bySub[a.cls+'|'+a.subj]=(a.netPts!==undefined?a.netPts:a.score)||0;});
+  const bySub={};(nk.attempts||[]).forEach(a=>{if(a&&a.subj)bySub[testAttemptKey(a)]=(a.netPts!==undefined?a.netPts:a.score)||0;});
   const tPts=Object.values(bySub).reduce((a,b)=>a+b,0);
   const calc=sPts+(nk.videoPts||0)+(nk.theoryPts||0)+tPts;
   nk.basePts=Math.max(d.basePts||0,(d.pts||0)-calc);
@@ -855,11 +855,20 @@ const ui={tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lan
 const freshOb=em=>({name:'',mobile:'',board:'bihar',cls:'9',state:'Bihar',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:em||'',pin:'',err:''});
 let ob=freshOb('');
 function studyPts(){
-  return Object.values(S.studied||{}).reduce((sum,v)=>sum+(typeof v==='number'?v:1),0);
+  return Object.entries(S.studied||{}).reduce((sum,[k,v])=>{
+    if(k.includes('|video|')&&v===true)return sum;
+    return sum+(typeof v==='number'?v:1);
+  },0);
+}
+function testAttemptKey(a){
+  if(!a)return '';
+  if(a.set!==undefined||a.folderId)return a.cls+'|'+a.subj+'|sq|'+(a.folderId||a.chapter||'')+'|'+(a.cat||'')+'|'+(a.set||0);
+  if(a.daily)return a.cls+'|'+a.subj+'|daily|'+(a.d||'')+'|'+(a.n||0);
+  return a.cls+'|'+a.subj+'|test|'+(a.chapter||'');
 }
 function latestTestPts(){
   const bySub={};
-  (S.attempts||[]).forEach(a=>{if(a&&a.subj)bySub[a.cls+'|'+a.subj]=a;});
+  (S.attempts||[]).forEach(a=>{if(a&&a.subj)bySub[testAttemptKey(a)]=a;});
   return Object.values(bySub).reduce((sum,a)=>sum+(a.netPts!==undefined?a.netPts:(a.score||0)),0);
 }
 const myPts=()=>Math.max(0,(S.basePts||0)+studyPts()+(S.videoPts||0)+(S.theoryPts||0)+latestTestPts());
@@ -1578,10 +1587,12 @@ function awardStudyTime(){
   const p=S.profile, cls=p.cls, admSubs=(ui.tab==='book'?admBookSubjectsFor(p.board,cls):admSubjectsFor(p.board,cls));
   const subsList=admSubs?admSubs.map(s=>({id:s.id,folders:s.folders||[]})):subjectsFor(cls).map(s=>({id:s,folders:builtinChapters(s)}));
   const s=subsList.find(x=>x.id===ui.subj); if(!s)return;
-  const fl=(s.folders||[]).find(x=>x.id===ui.folder); if(!fl)return;
+  const _tgtF=(ui.subPath&&ui.subPath.length)?ui.subPath[ui.subPath.length-1]:ui.folder;
+  const _findFl=arr=>{for(const x of(arr||[])){if(x.id===_tgtF)return x;const sub=_findFl(x.folders);if(sub)return sub;}return null;};
+  const fl=_findFl(s.folders); if(!fl)return;
   const key=cls+'|'+s.id+'|'+fl.id+'|'+ui.open;
   if(cat==='theory'){
-    S.theoryPts=(S.theoryPts||0)+4;
+    S.theoryPts=(S.theoryPts||0)+4;S.theoryLogs=S.theoryLogs||[];S.theoryLogs.push({d:dk(),pts:4,ts:Date.now()});
     const sk=cls+'|'+s.id;S.theoryPtsBySub=S.theoryPtsBySub||{};S.theoryPtsBySub[sk]=(S.theoryPtsBySub[sk]||0)+4;
     if(!S.studied[key])S.studied[key]=0;
     S.studiedOn[key]=dk();markDay();save();
@@ -2401,10 +2412,16 @@ function buckets(mode){
   else{let y=t.getFullYear(),q=Math.floor(t.getMonth()/3);const arr=[];for(let i=0;i<4;i++){arr.push({k:y+'-Q'+q,label:QN[q],sub:y});q--;if(q<0){q=3;y--}}arr.reverse().forEach(x=>out.push(x))}
   out.forEach(b=>{b.studied=0;b.tests=0;b.correct=0;b.total=0;b.pts=0});
   const idx={};out.forEach(b=>idx[b.k]=b);
-  Object.entries(S.studiedOn||{}).forEach(([sk,ds])=>{const b=idx[bkey(ds,mode)];if(b){b.studied++;const sv=(S.studied||{})[sk];b.pts+=(typeof sv==='number'?sv:1);}});
+  Object.entries(S.studiedOn||{}).forEach(([sk,ds])=>{const b=idx[bkey(ds,mode)];if(b){b.studied++;const sv=(S.studied||{})[sk];if(!(sk.includes('|video|')&&sv===true))b.pts+=(typeof sv==='number'?sv:1);}});
   const _latestBySub={};
-  (S.attempts||[]).forEach(a=>{if(!a)return;const b=idx[bkey(a.d,mode)];if(b){b.tests++;b.correct+=a.score;b.total+=a.total;}if(a.subj)_latestBySub[a.cls+'|'+a.subj]=a;});
+  (S.attempts||[]).forEach(a=>{if(!a)return;const b=idx[bkey(a.d,mode)];if(b){b.tests++;b.correct+=a.score;b.total+=a.total;}if(a.subj)_latestBySub[testAttemptKey(a)]=a;});
   Object.values(_latestBySub).forEach(a=>{const b=idx[bkey(a.d,mode)];if(b){b.pts+=(a.netPts!==undefined?a.netPts:(a.score||0));}});
+  let _vLogSum=0;
+  (S.videoLogs||[]).forEach(v=>{const vp=+(v.pts||0);_vLogSum+=vp;const ds=v.d||(v.ts?fd(new Date(v.ts)):dk());const b=idx[bkey(ds,mode)];if(b)b.pts+=vp;});
+  if((S.videoPts||0)>_vLogSum){const b=idx[bkey(dk(),mode)];if(b)b.pts+=((S.videoPts||0)-_vLogSum);}
+  let _tLogSum=0;
+  (S.theoryLogs||[]).forEach(tl=>{const tp=+(tl.pts||0);_tLogSum+=tp;const ds=tl.d||(tl.ts?fd(new Date(tl.ts)):dk());const b=idx[bkey(ds,mode)];if(b)b.pts+=tp;});
+  if((S.theoryPts||0)>_tLogSum){const b=idx[bkey(dk(),mode)];if(b)b.pts+=((S.theoryPts||0)-_tLogSum);}
   return out;
 }
 function recordHTML(){
@@ -2435,8 +2452,14 @@ function studentsHTML(){
 function syllabusProgressHTML(p){
   const cls=p.cls, admSubs=admSubjectsFor(p.board,cls);
   const subsList=admSubs?admSubs.map(s=>({id:s.id,name:s.name,folders:s.folders||[]})):subjectsFor(cls).map(s=>({id:s,name:SUBJ_EN[s]||s,folders:builtinChapters(s)}));
+  const _uniqAtt={};
+  (S.attempts||[]).forEach(a=>{if(a&&+a.cls===+cls&&a.subj)_uniqAtt[testAttemptKey(a)]=a;});
   const testBySub={};
-  (S.attempts||[]).forEach(a=>{if(+a.cls===+cls)testBySub[a.subj]=(a.netPts!==undefined?a.netPts:(a.score||0));});
+  Object.values(_uniqAtt).forEach(a=>{
+    const pt=(a.netPts!==undefined?a.netPts:(a.score||0));
+    const nm=String(a.subj||'').trim();
+    if(nm){testBySub[nm]=(testBySub[nm]||0)+pt;testBySub[nm.toLowerCase()]=(testBySub[nm.toLowerCase()]||0)+pt;}
+  });
   let totAll=0, doneAll=0;
   const rows=subsList.map(s=>{
     let tot=0, done=0, sPts=0;
@@ -2444,17 +2467,28 @@ function syllabusProgressHTML(p){
       collectFolderItems(fl).forEach((_,idx)=>{
         tot++;
         const k=cls+'|'+s.id+'|'+fl.id+'|'+idx;
-        if(S.studied[k]!==undefined){done++;sPts+=(typeof S.studied[k]==='number'?S.studied[k]:1);}
+        const k2=cls+'|'+s.name+'|'+fl.id+'|'+idx;
+        const sv=S.studied[k]!==undefined?S.studied[k]:S.studied[k2];
+        if(sv!==undefined){done++;if(!(k.includes('|video|')&&sv===true))sPts+=(typeof sv==='number'?sv:1);}
       });
     });
-    const tPts=(S.theoryPtsBySub&&S.theoryPtsBySub[cls+'|'+s.id])||0;
-    const vPts=(S.videoLogs||[]).filter(v=>String(v.key||'').startsWith(cls+'|'+s.id+'|')).reduce((a,v)=>a+(v.pts||0),0);
-    const qPts=testBySub[s.id]||0;
+    const tMap=S.theoryPtsBySub||{};
+    const tPts=tMap[cls+'|'+s.id]!==undefined?tMap[cls+'|'+s.id]:(tMap[cls+'|'+s.name]||0);
+    const vPts=(S.videoLogs||[]).filter(v=>{const vk=String(v.key||'');return vk.startsWith(cls+'|'+s.id+'|')||vk.startsWith(cls+'|'+s.name+'|');}).reduce((a,v)=>a+(v.pts||0),0);
+    const qPts=(testBySub[s.id]!==undefined?testBySub[s.id]:(testBySub[s.name]!==undefined?testBySub[s.name]:(testBySub[String(s.name||'').trim().toLowerCase()]||0)));
     const totalPts=sPts+tPts+vPts+qPts;
     totAll+=tot; doneAll+=done;
     const pct=tot?Math.round(done/tot*100):0;
-    return {name:s.name,done,tot,pct,pts:totalPts};
+    const parts=[];
+    if(sPts)parts.push('Study +'+sPts);
+    if(tPts)parts.push('Theory +'+tPts);
+    if(vPts)parts.push('Video +'+vPts);
+    if(qPts)parts.push('Test +'+qPts);
+    return {name:s.name,done,tot,pct,pts:totalPts,detail:parts.join(' · ')};
   });
+  const subPtsSum=rows.reduce((a,r)=>a+r.pts,0);
+  const allTotalPts=myPts();
+  const otherPts=Math.max(0,allTotalPts-subPtsSum);
   const ovPct=totAll?Math.round(doneAll/totAll*100):0;
   return `<section><h3>📚 My Syllabus Progress</h3>
    <div class="card" style="display:flex;flex-direction:column;gap:10px">
@@ -2463,11 +2497,12 @@ function syllabusProgressHTML(p){
      <span class="pill num">${ovPct}% Complete</span>
     </div>
     <div class="bar"><i style="width:${ovPct}%"></i></div>
-    <p class="small muted num">${doneAll} of ${totAll} topics completed · Total: <b>${myPts()} pts</b></p>
+    <p class="small muted num">${doneAll} of ${totAll} topics completed · Total: <b>${allTotalPts} pts</b></p>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">${rows.map(r=>`<div style="display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1.5px solid var(--line)">
-     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.9rem"><b>${esc(r.name)}</b><span class="num"><b>+${r.pts} pts</b> · <b>${r.pct}% Complete</b> <span class="muted">(${r.done}/${r.tot})</span></span></div>
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.9rem"><b>${esc(r.name)}</b><span class="num"><b>+${r.pts} pts</b> · <b>${r.pct}%</b> <span class="muted">(${r.done}/${r.tot})</span></span></div>
+     ${r.detail?`<span class="muted small num" style="font-size:.76rem">${esc(r.detail)}</span>`:''}
      <div class="bar" style="height:8px"><i style="width:${r.pct}%"></i></div>
-    </div>`).join('')}</div>
+    </div>`).join('')}${otherPts?`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;border-top:1.5px dashed var(--line);font-size:.86rem"><span class="muted"><b>Other / Previous Activity</b> (Purane / Video / Archive)</span><b class="num">+${otherPts} pts</b></div>`:''}</div>
    </div></section>`;
 }
 
@@ -2717,9 +2752,11 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       <span>5. 🏆 Points Rule</span><span>${_ts==='points'?'▾':'›'}</span>
      </button>
      ${_ts==='points'?`<div style="display:flex;flex-direction:column;gap:6px;padding-top:4px;font-size:.84rem;color:#1E293B;line-height:1.45">
-      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📖 Study:</b> MCQ / Tick = <b>1 pt</b> · Short = <b>2 pts</b> · Long / Theory = <b>4 pts</b></div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📖 Study:</b> MCQ / Tick = <b>1 pt</b> · Short (5s) = <b>2 pts</b> · Long (10s) = <b>4 pts</b></div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📘 Theory:</b> <b>4 pts</b> (10s+ पढ़ने पर — जितनी बार पढ़ें उतनी बार मिलेगा)</div>
       <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>🎬 Video Class:</b> <b>2 pts / minute</b> (जितनी बार देखें उतनी बार मिलेगा)</div>
-      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📝 Test:</b> Har sahi jawab = <b>1 pt</b> (दुबारा टेस्ट देने पर नया स्कोर पुराने टेस्ट की जगह जुड़ता है)</div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📝 Chapter / Set Test:</b> Har sahi jawab = <b>1 pt</b> (नया Chapter/Set अलग से जुड़ता है; वही सेट दुबारा देने पर नया स्कोर पुराने की जगह जुड़ता है)</div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>🎯 Daily Test:</b> Har sahi jawab = <b>1 pt</b> (हमेशा जुड़ता है, replace नहीं होता)</div>
      </div>`:''}
     </div>
    </div>
@@ -3014,14 +3051,14 @@ document.addEventListener('click',e=>{
     let ok=0, wrong=0, skip=0; const statPairs=[];
     items.forEach((it,qi)=>{
       const sel=ui.sqAns[qi], isMcq=(normCat(it.type||'mcq')==='mcq'), corr=isMcq?it.a:(it.tick!==false?1:0);
-      if(sel===undefined)skip++;else{const isOk=(sel===corr);if(isOk){ok++;S.studied[p.cls+'|'+sObj.id+'|'+curF.id+'|'+qi]=1;}else wrong++;if(it.q)statPairs.push([it.q,isOk]);}
+      if(sel===undefined)skip++;else{const isOk=(sel===corr);if(isOk){ok++;const _sk=p.cls+'|'+sObj.id+'|'+curF.id+'|'+qi;if(S.studied[_sk]===undefined)S.studied[_sk]=0;}else wrong++;if(it.q)statPairs.push([it.q,isOk]);}
     });
     recordQStats(statPairs);
     const pts=ok;
     S.setScores=S.setScores||{};
     S.setScores[p.cls+'|'+sObj.id+'|'+curF.id+'|'+b.dataset.c+'|'+curSet]={ok,tot:items.length};
     S.attempts=S.attempts||[];
-    S.attempts.push({n:S.attempts.length+1,cls:p.cls,subj:sObj.name,chapter:curF.name,score:ok,total:items.length,netPts:pts,d:dk(),secs:0});
+    S.attempts.push({n:S.attempts.length+1,cls:p.cls,subj:sObj.name,chapter:curF.name,folderId:curF.id,cat:b.dataset.c,set:curSet,score:ok,total:items.length,netPts:pts,d:dk(),secs:0});
     if(S.profile&&S.profile.pin){gjSha256(S.profile.pin).then(h=>{S.profile.pinHash=h;save();syncToServer(true);});}else{save();syncToServer(true);}
     ui.sqRes={ok,wrong,skip,total:items.length,pts,showAnalysis:false};
     return render();
@@ -3082,7 +3119,8 @@ document.addEventListener('click',e=>{
     const minS=+(b.dataset.min||20), elap=ui.qOpenAt?Math.floor((Date.now()-ui.qOpenAt)/1000):0;
     if(elap<minS)return;
     const key=b.dataset.k;
-    S.theoryPts=(S.theoryPts||0)+4;
+    S.theoryPts=(S.theoryPts||0)+4;S.theoryLogs=S.theoryLogs||[];S.theoryLogs.push({d:dk(),pts:4,ts:Date.now()});
+    const _tk=String(key||'').split('|');if(_tk.length>=2){const _tsk=_tk[0]+'|'+_tk[1];S.theoryPtsBySub=S.theoryPtsBySub||{};S.theoryPtsBySub[_tsk]=(S.theoryPtsBySub[_tsk]||0)+4;}
     ui.qOpenAt=Date.now();
     if(!S.studied[key])S.studied[key]=0;
     S.studiedOn[key]=dk();markDay();save();
@@ -3093,7 +3131,7 @@ document.addEventListener('click',e=>{
     S.videoPts=(S.videoPts||0)+ptsAdd;
     S.videoLogs=S.videoLogs||[];
     S.videoLogs.push({key,title:b.dataset.t||'Video',mins,pts:ptsAdd,ts:Date.now()});
-    S.studied[key]=true;S.studiedOn[key]=dk();markDay();save();
+    if(S.studied[key]===undefined||S.studied[key]===true)S.studied[key]=0;S.studiedOn[key]=dk();markDay();save();
     return render();
   }
   if(a==='admopt'||a==='admrev'){
@@ -3181,7 +3219,7 @@ document.addEventListener('click',e=>{
     const det=t.qs.map(qi=>{const sel=t.ans[qi]!==undefined?t.ans[qi]:null;return {qi,sel,ok:sel!==null&&sel===(t.pool||getBank(t.subj))[qi][2],sk:sel===null,sec:Math.round((t.times[qi]||0)/1000)}});
     recordQStats(det.filter(d=>!d.sk).map(d=>[(t.pool||getBank(t.subj))[d.qi][0],d.ok]));
     const score=det.filter(d=>d.ok).length, skipped=det.filter(d=>d.sk).length, wrong=det.length-score-skipped;
-    const prevAtt=[...S.attempts].reverse().find(x=>x.cls===p.cls&&x.subj===t.subj);
+    const _candKey=testAttemptKey({cls:p.cls,subj:t.subj,daily:!!t.daily,d:dk()});const prevAtt=[...S.attempts].reverse().find(x=>testAttemptKey(x)===_candKey);
     const isRe=!!prevAtt, prevPts=prevAtt?(prevAtt.netPts!==undefined?prevAtt.netPts:(prevAtt.score||0)):0;
     const netPts=score*1;
     const att={n:S.attempts.length+1,ts:Date.now(),d:dk(),cls:p.cls,subj:t.subj,daily:!!t.daily,pool:t.pool||null,score,total:det.length,wrong,skipped,netPts,prevPts,reAttempt:isRe,secs:Math.round((Date.now()-t.start)/1000),det};
