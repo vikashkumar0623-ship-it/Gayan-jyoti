@@ -1664,7 +1664,7 @@ function viewStudy(isBookMode){
         const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
         const _bPal=bk.id==='ncert'?_BK_PALS[1]:bk.id==='bharti'?_BK_PALS[3]:_BK_PALS[0];
         return _bkRowCard('book',bk.id,bk.icon,esc(bk.name),`${bFolders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}`,_bPal);
-      }).join('')}</div></section>`;
+      }).join('')||`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} mein naye chapters jald hi aayenge.</p></div>`}</div></section>`;
     }
     return `<section><button class="link" data-act="back">‹ All subjects</button></section>
     <section><div class="grid cv">${availBooks.map(bk=>{
@@ -1675,7 +1675,7 @@ function viewStudy(isBookMode){
       const pct=allItems.length?Math.round(read/total*100):0;
       const _bPal=bk.id==='ncert'?'linear-gradient(135deg,#047857,#10B981)':bk.id==='bharti'?'linear-gradient(135deg,#B45309,#F59E0B)':'linear-gradient(135deg,#4338CA,#6366F1)';
       return `<button class="cover pg-book" style="background:${_bPal};--p:${pct}%" data-act="book" data-v="${bk.id}"><span class="mo" aria-hidden="true" style="font-size:1.7rem">${bk.icon}</span><span class="bd">${bFolders.length} chapters</span><span class="ti">${esc(bk.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
-    }).join('')}</div></section>`;
+    }).join('')}</div>${!availBooks.length?`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} mein naye chapters jald hi aayenge.</p></div>`:''}</section>`;
   }
 
   const bkObj=BOOKS.find(b=>b.id===ui.book)||BOOKS[0];
