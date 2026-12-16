@@ -3610,7 +3610,7 @@ function syncToServer(force){
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
         pts:myPts(),basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
-        unlocked:Object.keys(S.unlocked||{}),streakN:streak(),currentPage:mMap[ui.tab||'home']||'Home',
+        unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
         ...buildFbAnalytics(),attempts:(S.attempts||[]).slice(-5).reverse(),lastSeen:now
       },{merge:true}).catch(()=>{});
