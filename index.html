@@ -2106,6 +2106,7 @@ function getCourses(cls,board){
         desc:c.desc||'Complete chapter-wise notes & practice tests.',
         demoEnabled:c.demoEnabled!==false,
         demoSubj:c.demoSubj||(cls>=11?'भौतिकी':'हिंदी'),
+        thumbnail:c.thumbnail||'',
         benefits:bens
       };
     });
@@ -2125,22 +2126,23 @@ function viewCourse(){
       return renderCheckout({id:c.id,title:c.title,sub:c.sub,price:c.price||99,backAct:'backcourse'});
     }
     const unlocked=!c.paid||isUnlocked(c.id);
-    return `<section><button class="link" data-act="backcourse">‹ All Courses</button>
+    return `<section><button class="link" data-act="backcourse">‹ सभी कोर्स</button>
+     ${c.thumbnail?`<div style="margin:6px 0 10px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line)"><img src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;max-height:200px;object-fit:cover;display:block"></div>`:''}
      <div class="pay-hdr">
       <div><p class="small" style="opacity:.9">${esc(c.sub)}</p><h3>${esc(c.title)}</h3></div>
       <div class="pay-amt">${unlocked?(c.paid?'✓':'FREE'):'₹'+c.price}</div>
      </div></section>
     <section>
      <div class="card" style="display:flex;flex-direction:column;gap:10px">
-      <h3>📚 Is Course mein kin-kin Subjects ki padhai hogi:</h3>
+      <h3>📚 इस कोर्स में किन-किन विषयों की पढ़ाई होगी:</h3>
       <div style="display:flex;flex-wrap:wrap;gap:6px">${c.subjects.map(sb=>`<span class="pill">${esc(sb)}</span>`).join('')}</div>
-      <p class="small muted"><b>Books Covered:</b> ${esc(c.books)}</p>
+      <p class="small muted"><b>किताबें (Books):</b> ${esc(c.books)}</p>
      </div>
      <div class="card" style="display:flex;flex-direction:column;gap:8px">
-      <h3>✨ Yeh Course aapke liye kis prakar upyogi hai:</h3>
+      <h3>✨ यह कोर्स आपके लिए किस प्रकार उपयोगी है:</h3>
       <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${c.benefits.map(bf=>`<li class="small">${esc(bf)}</li>`).join('')}</ul>
      </div>
-     ${unlocked?`<button class="btn block" data-act="tab" data-v="study">Start Studying Now ›</button>`:`<div style="display:flex;flex-direction:column;gap:8px">${(!(ADM&&ADM.courseSettings&&ADM.courseSettings.showDemoBtn===false)&&c.demoEnabled!==false)?`<button class="btn ghost block" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 Free Demo Dekhein (Chapter 1)</button>`:''}<button class="btn block" style="background:var(--good);box-shadow:0 4px 0 #0B5D2A" data-act="startpay">Pay ₹${c.price} &amp; Unlock Course ›</button></div>`}
+     ${unlocked?`<button class="btn block" data-act="tab" data-v="study">अभी पढ़ाई शुरू करें ›</button>`:`<div style="display:flex;flex-direction:column;gap:8px">${(!(ADM&&ADM.courseSettings&&ADM.courseSettings.showDemoBtn===false)&&c.demoEnabled!==false)?`<button class="btn ghost block" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 फ्री डेमो देखें (अध्याय 1)</button>`:''}<button class="btn block" style="background:var(--good);box-shadow:0 4px 0 #0B5D2A" data-act="startpay">₹${c.price} भुगतान करें और कोर्स अनलॉक करें ›</button></div>`}
     </section>`;
   }
   const cs=(ADM&&ADM.courseSettings)||{};
@@ -2154,31 +2156,32 @@ function viewCourse(){
     const showDemo=!unlocked&&globalDemo&&(c.demoEnabled!==false);
     const cols=unlocked?'1fr 1fr':(showDemo?'1fr 1fr 1fr':'1fr 1fr');
     return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
+     ${c.thumbnail?`<div style="border-radius:12px;overflow:hidden;margin-bottom:2px"><img src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;max-height:160px;object-fit:cover;display:block"></div>`:''}
      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
       <div><h3>${esc(c.title)}</h3><p class="small muted">${esc(c.sub)}</p></div>
-      <span class="pill">${unlocked?(c.paid?'✓ Unlocked':'🆓 Free'):'🔒 ₹'+c.price}</span>
+      <span class="pill">${unlocked?(c.paid?'✓ अनलॉक':'🆓 FREE'):'🔒 ₹'+c.price}</span>
      </div>
-     <p class="small"><b>Subjects:</b> ${esc(c.subjects.join(', '))}</p>
+     <p class="small"><b>विषय:</b> ${esc(c.subjects.join(', '))}</p>
      <p class="small muted">${esc(c.desc)}</p>
      <div style="display:grid;grid-template-columns:${cols};gap:6px">
-      <button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">Details</button>
-      ${unlocked?`<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="tab" data-v="study">Open ›</button>`:`${showDemo?`<button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 Demo</button>`:''}<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">Buy ₹${c.price}</button>`}
+      <button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">विवरण</button>
+      ${unlocked?`<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="tab" data-v="study">खोलें ›</button>`:`${showDemo?`<button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 डेमो</button>`:''}<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">खरीदें ₹${c.price}</button>`}
      </div>
     </div>`;
   };
-  return `<section><h2>${esc(cs.heading||'Courses (Class-wise)')}</h2>
-   ${showClsF?`<div class="chips"><button class="chip" data-act="ccls" data-v="all" aria-pressed="${curCls==='all'}">All Classes</button>${[6,7,8,9,10,11,12].map(cl=>`<button class="chip" data-act="ccls" data-v="${cl}" aria-pressed="${curCls===String(cl)}">Class ${cl}</button>`).join('')}</div>`:''}
-   ${showMedF?`<div class="seg" role="group" aria-label="Medium">
-    ${[['all','All Medium'],['hindi','Hindi Medium'],['english','English Medium']].map(([k,l])=>`<button data-act="cmed" data-v="${k}" aria-pressed="${med===k}">${l}</button>`).join('')}
+  return `<section><h2>${esc(cs.heading||'कोर्स (कक्षा के अनुसार)')}</h2>
+   ${showClsF?`<div class="chips"><button class="chip" data-act="ccls" data-v="all" aria-pressed="${curCls==='all'}">सभी कक्षाएँ</button>${[6,7,8,9,10,11,12].map(cl=>`<button class="chip" data-act="ccls" data-v="${cl}" aria-pressed="${curCls===String(cl)}">कक्षा ${cl}</button>`).join('')}</div>`:''}
+   ${showMedF?`<div class="seg" role="group" aria-label="माध्यम">
+    ${[['all','सभी माध्यम'],['hindi','हिन्दी माध्यम'],['english','अंग्रेज़ी माध्यम']].map(([k,l])=>`<button data-act="cmed" data-v="${k}" aria-pressed="${med===k}">${l}</button>`).join('')}
    </div>`:''}
   </section>
   ${(()=>{
     const secs=classesToShow.map(cl=>{
       const cList=getCourses(cl,p.board).filter(c=>med==='all'||c.medium===med);
       if(!cList.length)return '';
-      return `<section><h3>Class ${cl} ${showYourBadge&&cl===+p.cls?'<span class="pill" style="font-size:.75rem;margin-left:6px">Your Class</span>':''}</h3>${cList.map(cardHTML).join('')}</section>`;
+      return `<section><h3>कक्षा ${cl} ${showYourBadge&&cl===+p.cls?'<span class="pill" style="font-size:.75rem;margin-left:6px">आपकी कक्षा</span>':''}</h3>${cList.map(cardHTML).join('')}</section>`;
     }).join('');
-    return secs || `<section><div class="card"><p class="muted" style="margin:0">Abhi koi course add nahi hai. Admin Panel → Courses se naya course add karein.</p></div></section>`;
+    return secs || `<section><div class="card"><p class="muted" style="margin:0">अभी कोई कोर्स उपलब्ध नहीं है। Admin Panel → Courses से नया कोर्स जोड़ें।</p></div></section>`;
   })()}`;
 }
 function autoDailyQs(board,cls,subj){
