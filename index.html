@@ -831,6 +831,15 @@ const LET=['A','B','C','D'];
 /* ---------- State ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function normImgUrl(u){
+  u=String(u||'').trim();
+  if(!u)return '';
+  const gd=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=[^&]+&)?id=|thumbnail\?id=)([a-zA-Z0-9_-]+)/);
+  if(gd)return 'https://drive.google.com/thumbnail?id='+gd[1]+'&sz=w1000';
+  if(/github\.com\/[^/]+\/[^/]+\/blob\//.test(u))return u.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/');
+  if(/dropbox\.com\//.test(u)&&/[?&]dl=0/.test(u))return u.replace(/([?&])dl=0/,'$1raw=1');
+  return u;
+}
 const SEG=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('hi',{granularity:'grapheme'}):null;
 const glyphs=s=>SEG?Array.from(SEG.segment(s),x=>x.segment):Array.from(s);
 function maskName(n){const g=glyphs(String(n).replace(/\s+/g,''));if(g.length<=2)return g.join('')+'•••';const k=g.length>=6?2:1;return g.slice(0,k).join('')+'•••'+g.slice(-k).join('')}
@@ -2106,7 +2115,7 @@ function getCourses(cls,board){
         desc:c.desc||'Complete chapter-wise notes & practice tests.',
         demoEnabled:c.demoEnabled!==false,
         demoSubj:c.demoSubj||(cls>=11?'भौतिकी':'हिंदी'),
-        thumbnail:c.thumbnail||'',
+        thumbnail:normImgUrl(c.thumbnail||''),
         benefits:bens
       };
     });
@@ -2127,7 +2136,7 @@ function viewCourse(){
     }
     const unlocked=!c.paid||isUnlocked(c.id);
     return `<section><button class="link" data-act="backcourse">‹ सभी कोर्स</button>
-     ${c.thumbnail?`<div style="margin:6px 0 10px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line)"><img src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;max-height:200px;object-fit:cover;display:block"></div>`:''}
+     ${c.thumbnail?`<div style="margin:6px 0 10px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line)"><img referrerpolicy="no-referrer" src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;max-height:200px;object-fit:cover;display:block" onerror="var m=this.src.match(/id=([a-zA-Z0-9_-]+)/);if(m&&!this.dataset.fb){this.dataset.fb=1;this.src='https://lh3.googleusercontent.com/d/'+m[1];}else{this.parentElement.style.display='none';}"></div>`:''}
      <div class="pay-hdr">
       <div><p class="small" style="opacity:.9">${esc(c.sub)}</p><h3>${esc(c.title)}</h3></div>
       <div class="pay-amt">${unlocked?(c.paid?'✓':'FREE'):'₹'+c.price}</div>
@@ -2156,7 +2165,7 @@ function viewCourse(){
     const showDemo=!unlocked&&globalDemo&&(c.demoEnabled!==false);
     const cols=unlocked?'1fr 1fr':(showDemo?'1fr 1fr 1fr':'1fr 1fr');
     return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
-     ${c.thumbnail?`<div style="border-radius:12px;overflow:hidden;margin-bottom:2px"><img src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;max-height:160px;object-fit:cover;display:block"></div>`:''}
+     ${c.thumbnail?`<div style="border-radius:12px;overflow:hidden;margin-bottom:2px"><img referrerpolicy="no-referrer" src="${esc(c.thumbnail)}" alt="${esc(c.title)}" style="width:100%;max-height:160px;object-fit:cover;display:block" onerror="var m=this.src.match(/id=([a-zA-Z0-9_-]+)/);if(m&&!this.dataset.fb){this.dataset.fb=1;this.src='https://lh3.googleusercontent.com/d/'+m[1];}else{this.parentElement.style.display='none';}"></div>`:''}
      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
       <div><h3>${esc(c.title)}</h3><p class="small muted">${esc(c.sub)}</p></div>
       <span class="pill">${unlocked?(c.paid?'✓ अनलॉक':'🆓 FREE'):'🔒 ₹'+c.price}</span>
