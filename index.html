@@ -882,7 +882,7 @@ function _gjLoadRankPeers(force){
   const p=S.profile, k=p.board+'|'+p.cls, now=Date.now();
   if(!force&&window._gjRankPeersKey===k&&(now-window._gjRankPeersTs)<30000)return;
   window._gjRankPeersKey=k;window._gjRankPeersTs=now;
-  _db.collection('students').where('cls','==',+p.cls).limit(500).get().then(snap=>{
+  _db.collection('students').where('cls','in',[+p.cls,String(p.cls)]).limit(500).get().then(snap=>{
     const arr=[];
     snap.forEach(doc=>{
       const d=doc.data()||{};
