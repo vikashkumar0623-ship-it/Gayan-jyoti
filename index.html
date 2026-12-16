@@ -2087,22 +2087,28 @@ function renderCheckout(item){
 function getCourses(cls,board){
   const b=BOARDS[board]||'Bihar Board';
   if(ADM&&Array.isArray(ADM.courses)&&ADM.courses.length){
-    const matched=ADM.courses.filter(c=>+c.cls===+cls);
-    if(matched.length)return matched.map(c=>({
-      id:c.id,cls:c.cls,medium:c.medium||'hindi',
-      title:c.title,
-      sub:`Class ${c.cls} · ${c.medium==='english'?'English Medium':'Hindi Medium'}`,
-      price:c.paid?(c.price||0):0,paid:!!c.paid&&(c.price>0),
-      subjects:String(c.subjects||'').split(',').map(x=>x.trim()).filter(Boolean),
-      books:c.medium==='english'?'NCERT · CBSE':'BSEB Book · NCERT · Bharati Bhawan',
-      desc:c.desc||'Complete chapter-wise notes & practice tests.',
-      demoSubj:cls>=11?'भौतिकी':'हिंदी',
-      benefits:[
-        (c.medium==='english'?'English Medium':'Hindi Medium')+' ke students ke liye asaan aur clear notes.',
+    const matched=ADM.courses.filter(c=>+c.cls===+cls&&c.active!==false);
+    return matched.map(c=>{
+      const medLabel=c.medium==='english'?'English Medium':'Hindi Medium';
+      const bLabel=c.boardLabel||(c.board==='cbse'?'CBSE / BSEB':c.board==='bihar'?'Bihar Board':b);
+      const bens=Array.isArray(c.benefits)&&c.benefits.length?c.benefits:(typeof c.benefits==='string'&&c.benefits.trim()?c.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):[
+        medLabel+' ke students ke liye asaan aur clear notes.',
         'Chapter-wise MCQ, Tick the Correct, Short & Long Question answers.',
         'Daily test aur School/Block/District rank ke saath poori exam taiyari.'
-      ]
-    }));
+      ]);
+      return {
+        id:c.id,cls:c.cls,medium:c.medium||'hindi',
+        title:c.title,
+        sub:`Class ${c.cls} · ${medLabel} · ${bLabel}`,
+        price:c.paid?(c.price||0):0,paid:!!c.paid&&(c.price>0),
+        subjects:String(c.subjects||'').split(',').map(x=>x.trim()).filter(Boolean),
+        books:c.books||(c.medium==='english'?'NCERT · CBSE · Reference Books':'BSEB Book · NCERT · Bharati Bhawan'),
+        desc:c.desc||'Complete chapter-wise notes & practice tests.',
+        demoEnabled:c.demoEnabled!==false,
+        demoSubj:c.demoSubj||(cls>=11?'भौतिकी':'हिंदी'),
+        benefits:bens
+      };
+    });
   }
   const allSub=cls>=11?['Physics','Chemistry','Biology','Mathematics','Hindi','English']:['Hindi','English','Mathematics','Science','Social Science','Sanskrit'];
   return [
@@ -2153,9 +2159,16 @@ function viewCourse(){
      ${unlocked?`<button class="btn block" data-act="tab" data-v="study">Start Studying Now ›</button>`:`<div style="display:flex;flex-direction:column;gap:8px"><button class="btn ghost block" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 Free Demo Dekhein (Chapter 1)</button><button class="btn block" style="background:var(--good);box-shadow:0 4px 0 #0B5D2A" data-act="startpay">Pay ₹${c.price} &amp; Unlock Course ›</button></div>`}
     </section>`;
   }
+  const cs=(ADM&&ADM.courseSettings)||{};
+  const showClsF=cs.showClassFilter!==false;
+  const showMedF=cs.showMediumFilter!==false;
+  const showYourBadge=cs.showYourClassBadge!==false;
+  const globalDemo=cs.showDemoBtn!==false;
   const classesToShow=curCls==='all'?[+p.cls,...[6,7,8,9,10,11,12].filter(x=>x!==+p.cls)]:[+curCls];
   const cardHTML=c=>{
     const unlocked=!c.paid||isUnlocked(c.id);
+    const showDemo=!unlocked&&globalDemo&&(c.demoEnabled!==false);
+    const cols=unlocked?'1fr 1fr':(showDemo?'1fr 1fr 1fr':'1fr 1fr');
     return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
       <div><h3>${esc(c.title)}</h3><p class="small muted">${esc(c.sub)}</p></div>
@@ -2163,22 +2176,22 @@ function viewCourse(){
      </div>
      <p class="small"><b>Subjects:</b> ${esc(c.subjects.join(', '))}</p>
      <p class="small muted">${esc(c.desc)}</p>
-     <div style="display:grid;grid-template-columns:${unlocked?'1fr 1fr':'1fr 1fr 1fr'};gap:6px">
+     <div style="display:grid;grid-template-columns:${cols};gap:6px">
       <button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">Details</button>
-      ${unlocked?`<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="tab" data-v="study">Open ›</button>`:`<button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 Demo</button><button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">Buy ₹${c.price}</button>`}
+      ${unlocked?`<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="tab" data-v="study">Open ›</button>`:`${showDemo?`<button class="btn ghost" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 Demo</button>`:''}<button class="btn" style="min-height:42px;padding:0 8px;font-size:.86rem" data-act="buycourse" data-v="${esc(c.id)}">Buy ₹${c.price}</button>`}
      </div>
     </div>`;
   };
-  return `<section><h2>Courses (Class-wise)</h2>
-   <div class="chips"><button class="chip" data-act="ccls" data-v="all" aria-pressed="${curCls==='all'}">All Classes</button>${[6,7,8,9,10,11,12].map(cl=>`<button class="chip" data-act="ccls" data-v="${cl}" aria-pressed="${curCls===String(cl)}">Class ${cl}</button>`).join('')}</div>
-   <div class="seg" role="group" aria-label="Medium">
+  return `<section><h2>${esc(cs.heading||'Courses (Class-wise)')}</h2>
+   ${showClsF?`<div class="chips"><button class="chip" data-act="ccls" data-v="all" aria-pressed="${curCls==='all'}">All Classes</button>${[6,7,8,9,10,11,12].map(cl=>`<button class="chip" data-act="ccls" data-v="${cl}" aria-pressed="${curCls===String(cl)}">Class ${cl}</button>`).join('')}</div>`:''}
+   ${showMedF?`<div class="seg" role="group" aria-label="Medium">
     ${[['all','All Medium'],['hindi','Hindi Medium'],['english','English Medium']].map(([k,l])=>`<button data-act="cmed" data-v="${k}" aria-pressed="${med===k}">${l}</button>`).join('')}
-   </div>
+   </div>`:''}
   </section>
   ${classesToShow.map(cl=>{
     const cList=getCourses(cl,p.board).filter(c=>med==='all'||c.medium===med);
     if(!cList.length)return '';
-    return `<section><h3>Class ${cl} ${cl===+p.cls?'<span class="pill" style="font-size:.75rem;margin-left:6px">Your Class</span>':''}</h3>${cList.map(cardHTML).join('')}</section>`;
+    return `<section><h3>Class ${cl} ${showYourBadge&&cl===+p.cls?'<span class="pill" style="font-size:.75rem;margin-left:6px">Your Class</span>':''}</h3>${cList.map(cardHTML).join('')}</section>`;
   }).join('')}`;
 }
 function autoDailyQs(board,cls,subj){
