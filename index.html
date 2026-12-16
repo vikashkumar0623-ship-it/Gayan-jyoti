@@ -2401,8 +2401,10 @@ function buckets(mode){
   else{let y=t.getFullYear(),q=Math.floor(t.getMonth()/3);const arr=[];for(let i=0;i<4;i++){arr.push({k:y+'-Q'+q,label:QN[q],sub:y});q--;if(q<0){q=3;y--}}arr.reverse().forEach(x=>out.push(x))}
   out.forEach(b=>{b.studied=0;b.tests=0;b.correct=0;b.total=0;b.pts=0});
   const idx={};out.forEach(b=>idx[b.k]=b);
-  Object.values(S.studiedOn||{}).forEach(ds=>{const b=idx[bkey(ds,mode)];if(b){b.studied++;b.pts+=2}});
-  S.attempts.forEach(a=>{const b=idx[bkey(a.d,mode)];if(b){b.tests++;b.correct+=a.score;b.total+=a.total;b.pts+=a.score*10}});
+  Object.entries(S.studiedOn||{}).forEach(([sk,ds])=>{const b=idx[bkey(ds,mode)];if(b){b.studied++;const sv=(S.studied||{})[sk];b.pts+=(typeof sv==='number'?sv:1);}});
+  const _latestBySub={};
+  (S.attempts||[]).forEach(a=>{if(!a)return;const b=idx[bkey(a.d,mode)];if(b){b.tests++;b.correct+=a.score;b.total+=a.total;}if(a.subj)_latestBySub[a.cls+'|'+a.subj]=a;});
+  Object.values(_latestBySub).forEach(a=>{const b=idx[bkey(a.d,mode)];if(b){b.pts+=(a.netPts!==undefined?a.netPts:(a.score||0));}});
   return out;
 }
 function recordHTML(){
