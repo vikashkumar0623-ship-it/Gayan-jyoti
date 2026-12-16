@@ -2086,8 +2086,8 @@ function renderCheckout(item){
 }
 function getCourses(cls,board){
   const b=BOARDS[board]||'Bihar Board';
-  if(ADM&&Array.isArray(ADM.courses)&&ADM.courses.length){
-    const matched=ADM.courses.filter(c=>+c.cls===+cls&&c.active!==false);
+  if(ADM&&Array.isArray(ADM.courses)){
+    const matched=ADM.courses.filter(c=>+c.cls===+cls&&c.active!==false&&!/^crs-(hi|en)-\d+$/.test(c.id||''));
     return matched.map(c=>{
       const medLabel=c.medium==='english'?'English Medium':'Hindi Medium';
       const bLabel=c.boardLabel||(c.board==='cbse'?'CBSE / BSEB':c.board==='bihar'?'Bihar Board':b);
@@ -2110,23 +2110,7 @@ function getCourses(cls,board){
       };
     });
   }
-  const allSub=cls>=11?['Physics','Chemistry','Biology','Mathematics','Hindi','English']:['Hindi','English','Mathematics','Science','Social Science','Sanskrit'];
-  return [
-    {
-      id:'crs-all-hi-'+cls,cls,medium:'hindi',demoSubj:cls>=11?'भौतिकी':'हिंदी',
-      title:`Class ${cls} Complete Course (Hindi Medium)`,sub:`Class ${cls} · Hindi Medium · ${b}`,price:cls>=9?199:149,paid:true,
-      subjects:allSub,books:'BSEB Book · NCERT · Bharati Bhawan',
-      desc:'Hindi Medium ke sabhi subjects ke complete chapters aur solutions.',
-      benefits:['Class '+cls+' Hindi Medium ke sabhi mukhya vishayon ki poori taiyari.','BSEB, NCERT aur Bharati Bhawan ke chapter-wise solutions.','Exam VVI MCQ, Tick the Correct, Short aur Long prashn-uttar.']
-    },
-    {
-      id:'crs-all-en-'+cls,cls,medium:'english',demoSubj:cls>=11?'भौतिकी':'अंग्रेज़ी',
-      title:`Class ${cls} Complete Course (English Medium)`,sub:`Class ${cls} · English Medium · CBSE / BSEB`,price:cls>=9?249:199,paid:true,
-      subjects:allSub,books:'NCERT · CBSE · Reference Books',
-      desc:'Complete English Medium notes, NCERT solutions & MCQ test series.',
-      benefits:['Specially designed for Class '+cls+' English Medium students.','Step-by-step NCERT chapter solutions, MCQs, Short & Long answers.','Ideal for school exams, board preparation and top district ranking.']
-    }
-  ];
+  return [];
 }
 function allCoursesList(board){
   return [6,7,8,9,10,11,12].flatMap(cl=>getCourses(cl,board));
@@ -2156,7 +2140,7 @@ function viewCourse(){
       <h3>✨ Yeh Course aapke liye kis prakar upyogi hai:</h3>
       <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${c.benefits.map(bf=>`<li class="small">${esc(bf)}</li>`).join('')}</ul>
      </div>
-     ${unlocked?`<button class="btn block" data-act="tab" data-v="study">Start Studying Now ›</button>`:`<div style="display:flex;flex-direction:column;gap:8px"><button class="btn ghost block" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 Free Demo Dekhein (Chapter 1)</button><button class="btn block" style="background:var(--good);box-shadow:0 4px 0 #0B5D2A" data-act="startpay">Pay ₹${c.price} &amp; Unlock Course ›</button></div>`}
+     ${unlocked?`<button class="btn block" data-act="tab" data-v="study">Start Studying Now ›</button>`:`<div style="display:flex;flex-direction:column;gap:8px">${(!(ADM&&ADM.courseSettings&&ADM.courseSettings.showDemoBtn===false)&&c.demoEnabled!==false)?`<button class="btn ghost block" data-act="democourse" data-v="${esc(c.demoSubj||'हिंदी')}">🎁 Free Demo Dekhein (Chapter 1)</button>`:''}<button class="btn block" style="background:var(--good);box-shadow:0 4px 0 #0B5D2A" data-act="startpay">Pay ₹${c.price} &amp; Unlock Course ›</button></div>`}
     </section>`;
   }
   const cs=(ADM&&ADM.courseSettings)||{};
@@ -2188,11 +2172,14 @@ function viewCourse(){
     ${[['all','All Medium'],['hindi','Hindi Medium'],['english','English Medium']].map(([k,l])=>`<button data-act="cmed" data-v="${k}" aria-pressed="${med===k}">${l}</button>`).join('')}
    </div>`:''}
   </section>
-  ${classesToShow.map(cl=>{
-    const cList=getCourses(cl,p.board).filter(c=>med==='all'||c.medium===med);
-    if(!cList.length)return '';
-    return `<section><h3>Class ${cl} ${showYourBadge&&cl===+p.cls?'<span class="pill" style="font-size:.75rem;margin-left:6px">Your Class</span>':''}</h3>${cList.map(cardHTML).join('')}</section>`;
-  }).join('')}`;
+  ${(()=>{
+    const secs=classesToShow.map(cl=>{
+      const cList=getCourses(cl,p.board).filter(c=>med==='all'||c.medium===med);
+      if(!cList.length)return '';
+      return `<section><h3>Class ${cl} ${showYourBadge&&cl===+p.cls?'<span class="pill" style="font-size:.75rem;margin-left:6px">Your Class</span>':''}</h3>${cList.map(cardHTML).join('')}</section>`;
+    }).join('');
+    return secs || `<section><div class="card"><p class="muted" style="margin:0">Abhi koi course add nahi hai. Admin Panel → Courses se naya course add karein.</p></div></section>`;
+  })()}`;
 }
 function autoDailyQs(board,cls,subj){
   const admSubs=admSubjectsFor(board,cls)||[];
