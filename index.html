@@ -2612,7 +2612,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
      <button type="button" class="btn ghost sm" onclick="window._gjShareAct('close')" aria-label="Close" style="min-height:36px;min-width:36px;padding:0 10px;font-weight:900">✕</button>
     </div>
     <div style="display:flex;gap:6px;align-items:center">
-     <input id="gj-share-url" type="text" readonly value="${esc(_sUrl)}" onclick="this.select()" style="flex:1;min-width:0;font-size:.78rem;padding:8px 10px;border-radius:10px;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#1E293B">
+     <input id="gj-share-url" type="text" readonly value="https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/" onclick="this.select()" style="flex:1;min-width:0;font-size:.78rem;padding:8px 10px;border-radius:10px;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#1E293B">
      <button type="button" class="btn sm" onclick="window._gjShareAct('copy')" style="flex:none;padding:8px 12px">${ui.shareCopied?'✅ Copied':'🔗 Copy'}</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
@@ -2737,7 +2737,7 @@ function goTab(t,keep){awardStudyTime();flushTime(true);
 window._gjShareAct=function(act){
   if(act==='close'){ui.shareOpen=false;ui.shareMsg='';render();return;}
   const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
-  const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download APK: '+_sUrl;
+  const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Open App: https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
   const _full=_sTxt;
   const _doCopy=(msg)=>{
     let ok=false;
@@ -2770,8 +2770,8 @@ window._gjShareAct=function(act){
   if(act==='copy'){_doCopy('✅ Link aur message copy ho gaya!');return;}
   if(act==='wa'){_launch('https://wa.me/?text='+encodeURIComponent(_full));return;}
   if(act==='ig'){_doCopy('📸 Link copy ho gaya! Instagram par paste karein.');setTimeout(()=>_launch('https://www.instagram.com/'),350);return;}
-  if(act==='fb'){_launch('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(_sUrl)+'&quote='+encodeURIComponent(_sTxt));return;}
-  if(act==='tg'){_launch('https://t.me/share/url?url='+encodeURIComponent(_sUrl)+'&text='+encodeURIComponent('📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!'));return;}
+  if(act==='fb'){_launch('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent('https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/')+'&quote='+encodeURIComponent(_sTxt));return;}
+  if(act==='tg'){_launch('https://t.me/share/url?url='+encodeURIComponent('https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/')+'&text='+encodeURIComponent('📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!'));return;}
   if(act==='x'){_launch('https://twitter.com/intent/tweet?text='+encodeURIComponent(_sTxt));return;}
   if(act==='sms'){_launch('sms:?body='+encodeURIComponent(_full));return;}
   if(act==='mail'){_launch('mailto:?subject='+encodeURIComponent('GYAN JYOTI Learning App')+'&body='+encodeURIComponent(_full));return;}
@@ -2788,7 +2788,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act, v=b.dataset.v, p=S.profile;
   if(a==='openshare'){
     const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';
-    const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download APK: '+_sUrl;
+    const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Open App: https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
     if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){
       try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}
     }
@@ -2809,7 +2809,7 @@ document.addEventListener('click',e=>{
   if(a==='togtraysec'){ui.traySec=(ui.traySec===v?'':v);return render();}
   if(a==='trayedit'){ui.trayOpen=false;ob={step:1,edit:true,name:p.name,cls:p.cls,board:p.board,dist:p.dist,block:p.block,schoolName:p.schoolName,schoolId:p.schoolId,pin:p.pin||'',mobile:p.mobile||'',email:p.email||'',err:'',sent:false};return render();}
   if(a==='traylogout'){ui.trayOpen=false;return doLogout();}
-  if(a==='trayshare'){ui.trayOpen=false;const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download APK: '+_sUrl;if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}}if(navigator.share){navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt}).catch(err=>{if(!err||err.name!=='AbortError'){ui.shareOpen=true;ui.shareMsg='';render();}});return;}ui.shareOpen=true;ui.shareMsg='';return render();}
+  if(a==='trayshare'){ui.trayOpen=false;const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://drive.google.com/uc?export=download&id=1J2VQCV4dnrfXGnR8qIPsooK_3DLuxkqW';const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Open App: https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}}if(navigator.share){navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt}).catch(err=>{if(!err||err.name!=='AbortError'){ui.shareOpen=true;ui.shareMsg='';render();}});return;}ui.shareOpen=true;ui.shareMsg='';return render();}
   if(a==='shareapp'||a==='sharewa'||a==='shareig'||a==='sharefb'||a==='sharetg'||a==='sharex'||a==='sharesms'||a==='sharemail'||a==='sharecopy'){
     const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
     const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking! Abhi join karein:';
