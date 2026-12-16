@@ -1636,7 +1636,7 @@ function viewStudy(isBookMode){
         const allItems=s.folders.reduce((a,f)=>a.concat(collectFolderItems(f).map((_,idx)=>({f,idx}))),[]);
         const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
         return _bkRowCard('subj',s.id,esc((s.name||'S')[0]),esc(s.name),`${s.folders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}`,_BK_PALS[si%_BK_PALS.length]);
-      }).join('')}</div>`:`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small">Book section mein abhi questions upload nahi hue hain.</p></div>`}</section>`;
+      }).join('')}</div>`:`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small">इस पुस्तक अनुभाग में नए प्रश्न जल्द ही जोड़े जाएंगे।</p></div>`}</section>`;
     }
     return `<section>${subsList.length?`<div class="grid cv">${subsList.map((s,si)=>{const _sPal=['linear-gradient(135deg,#2563EB,#4F46E5)','linear-gradient(135deg,#059669,#0D9488)','linear-gradient(135deg,#7C3AED,#EC4899)','linear-gradient(135deg,#EA580C,#F59E0B)','linear-gradient(135deg,#0284C7,#2563EB)','linear-gradient(135deg,#BE123C,#F43F5E)'][si%6];
       const allItems=s.folders.reduce((a,f)=>a.concat(collectFolderItems(f).map((_,idx)=>({f,idx}))),[]);
@@ -1648,7 +1648,7 @@ function viewStudy(isBookMode){
       }
       const bgStyle=`background:${_sPal};--p:${pct}%`;
       return `<button class="cover pg-subj" style="${bgStyle}" data-act="subj" data-v="${esc(s.id)}"><span class="mo" aria-hidden="true">${esc((s.name||'S')[0])}</span><span class="bd">${s.folders.length} chapters</span><span class="ti">${esc(s.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
-    }).join('')}</div>`:`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small">Class ${cls} (${BOARDS[p.board]}) ke subjects jald hi aane wale hain.</p></div>`}</section>`;
+    }).join('')}</div>`:`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small">कक्षा ${cls} (${BOARDS[p.board]}) के विषय जल्द ही आने वाले हैं।</p></div>`}</section>`;
   }
 
   const s=subsList.find(x=>x.id===ui.subj);
@@ -1664,7 +1664,7 @@ function viewStudy(isBookMode){
         const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
         const _bPal=bk.id==='ncert'?_BK_PALS[1]:bk.id==='bharti'?_BK_PALS[3]:_BK_PALS[0];
         return _bkRowCard('book',bk.id,bk.icon,esc(bk.name),`${bFolders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}`,_bPal);
-      }).join('')||`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} mein naye chapters jald hi aayenge.</p></div>`}</div></section>`;
+      }).join('')||`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} में नए अध्याय जल्द ही आएंगे।</p></div>`}</div></section>`;
     }
     return `<section><button class="link" data-act="back">‹ All subjects</button></section>
     <section><div class="grid cv">${availBooks.map(bk=>{
@@ -1675,7 +1675,7 @@ function viewStudy(isBookMode){
       const pct=allItems.length?Math.round(read/total*100):0;
       const _bPal=bk.id==='ncert'?'linear-gradient(135deg,#047857,#10B981)':bk.id==='bharti'?'linear-gradient(135deg,#B45309,#F59E0B)':'linear-gradient(135deg,#4338CA,#6366F1)';
       return `<button class="cover pg-book" style="background:${_bPal};--p:${pct}%" data-act="book" data-v="${bk.id}"><span class="mo" aria-hidden="true" style="font-size:1.7rem">${bk.icon}</span><span class="bd">${bFolders.length} chapters</span><span class="ti">${esc(bk.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
-    }).join('')}</div>${!availBooks.length?`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} mein naye chapters jald hi aayenge.</p></div>`:''}</section>`;
+    }).join('')}</div>${!availBooks.length?`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} में नए अध्याय जल्द ही आएंगे।</p></div>`:''}</section>`;
   }
 
   const bkObj=BOOKS.find(b=>b.id===ui.book)||BOOKS[0];
@@ -1689,7 +1689,7 @@ function viewStudy(isBookMode){
         const read=items.filter((_,i)=>S.studied[cls+'|'+s.id+'|'+fl.id+'|'+i]).length;
         const subTxt=locked?('Paid · ₹'+(fl.price||99)+' · Tap to Unlock'):(items.length?read+'/'+items.length+' read':'⏳ Coming Soon');
         return _bkRowCard('folder',fl.id,locked?'🔒':'📁',esc(fl.name),subTxt,_BK_PALS[fi%_BK_PALS.length]);
-      }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(bkObj.name)} mein naye chapters jald hi aayenge.</p></div>`}</div></section>`;
+      }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(bkObj.name)} में नए अध्याय जल्द ही आएंगे।</p></div>`}</div></section>`;
     }
     return `<section><button class="link" data-act="backbook">‹ ${esc(s.name)} books</button></section>
     <section><div class="grid cv">${bookFolders.map((fl,fi)=>{const _fPal=['linear-gradient(135deg,#0F766E,#14B8A6)','linear-gradient(135deg,#0369A1,#0EA5E9)','linear-gradient(135deg,#1D4ED8,#3B82F6)','linear-gradient(135deg,#6D28D9,#8B5CF6)'][fi%4];
@@ -1699,7 +1699,7 @@ function viewStudy(isBookMode){
       const pct=locked?0:(items.length?Math.round(read/total*100):0);
       const bgStyle=`background:${_fPal};--p:${pct}%`;
       return `<button class="cover pg-fld" style="${bgStyle}" data-act="folder" data-v="${esc(fl.id)}"><span class="mo" aria-hidden="true">${locked?'🔒':'📁'}</span><span class="bd">${locked?'Paid · ₹'+(fl.price||99):'Free'}</span><span class="ti">${esc(fl.name)}</span><span class="ft num">${locked?'Tap to Unlock':(items.length?read+'/'+items.length+' read':'⏳ Coming Soon')}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
-    }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(bkObj.name)} mein naye chapters jald hi aayenge.</p></div>`}</div></section>`;
+    }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(bkObj.name)} में नए अध्याय जल्द ही आएंगे।</p></div>`}</div></section>`;
   }
 
   const fl=bookFolders.find(x=>x.id===ui.folder);
@@ -1988,7 +1988,7 @@ function viewStudy(isBookMode){
 ${esc(it.ans)}</div>${twoBtns(nxt)}`;
     }
     return `<div class="q ${read?'read':''}" style="--i:${dispIdx}"><button class="head" data-act="q" data-v="${idx}" aria-expanded="${open}"><span class="no num">${read?'✓':dispIdx+1}</span><span class="qt">${esc(it.q?trText(it.q,ui.lang):"🖼️ Image")}${it.page?`<small class="muted" style="display:block;font-weight:600">${L('Page','पेज')}: ${esc(it.page)}</small>`:''}</span></button>${open?`<div class="body">${_validImg(it.img)?`<img src="${esc(_validImg(it.img))}" alt="Item image" data-act="viewimg" data-src="${esc(it.img)}" data-nm="gayan-jyoti-item.jpg" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);margin-bottom:8px">`:''}${inner}</div>`:''}</div>`;
-  }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(fl.name)} mein ${esc(catObj.name)} content jald hi aayega.</p></div>`}</section>
+  }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(fl.name)} में ${esc(catObj.name)} सामग्री जल्द ही आएगी।</p></div>`}</section>
   ${catObj.id==='video'?'':`<div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">‹ Folders</button>${nextSec?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`:(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="backcat">Completed ✓</button>`)}</div></div>`}`;})()}</div>${ui.chapPopup?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><div style="font-size:2rem">🎉</div><h3>Thank You!</h3><p class="small"><b>${esc(ui.chapPopup.prevTitle)}</b> complete karne ke liye dhanyawad!</p><p class="small">Ab aap <b>${esc(ui.chapPopup.nextChap)}</b> ke <b>${esc(ui.chapPopup.catName)}</b> section par ja rahe hain.</p><button class="btn block" data-act="closecpop">Shuru Karein ›</button></div></div>`:''}`;
 }
 
@@ -2265,7 +2265,7 @@ function viewBook(){
        </span>
        <span style="flex:none;font-size:1.2rem;font-weight:800;color:${col}">›</span>
       </button>`;
-    }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">Is book mein naye chapters jald hi aayenge.</p></div>`}</div></section>`;
+    }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">इस किताब में नए अध्याय जल्द ही आएंगे।</p></div>`}</div></section>`;
   }
   return `<section><div class="grid cv">${enabledBooks.map(bk=>{
     const bSubs=admSubs.filter(s=>(s.folders||[]).some(f=>(f.book||'bseb')===bk.id));
