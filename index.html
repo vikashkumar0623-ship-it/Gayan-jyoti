@@ -673,7 +673,8 @@ function initFirebaseStudent(){
       });
       if(!pending.length){if(onDone)onDone(false);return;}
       // Sort covers first so folder covers appear before item images
-      pending.sort((a,b)=>((a[1]==='cover'||a[1]==='img')?-1:0)-((b[1]==='cover'||b[1]==='img')?-1:0));
+      window._gjMediaMem=_gjMediaMem;
+      pending.sort((a,b)=>(a[1]==='thumbnail'?-2:(a[1]==='cover'||a[1]==='img'?-1:0))-(b[1]==='thumbnail'?-2:(b[1]==='cover'||b[1]==='img'?-1:0)));
       const uniq=Array.from(new Set(pending.map(x=>x[2])));
       (async ()=>{
         const needNet=[];
@@ -834,6 +835,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function normImgUrl(u){
   u=String(u||'').trim();
   if(!u)return '';
+  if(u.startsWith('@media:')){const mid=u.slice(7);return (window._gjMediaMem&&window._gjMediaMem[mid])||'';}
   const gd=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=[^&]+&)?id=|thumbnail\?id=)([a-zA-Z0-9_-]+)/);
   if(gd)return 'https://drive.google.com/thumbnail?id='+gd[1]+'&sz=w1000';
   if(/github\.com\/[^/]+\/[^/]+\/blob\//.test(u))return u.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/');
