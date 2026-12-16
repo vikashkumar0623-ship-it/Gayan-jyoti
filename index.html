@@ -1008,8 +1008,7 @@ function viewAuth(){
 }
 function viewLogin(){
   const err=ui.loginErr?`<p class="err" role="alert">${esc(ui.loginErr)}</p>`:'';
-  if(ui.loginStep===1){
-    if(ui.loginStep===2){
+  if(ui.loginStep===2){
       const isMob=/^\d{10}$/.test((ui.loginMob||'').trim());
       return `<div class="card clean-card" style="display:flex;flex-direction:column;gap:8px;margin-block:auto">
        <div style="text-align:center"><h2>Reset 4-Digit PIN</h2><p class="muted small">Account: <b>${esc(ui.loginMob)}</b></p></div>
@@ -1021,6 +1020,7 @@ function viewLogin(){
        <button class="link" style="text-align:center" data-act="loginback">‹ Back to Login</button>
       </div>`;
     }
+  if(ui.loginStep===1){
     return `<div class="card clean-card" style="display:flex;flex-direction:column;gap:11px;margin-block:auto">
      <div style="text-align:center"><h2>Enter 4-Digit PIN</h2><p class="muted small">Account: <b>${esc(ui.loginMob)}</b></p></div>
      ${ui.fpSentMsg?`<div class="ok-note" style="font-size:.82rem">${esc(ui.fpSentMsg)}</div>`:""}<div class="field"><label for="f-lotp">4-Digit PIN (ya Reset Password)</label><input id="f-lotp" data-f="loginOtp" type="password" maxlength="20" value="${esc(ui.loginOtp)}" placeholder="••••"></div>
@@ -1572,7 +1572,7 @@ function awardStudyTime(){
   const cat=ui.cat;
   if(cat!=='short'&&cat!=='long'&&cat!=='theory')return;
   const elap=Math.floor((Date.now()-ui.qOpenAt)/1000);
-  const need=cat==='short'?15:20;
+  const need=cat==='short'?5:10;
   if(elap<need)return;
   const p=S.profile, cls=p.cls, admSubs=(ui.tab==='book'?admBookSubjectsFor(p.board,cls):admSubjectsFor(p.board,cls));
   const subsList=admSubs?admSubs.map(s=>({id:s.id,folders:s.folders||[]})):subjectsFor(cls).map(s=>({id:s,folders:builtinChapters(s)}));
@@ -2708,6 +2708,17 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       <a class="btn sm" href="${esc(_rateUrl)}" target="_blank" rel="noopener" style="text-decoration:none;background:#D97706">⭐ Rate on Play Store ›</a>
      </div>`:''}
     </div>
+
+    <div style="border:1.5px solid ${_ts==='points'?'#86EFAC':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='points'?'#ECFDF5':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
+     <button type="button" data-act="togtraysec" data-v="points" style="background:none;border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
+      <span>5. 🏆 Points Rule</span><span>${_ts==='points'?'▾':'›'}</span>
+     </button>
+     ${_ts==='points'?`<div style="display:flex;flex-direction:column;gap:6px;padding-top:4px;font-size:.84rem;color:#1E293B;line-height:1.45">
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📖 Study:</b> MCQ / Tick = <b>1 pt</b> · Short = <b>2 pts</b> · Long / Theory = <b>4 pts</b></div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>🎬 Video Class:</b> <b>2 pts / minute</b> (जितनी बार देखें उतनी बार मिलेगा)</div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📝 Test:</b> Har sahi jawab = <b>1 pt</b> (दुबारा टेस्ट देने पर नया स्कोर पुराने टेस्ट की जगह जुड़ता है)</div>
+     </div>`:''}
+    </div>
    </div>
   </div>`:'';
   app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal+_helpModal+_trayModal;
@@ -3359,7 +3370,7 @@ document.addEventListener('click',e=>{
             const _rk=restoreKidFromFb(d,(d.email||ml),(d.name||'Student'));
             Object.assign(nk,_rk,{id:nk.id});
             if(!nk.profile.mobile&&/^\d{10}$/.test(m))nk.profile.mobile=m;
-            if(!empty0)ALL.kids.push(nk);save();
+            if(!empty0)ALL.kids.push(nk);ui.loggedOut=true;save();
             ui.loginNotFound=false;ui.loginStep=1;ui.loginErr='';render();
           }else{
             logAuthAlert('not_found',m,'Account nahi mila');ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;render();
@@ -3369,7 +3380,7 @@ document.addEventListener('click',e=>{
       }
       ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;return render();
     }
-    ui.loginNotFound=false;ui.loginStep=1;ui.loginErr='';return render();
+    if(!S.profile)ui.loggedOut=true;ui.loginNotFound=false;ui.loginStep=1;ui.loginErr='';return render();
   }
   if(a==='verifylogin'){
     const now=Date.now();
