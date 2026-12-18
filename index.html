@@ -546,7 +546,7 @@ function newSessionId(){
   try{dev=localStorage.getItem('gj-dev-id')||'';if(!dev){dev='d'+Math.random().toString(36).slice(2,8)+Date.now().toString(36);localStorage.setItem('gj-dev-id',dev);}}catch(e){dev='d'+Date.now();}
   return dev+'_'+Date.now();
 }
-function fbDocId(){if(!S||!S.profile)return '';const m=(S.profile.mobile||'').trim();if(!m)return S.id;return (ALL.kids.indexOf(S)<=0)?m:(m+'_'+S.id);}
+function fbDocId(){if(!S||!S.profile)return '';const m=String(S.profile.mobile||'').replace(/\D/g,'').slice(-10);if(/^\d{10}$/.test(m))return m;return S.id;}
 function logAuthAlert(type,contact,detail){
   try{if(_db)_db.collection('authAlerts').add({type,contact:String(contact||''),detail:String(detail||''),ts:Date.now()}).catch(()=>{});}catch(e){}
 }
@@ -1208,7 +1208,7 @@ const SI={
 function subjIcon(s){const v=SI[s];if(!v)return '';return v.g?`<span class="gl">${v.g}</span>`:`<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v}</svg>`}
 function coverHTML(s,read,total,cls){
   const p=S.profile, pct=Math.round(read/total*100);
-  return `<button class="cover" style="--cv:${CV[s]};--p:${pct}%" data-act="subj" data-v="${esc(s)}" aria-label="${esc(SUBJ_EN[s])}, ${read} of ${total} read"><span class="mo" aria-hidden="true">${subjIcon(s)}</span><span class="bd">${BOARDS[p.board]} · Class ${cls}</span><span class="ti">${SUBJ_EN[s]}</span><span class="ft num">${read===total?'✓ Completed':read+'/'+total+' read'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
+  return `<button class="cover" style="--cv:${CV[s]};--p:${pct}%" data-act="subj" data-v="${esc(s)}" aria-label="${esc(SUBJ_EN[s])}, ${read} of ${total} read"><span class="mo" aria-hidden="true">${subjIcon(s)}</span><span class="bd">${BOARDS[p.board]} · Class ${cls}</span><span class="ti">${SUBJ_EN[s]}</span><span class="ft num">${read===total?'✓ Completed':pct+'% read'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
 }
 const BOOKS=[
   {id:'bseb',name:'BSEB Book',sub:'Bihar Board Textbook',icon:'📘'},
@@ -1635,7 +1635,8 @@ function viewStudy(isBookMode){
       return `<section>${subsList.length?`<div style="display:flex;flex-direction:column;gap:12px">${subsList.map((s,si)=>{
         const allItems=s.folders.reduce((a,f)=>a.concat(collectFolderItems(f).map((_,idx)=>({f,idx}))),[]);
         const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
-        return _bkRowCard('subj',s.id,esc((s.name||'S')[0]),esc(s.name),`${s.folders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}`,_BK_PALS[si%_BK_PALS.length]);
+        const pct=allItems.length?Math.round(read/allItems.length*100):0;
+        return _bkRowCard('subj',s.id,esc((s.name||'S')[0]),esc(s.name),`${s.folders.length} chapters · ${allItems.length?(read===allItems.length?'✓ Completed':pct+'% read'):'⏳ Coming Soon'}`,_BK_PALS[si%_BK_PALS.length]);
       }).join('')}</div>`:`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small">इस पुस्तक अनुभाग में नए प्रश्न जल्द ही जोड़े जाएंगे।</p></div>`}</section>`;
     }
     return `<section>${subsList.length?`<div class="grid cv">${subsList.map((s,si)=>{const _sPal=['linear-gradient(135deg,#2563EB,#4F46E5)','linear-gradient(135deg,#059669,#0D9488)','linear-gradient(135deg,#7C3AED,#EC4899)','linear-gradient(135deg,#EA580C,#F59E0B)','linear-gradient(135deg,#0284C7,#2563EB)','linear-gradient(135deg,#BE123C,#F43F5E)'][si%6];
@@ -1644,10 +1645,10 @@ function viewStudy(isBookMode){
       const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
       const pct=allItems.length?Math.round(read/total*100):0;
       if(!s.isAdm&&!s.cover){
-        return `<button class="cover" style="--p:${pct}%" data-act="subj" data-v="${esc(s.id)}"><span class="mo" aria-hidden="true">${subjIcon(s.raw)}</span><span class="bd">${BOARDS[p.board]} · Class ${cls}</span><span class="ti">${esc(s.name)}</span><span class="ft num">${read===allItems.length?'✓ Completed':read+'/'+allItems.length+' read'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
+        return `<button class="cover" style="--p:${pct}%" data-act="subj" data-v="${esc(s.id)}"><span class="mo" aria-hidden="true">${subjIcon(s.raw)}</span><span class="bd">${BOARDS[p.board]} · Class ${cls}</span><span class="ti">${esc(s.name)}</span><span class="ft num">${read===allItems.length?'✓ Completed':pct+'% read'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
       }
       const bgStyle=`background:${_sPal};--p:${pct}%`;
-      return `<button class="cover pg-subj" style="${bgStyle}" data-act="subj" data-v="${esc(s.id)}"><span class="mo" aria-hidden="true">${esc((s.name||'S')[0])}</span><span class="bd">${s.folders.length} chapters</span><span class="ti">${esc(s.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
+      return `<button class="cover pg-subj" style="${bgStyle}" data-act="subj" data-v="${esc(s.id)}"><span class="mo" aria-hidden="true">${esc((s.name||'S')[0])}</span><span class="bd">${s.folders.length} chapters</span><span class="ti">${esc(s.name)}</span><span class="ft num">${allItems.length?(read===allItems.length?'✓ Completed':pct+'% read'):'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
     }).join('')}</div>`:`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small">कक्षा ${cls} (${BOARDS[p.board]}) के विषय जल्द ही आने वाले हैं।</p></div>`}</section>`;
   }
 
@@ -1662,8 +1663,9 @@ function viewStudy(isBookMode){
         const bFolders=s.folders.filter(f=>(f.book||'bseb')===bk.id);
         const allItems=bFolders.reduce((a,f)=>a.concat(collectFolderItems(f).map((_,idx)=>({f,idx}))),[]);
         const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
+        const pct=allItems.length?Math.round(read/allItems.length*100):0;
         const _bPal=bk.id==='ncert'?_BK_PALS[1]:bk.id==='bharti'?_BK_PALS[3]:_BK_PALS[0];
-        return _bkRowCard('book',bk.id,bk.icon,esc(bk.name),`${bFolders.length} chapters · ${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}`,_bPal);
+        return _bkRowCard('book',bk.id,bk.icon,esc(bk.name),`${bFolders.length} chapters · ${allItems.length?(read===allItems.length?'✓ Completed':pct+'% read'):'⏳ Coming Soon'}`,_bPal);
       }).join('')||`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} में नए अध्याय जल्द ही आएंगे।</p></div>`}</div></section>`;
     }
     return `<section><button class="link" data-act="back">‹ All subjects</button></section>
@@ -1674,7 +1676,7 @@ function viewStudy(isBookMode){
       const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
       const pct=allItems.length?Math.round(read/total*100):0;
       const _bPal=bk.id==='ncert'?'linear-gradient(135deg,#047857,#10B981)':bk.id==='bharti'?'linear-gradient(135deg,#B45309,#F59E0B)':'linear-gradient(135deg,#4338CA,#6366F1)';
-      return `<button class="cover pg-book" style="background:${_bPal};--p:${pct}%" data-act="book" data-v="${bk.id}"><span class="mo" aria-hidden="true" style="font-size:1.7rem">${bk.icon}</span><span class="bd">${bFolders.length} chapters</span><span class="ti">${esc(bk.name)}</span><span class="ft num">${allItems.length?read+'/'+allItems.length+' read':'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
+      return `<button class="cover pg-book" style="background:${_bPal};--p:${pct}%" data-act="book" data-v="${bk.id}"><span class="mo" aria-hidden="true" style="font-size:1.7rem">${bk.icon}</span><span class="bd">${bFolders.length} chapters</span><span class="ti">${esc(bk.name)}</span><span class="ft num">${allItems.length?(read===allItems.length?'✓ Completed':pct+'% read'):'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
     }).join('')}</div>${!availBooks.length?`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} में नए अध्याय जल्द ही आएंगे।</p></div>`:''}</section>`;
   }
 
@@ -3645,9 +3647,12 @@ function syncToServer(force){
 }
 function flushTime(forceServer){
   if(!S||!S.profile)return;
-  const now=Date.now(), sec=Math.floor((now-_t0)/1000);
-  if(sec<=0){if(forceServer)syncToServer(true);return;}
-  _t0=now; _dirtySync=true;
+  const now=Date.now(), rawSec=Math.floor((now-_t0)/1000);
+  _t0=now;
+  if(rawSec<=0){if(forceServer)syncToServer(true);return;}
+  if(rawSec>60){if(forceServer)syncToServer(true);return;}
+  const sec=rawSec;
+  _dirtySync=true;
   const tab=ui.tab||'home';
   S.pageTime=S.pageTime||{home:0,study:0,test:0,rank:0,me:0};
   S.pageTime[tab]=(S.pageTime[tab]||0)+sec;
@@ -3660,7 +3665,9 @@ function flushTime(forceServer){
 }
 setInterval(()=>{if(document.visibilityState==='visible')flushTime(false);},10000);
 
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushTime(true);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushTime(true);else _t0=Date.now();});
+window.addEventListener('focus',()=>{_t0=Date.now();});
+window.addEventListener('pageshow',()=>{_t0=Date.now();});
 window.addEventListener('pagehide',()=>flushTime(true));
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.vid-wrap'))e.preventDefault();});
 const h=(location.hash||'').slice(1);
