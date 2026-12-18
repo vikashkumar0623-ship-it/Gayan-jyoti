@@ -1904,27 +1904,11 @@ function viewStudy(isBookMode){
           <span style="flex:none;font-size:1rem;color:var(--muted)">${open?'▲':'▼'}</span>
          </button>
          ${open?`<div style="padding:0 12px 12px;border-top:1px solid ${read?'#A7F3D0':'var(--line)'}">
-          ${_validImg(it.img)?`<img src="${esc(_validImg(it.img))}" alt="Theory image" data-act="viewimg" data-src="${esc(it.img)}" data-q="${esc(it.q?trText(it.q,ui.lang):'')}" data-qnum="${L('Q','प्रश्न')} ${dispIdx+1}" data-nm="gayan-jyoti-theory.jpg" style="width:auto;max-width:100%;max-height:320px;height:auto;border-radius:10px;display:block;margin:10px auto 6px;cursor:pointer">`:''}
+          ${(()=>{const _vi=_validImg(it.img);if(_vi)return `<img referrerpolicy="no-referrer" src="${esc(_vi)}" alt="Theory image" data-act="viewimg" data-src="${esc(_vi)}" data-q="${esc(it.q?trText(it.q,ui.lang):'')}" data-qnum="${L('Q','प्रश्न')} ${dispIdx+1}" data-page="${esc(it.page||'')}" data-nm="gayan-jyoti-theory.jpg" style="width:auto;max-width:100%;max-height:320px;height:auto;border-radius:10px;display:block;margin:10px auto 6px;cursor:pointer">`;if(it.img&&String(it.img).startsWith('@media:'))return `<div class="card" style="text-align:center;padding:22px 12px;margin:10px 0 6px"><p class="muted small" style="margin:0">Loading...</p></div>`;return '';})()}
           ${it.ans?`<div class="one" style="white-space:pre-line;margin-top:8px"><b>Ans:</b> ${esc(trText(it.ans,ui.lang))}</div>`:''}
          </div>`:''}
         </div>`;
       }).join('')}</div></section><div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">${L('‹ Folders','‹ फ़ोल्डर')}</button>${nextSec?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`:(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="finishback">Completed ✓</button>`)}</div></div>`;
-    }
-    if((catObj.id==='short'||catObj.id==='long')&&catItems.length){
-      const qi=Math.min(Math.max(0,ui.sqIdx||0),catItems.length-1);
-      const {it,idx}=catItems[qi], key=cls+'|'+s.id+'|'+fl.id+'|'+idx, isLast=(qi===catItems.length-1);
-      if(!S.studied[key]){S.studied[key]=1;S.studiedOn[key]=dk();markDay();save();}
-      const nextBtn=nextSec
-        ?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`
-        :(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="finishback">Completed ✓</button>`);
-      return `<section><div class="q" style="gap:10px">
-       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill">${L('Q','प्रश्न')} ${qi+1} / ${catItems.length}</span>${it.page?`<span class="pill off">${L('Page','पेज')}: ${esc(it.page)}</span>`:''}</div>
-       ${it.chapter?`<p class="small muted">${esc(it.chapter)}</p>`:''}
-       ${it.q?`<p style="font-size:1.05rem"><b>${esc(trText(it.q,ui.lang))}</b></p>`:''}
-       ${(()=>{const _vi=_validImg(it.img);if(_vi)return `<img referrerpolicy="no-referrer" src="${esc(_vi)}" alt="Study image" data-act="viewimg" data-src="${esc(_vi)}" data-q="${esc(it.q?trText(it.q,ui.lang):'')}" data-qnum="${L('Q','प्रश्न')} ${qi+1}" data-page="${esc(it.page||'')}" data-nm="gayan-jyoti-notes.jpg" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);cursor:pointer">`;if(it.img&&String(it.img).startsWith('@media:'))return `<div class="card" style="text-align:center;padding:24px 12px;margin:6px 0"><p class="muted small" style="margin:0">Loading...</p></div>`;return '';})()}
-       ${it.ans?`<div class="one" style="white-space:pre-line"><b>Ans:</b> ${esc(trText(it.ans,ui.lang))}</div>`:''}
-      </div></section>
-      <div class="actbar"><div class="in"><button class="btn ghost" data-act="sqprev" ${qi<=0?'disabled':''}>${L('‹ Previous','‹ पिछला')}</button>${isLast?nextBtn:`<button class="btn" data-act="sqfinishnext" data-k="${esc(key)}">Finish &amp; Next ›</button>`}</div></div>`;
     }
     return `<section>${catItems.map(({it,idx},dispIdx)=>{
     const key=cls+'|'+s.id+'|'+fl.id+'|'+idx, open=ui.open===idx, picked=ui.picked[key], read=!!S.studied[key], mt=normCat(it.type||'mcq');
@@ -1936,7 +1920,7 @@ function viewStudy(isBookMode){
       inner=`${[['✓ True / सही',1],['✗ False / गलत',0]].map(([lbl,val])=>{let c='';if(picked!==undefined){if(val===corr)c='right';else if(val===picked)c='wrong';}return `<button class="opt ${c}" data-act="admopt" data-pts="1" data-k="${esc(key)}" data-o="${val}"><span>${lbl}</span></button>`;}).join('')}${picked!==undefined&&it.e?`<div class="one"><b>Note:</b> ${esc(it.e)}</div>`:''}`;
     }else if(mt==='short'){
       const nxt=catItems[dispIdx+1]?catItems[dispIdx+1].idx:-1;
-      inner=`<div class="one" style="white-space:pre-line"><b>Ans:</b> ${esc(trText(it.ans,ui.lang))}</div>${twoBtns(nxt)}`;
+      inner=`${it.ans?`<div class="one" style="white-space:pre-line"><b>Ans:</b> ${esc(trText(it.ans,ui.lang))}</div>`:''}${twoBtns(nxt)}`;
     }else if(mt==='match'){
       inner=`<div class="card" style="gap:8px;background:var(--soft)"><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px 10px;align-items:center;font-size:.92rem">${(it.pairs||[]).map((pr,idx)=>`<div style="background:#fff;padding:7px 9px;border-radius:10px;border:1.5px solid var(--line);font-weight:700">${idx+1}. ${esc(pr.l)}</div><div style="color:var(--primary);font-weight:800">→</div><div style="background:#E6F9F1;padding:7px 9px;border-radius:10px;border:1.5px solid var(--good);font-weight:700">${esc(pr.r)}</div>`).join('')}</div></div>`;
     }else if(mt==='pdf'){
@@ -2015,8 +1999,8 @@ function viewStudy(isBookMode){
       inner=`${it.chapter?`<p class="small muted" style="margin:0 0 6px">${esc(it.chapter)}</p>`:''}${it.ans?`<div class="one" style="white-space:pre-line;margin-top:6px"><b>${L('Answer','उत्तर')}:</b> ${esc(trText(it.ans,ui.lang))}</div>`:''}`;
     }else{
       const nxt=catItems[dispIdx+1]?catItems[dispIdx+1].idx:-1;
-      inner=`${it.chapter?`<p class="small muted">${esc(it.chapter)}</p>`:''}<div class="one" style="white-space:pre-line"><b>Long Answer (${esc(bkObj.name)}):</b>
-${esc(it.ans)}</div>${twoBtns(nxt)}`;
+      inner=`${it.chapter?`<p class="small muted">${esc(it.chapter)}</p>`:''}${it.ans?`<div class="one" style="white-space:pre-line"><b>Long Answer (${esc(bkObj.name)}):</b>
+${esc(it.ans)}</div>`:''}${twoBtns(nxt)}`;
     }
     return `<div class="q ${read?'read':''}" style="--i:${dispIdx}"><button class="head" data-act="q" data-v="${idx}" aria-expanded="${open}"><span class="no num">${read?'✓':dispIdx+1}</span><span class="qt">${esc(it.q?trText(it.q,ui.lang):"🖼️ Image")}${it.page?`<small class="muted" style="display:block;font-weight:600">${L('Page','पेज')}: ${esc(it.page)}</small>`:''}</span></button>${open?`<div class="body">${(()=>{const _vi=_validImg(it.img);if(_vi)return `<div style="margin-bottom:8px"><img referrerpolicy="no-referrer" src="${esc(_vi)}" alt="Question image" data-act="viewimg" data-src="${esc(_vi)}" data-q="${esc(it.q?trText(it.q,ui.lang):'')}" data-qnum="${L('Q','प्रश्न')} ${dispIdx+1}" data-page="${esc(it.page||'')}" data-nm="gayan-jyoti-item.jpg" style="width:100%;max-height:380px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);cursor:pointer;display:block"><p class="muted small" style="text-align:center;margin:4px 0 0;font-size:.74rem">🔍 Tap image for Full Screen</p></div>`;if(it.img&&String(it.img).startsWith('@media:'))return `<div class="card" style="text-align:center;padding:22px 12px;margin:0 0 8px"><p class="muted small" style="margin:0">Loading...</p></div>`;return '';})()}${inner}</div>`:''}</div>`;
   }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(fl.name)} में ${esc(catObj.name)} सामग्री जल्द ही आएगी।</p></div>`}</section>
