@@ -3894,4 +3894,44 @@ else window.addEventListener('DOMContentLoaded',()=>{initFirebaseStudent();if(ty
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 </script>
 
+
+<script>
+(function(){
+  let _startD=0,_startZ=1,_activeBox=null;
+  function avgSpread(touches){
+    const n=touches.length;
+    if(n<2)return 0;
+    let cx=0,cy=0;
+    for(let i=0;i<n;i++){cx+=touches[i].clientX;cy+=touches[i].clientY;}
+    cx/=n;cy/=n;
+    let sum=0;
+    for(let i=0;i<n;i++){sum+=Math.hypot(touches[i].clientX-cx,touches[i].clientY-cy);}
+    return sum/n;
+  }
+  function applyZ(box,val){
+    const z=Math.max(0.8,Math.min(3.5,Math.round(val*100)/100));
+    box.dataset.gjZoom=String(z);
+    box.style.overflowX='auto';
+    box.querySelectorAll('.gj-math-line mjx-container, .gj-math mjx-container').forEach(el=>{
+      el.style.fontSize=Math.round(z*100)+'%';
+    });
+  }
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length<2)return;
+    const box=e.target.closest&&e.target.closest('.one, .q');
+    if(!box||!box.querySelector('mjx-container'))return;
+    _activeBox=box;
+    _startZ=parseFloat(box.dataset.gjZoom||'1');
+    _startD=avgSpread(e.touches)||1;
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(e.touches.length<2||!_activeBox||!_startD)return;
+    const dist=avgSpread(e.touches);
+    if(dist>0)applyZ(_activeBox,_startZ*(dist/_startD));
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(e.touches.length<2){_activeBox=null;_startD=0;}
+  },{passive:true});
+})();
+</script>
 </body></html>
