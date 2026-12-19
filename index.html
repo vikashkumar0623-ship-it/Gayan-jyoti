@@ -908,11 +908,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const _GJ_TEX_RE=/\\(?:frac|dfrac|tfrac|cancel|bcancel|xcancel|cancelto|sqrt|times|div|cdot|pm|mp|neq|leq|geq|approx|equiv|infty|pi|theta|alpha|beta|gamma|delta|lambda|sigma|omega|phi|implies|Rightarrow|Leftarrow|therefore|because|left|right|overline|underline|vec|hat|bar|sum|int|lim|sin|cos|tan|cot|sec|csc|log|ln|binom|text|mathbf|mathrm|boxed|circ|degree|angle|triangle|perp|parallel|in|notin|subset|cup|cap)\b/;
 const _GJ_DELIM_RE=/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/;
 const _GJ_CANCEL_COLS=['#E11D48','#2563EB','#16A34A','#9333EA','#EA580C','#0D9488'];
-function _colorizeCancel(tex,st){
+function _gjGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t;}return a;}
+function _gjParseCancels(tex,nodes){
   let out='',i=0;
   while(i<tex.length){
-    const sub=tex.slice(i);
-    const m=sub.match(/^\\(bcancel|xcancel|cancel)(?=\s*\{)/);
+    const m=tex.slice(i).match(/^\\(bcancel|xcancel|cancel)(?=\s*\{)/);
     if(m){
       const cmd=m[1];
       let j=i+m[0].length;
@@ -923,9 +923,17 @@ function _colorizeCancel(tex,st){
         else if(tex[k]==='}'){depth--;if(depth===0)break;}
       }
       if(depth===0&&k<tex.length){
-        const col=_GJ_CANCEL_COLS[st.n%_GJ_CANCEL_COLS.length];st.n++;
-        const inner=_colorizeCancel(tex.slice(j+1,k),st);
-        out+='{\\color{'+col+'}\\'+cmd+'{{\\color{#0F172A}'+inner+'}}}';
+        const rawInner=tex.slice(j+1,k);
+        const afterStr=tex.slice(k+1,k+45);
+        const id=nodes.length;
+        const nm=rawInner.split('^')[0].match(/\d+/);
+        const val=nm?parseInt(nm[0],10):null;
+        const supRe=/\^\s*\{?\\?\s*(?:,\s*)?(?:\\(?:bcancel|xcancel|cancel)\s*\{\s*)?(\d+)/;
+        const sm=rawInner.match(supRe)||afterStr.match(/^\s*\^\s*\{?\\?\s*(?:,\s*)?(?:\\(?:bcancel|xcancel|cancel)\s*\{\s*)?(\d+)/);
+        const supVal=sm?parseInt(sm[1],10):null;
+        nodes.push({id,cmd,val,supVal,col:null});
+        const childOut=_gjParseCancels(rawInner,nodes);
+        out+='__GJC_'+id+'__(' + childOut + ')__ENDC_'+id+'__';
         i=k+1;
         continue;
       }
@@ -933,6 +941,46 @@ function _colorizeCancel(tex,st){
     out+=tex[i];i++;
   }
   return out;
+}
+function _colorizeCancel(tex){
+  const nodes=[];
+  const marked=_gjParseCancels(tex,nodes);
+  if(!nodes.length)return tex;
+  let ci=0;
+  const assign=(a,b)=>{const c=_GJ_CANCEL_COLS[ci%_GJ_CANCEL_COLS.length];ci++;a.col=c;b.col=c;};
+  for(let a=0;a<nodes.length;a++){
+    if(nodes[a].col||!nodes[a].val)continue;
+    for(let b=0;b<nodes.length;b++){
+      if(a===b||nodes[b].col||!nodes[b].val)continue;
+      const big=nodes[a],sml=nodes[b];
+      if(big.val>sml.val&&sml.val>1&&big.val%sml.val===0&&big.supVal&&(big.val/sml.val)===big.supVal){
+        assign(sml,big);break;
+      }
+    }
+  }
+  for(let a=0;a<nodes.length;a++){
+    if(nodes[a].col||!nodes[a].val)continue;
+    for(let b=a+1;b<nodes.length;b++){
+      if(nodes[b].col||!nodes[b].val)continue;
+      const mx=Math.max(nodes[a].val,nodes[b].val),mn=Math.min(nodes[a].val,nodes[b].val);
+      if(mn>1&&mx%mn===0){assign(nodes[a],nodes[b]);break;}
+    }
+  }
+  for(let a=0;a<nodes.length;a++){
+    if(nodes[a].col||!nodes[a].val)continue;
+    for(let b=a+1;b<nodes.length;b++){
+      if(nodes[b].col||!nodes[b].val)continue;
+      if(_gjGcd(nodes[a].val,nodes[b].val)>1){assign(nodes[a],nodes[b]);break;}
+    }
+  }
+  nodes.forEach(nd=>{if(!nd.col){nd.col=_GJ_CANCEL_COLS[ci%_GJ_CANCEL_COLS.length];ci++;}});
+  let res=marked;
+  for(let id=nodes.length-1;id>=0;id--){
+    const nd=nodes[id];
+    const re=new RegExp('__GJC_'+id+'__\\(([\\s\\S]*?)\\)__ENDC_'+id+'__');
+    res=res.replace(re,(_,inner)=>'{\\color{'+nd.col+'}\\'+nd.cmd+'{{\\color{#0F172A}'+inner+'}}}');
+  }
+  return res;
 }
 function fmtMath(v){
   const raw=String(v===undefined||v===null?'':v);
