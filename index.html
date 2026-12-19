@@ -3897,7 +3897,30 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 
 <script>
 (function(){
-  let _startD=0,_startZ=1,_activeBox=null;
+  let _startD=0,_startZ=1,_activeBox=null,_pageZ=1;
+  function isMcqPage(){
+    try{
+      if(typeof ui==='undefined'||!ui)return false;
+      if(['home','rank','me','course'].includes(ui.tab))return true;
+      if((ui.tab==='study'||ui.tab==='book')&&ui.cat==='mcq')return true;
+      if(ui.tab==='test'&&ui.test&&ui.test.stage==='run')return true;
+    }catch(e){}
+    return false;
+  }
+  function syncViewportZoom(){
+    const mv=document.querySelector('meta[name="viewport"]');
+    if(!mv)return;
+    const lock=isMcqPage();
+    const want=lock
+      ?'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'
+      :'width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover';
+    if(mv.getAttribute('content')!==want)mv.setAttribute('content',want);
+    if(lock&&_pageZ!==1){
+      _pageZ=1;
+      const mn=document.querySelector('#app main');
+      if(mn){mn.style.zoom='';}
+    }
+  }
   function avgSpread(touches){
     const n=touches.length;
     if(n<2)return 0;
@@ -3909,29 +3932,47 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     return sum/n;
   }
   function applyZ(box,val){
-    const z=Math.max(0.8,Math.min(3.5,Math.round(val*100)/100));
-    box.dataset.gjZoom=String(z);
-    box.style.overflowX='auto';
-    box.querySelectorAll('.gj-math-line mjx-container, .gj-math mjx-container').forEach(el=>{
-      el.style.fontSize=Math.round(z*100)+'%';
-    });
+    const z=Math.max(0.85,Math.min(3.5,Math.round(val*100)/100));
+    if(box.dataset&&box.dataset.gjMathTarget==='1'){
+      box.dataset.gjZoom=String(z);
+      box.style.overflowX='auto';
+      box.querySelectorAll('.gj-math-line mjx-container, .gj-math mjx-container').forEach(el=>{
+        el.style.fontSize=Math.round(z*100)+'%';
+      });
+    }else{
+      _pageZ=z;
+      box.style.zoom=String(z);
+    }
   }
+  const _origTs=window._gjTypesetMath;
+  window._gjTypesetMath=function(){
+    syncViewportZoom();
+    if(typeof _origTs==='function')_origTs();
+  };
   document.addEventListener('touchstart',e=>{
-    if(e.touches.length<2)return;
-    const box=e.target.closest&&e.target.closest('.one, .q');
-    if(!box||!box.querySelector('mjx-container'))return;
-    _activeBox=box;
-    _startZ=parseFloat(box.dataset.gjZoom||'1');
+    if(e.touches.length<2||isMcqPage())return;
+    const mBox=e.target.closest&&e.target.closest('.one, .q');
+    if(mBox&&mBox.querySelector('mjx-container')){
+      mBox.dataset.gjMathTarget='1';
+      _activeBox=mBox;
+      _startZ=parseFloat(mBox.dataset.gjZoom||'1');
+    }else{
+      const mn=document.querySelector('#app main');
+      if(!mn)return;
+      _activeBox=mn;
+      _startZ=_pageZ||1;
+    }
     _startD=avgSpread(e.touches)||1;
   },{passive:true});
   document.addEventListener('touchmove',e=>{
-    if(e.touches.length<2||!_activeBox||!_startD)return;
+    if(e.touches.length<2||!_activeBox||!_startD||isMcqPage())return;
     const dist=avgSpread(e.touches);
     if(dist>0)applyZ(_activeBox,_startZ*(dist/_startD));
   },{passive:true});
   document.addEventListener('touchend',e=>{
     if(e.touches.length<2){_activeBox=null;_startD=0;}
   },{passive:true});
+  setTimeout(syncViewportZoom,0);
 })();
 </script>
 </body></html>
