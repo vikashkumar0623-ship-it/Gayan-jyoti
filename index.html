@@ -397,7 +397,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (max-width:360px){.grid{grid-template-columns:1fr}.hs b{font-size:1.1rem}}
 </style>
 
-<style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:100%;height:auto}</style>
+<style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}</style>
 <script>
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
@@ -3609,7 +3609,7 @@ document.addEventListener('click',e=>{
       });
       return;
     }
-    ui.loginErr='Google Sign-In load nahi hua — Mobile/Email se Login ya Sign Up karein.';
+    ui.loginErr=(typeof navigator!=='undefined'&&navigator.onLine===false)?'📡 No internet connection! Please turn on your internet and try again.':'Google Sign-In load nahi hua — Mobile/Email se Login ya Sign Up karein.';
     ob.err=ui.loginErr;return render();
   }
   if(a==='sendloginotp'){
@@ -3617,6 +3617,9 @@ document.addEventListener('click',e=>{
     if(!/^\d{10}$/.test(m)&&!validEmail(ml)){ui.loginErr='Enter a valid 10-digit mobile number or email.';ui.loginNotFound=false;return render();}
     const found=ALL.kids.find(k=>k.profile&&(k.profile.mobile===m||(k.profile.email&&k.profile.email.toLowerCase()===ml)));
     if(!found){
+      if(typeof navigator!=='undefined'&&navigator.onLine===false){
+        ui.loginErr='📡 No internet connection! Please turn on your internet and try again.';ui.loginNotFound=false;return render();
+      }
       if(_db){
         const fallbackScan=()=>_db.collection('students').limit(500).get().then(snap=>{
           const hit=[];snap.forEach(doc=>{const d=doc.data()||{};if((d.mobile||'').trim()===m||(d.email||'').trim().toLowerCase()===ml)hit.push(d);});return hit;
@@ -3635,10 +3638,19 @@ document.addEventListener('click',e=>{
           }else{
             logAuthAlert('not_found',m,'Account nahi mila');ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;render();
           }
-        }).catch(err=>{ui.loginErr='Error: '+((err&&err.code)||'Network error')+'. Dubara try karein.';ui.loginNotFound=true;render();});
+        }).catch(err=>{
+          const ec=String((err&&err.code)||'').toLowerCase();
+          const em=String((err&&err.message)||'').toLowerCase();
+          if((typeof navigator!=='undefined'&&navigator.onLine===false)||ec==='unavailable'||ec.includes('network')||em.includes('offline')||em.includes('network')||em.includes('failed to fetch')){
+            ui.loginErr='📡 No internet connection! Please turn on your internet and try again.';
+          }else{
+            ui.loginErr='⚠️ Server se connect nahi ho pa raha hai. Internet check karke dubara try karein.';
+          }
+          ui.loginNotFound=false;render();
+        });
         return;
       }
-      ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;return render();
+      ui.loginErr='📡 No internet connection! Please turn on your internet and try again.';ui.loginNotFound=false;return render();
     }
     if(!S.profile)ui.loggedOut=true;ui.loginNotFound=false;ui.loginStep=1;ui.loginErr='';return render();
   }
@@ -3935,13 +3947,29 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     const z=Math.max(0.85,Math.min(3.5,Math.round(val*100)/100));
     if(box.dataset&&box.dataset.gjMathTarget==='1'){
       box.dataset.gjZoom=String(z);
-      box.style.overflowX='auto';
+      box.classList.toggle('gj-zoomed',z>1.02);
+      box.style.overflow='auto';
+      box.style.webkitOverflowScrolling='touch';
+      box.style.touchAction='pan-x pan-y pinch-zoom';
+      box.querySelectorAll('.gj-math-line').forEach(ln=>{
+        ln.style.overflowX='auto';
+        ln.style.webkitOverflowScrolling='touch';
+        ln.style.textAlign=z>1.02?'left':'center';
+      });
       box.querySelectorAll('.gj-math-line mjx-container, .gj-math mjx-container').forEach(el=>{
         el.style.fontSize=Math.round(z*100)+'%';
+        el.style.maxWidth='none';
+        el.style.display='inline-block';
+        const svg=el.querySelector('svg');
+        if(svg){svg.style.maxWidth='none';svg.style.height='auto';}
       });
     }else{
       _pageZ=z;
       box.style.zoom=String(z);
+      box.style.overflow=z>1.02?'auto':'';
+      box.style.webkitOverflowScrolling='touch';
+      const wrap=box.closest('.wrap');
+      if(wrap){wrap.style.overflowX=z>1.02?'auto':'';wrap.style.webkitOverflowScrolling='touch';}
     }
   }
   const _origTs=window._gjTypesetMath;
@@ -3973,6 +4001,51 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     if(e.touches.length<2){_activeBox=null;_startD=0;}
   },{passive:true});
   setTimeout(syncViewportZoom,0);
+})();
+</script>
+
+<script>
+(function(){
+  const KEY='gj-notif-ask-v1';
+  function shouldShow(){
+    try{
+      if(localStorage.getItem(KEY))return false;
+      if(typeof S==='undefined'||!S||!S.profile)return false;
+      if(typeof ui!=='undefined'&&ui.loggedOut)return false;
+      if('Notification' in window && Notification.permission==='granted')return false;
+    }catch(e){return false;}
+    return true;
+  }
+  function closePop(val){
+    try{localStorage.setItem(KEY,val||'later');}catch(e){}
+    const el=document.getElementById('gj-notif-pop');
+    if(el)el.remove();
+  }
+  function showPop(){
+    if(document.getElementById('gj-notif-pop')||!shouldShow())return;
+    const d=document.createElement('div');
+    d.id='gj-notif-pop';
+    d.setAttribute('role','dialog');
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;z-index:1200;max-width:420px;margin:0 auto;background:#fff;border:1.5px solid #BFDBFE;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(15,23,42,.22);display:flex;align-items:center;gap:10px;font-family:inherit';
+    d.innerHTML='<span style="flex:none;width:38px;height:38px;border-radius:12px;background:#EFF6FF;display:grid;place-items:center;font-size:1.25rem">🔔</span>'
+      +'<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.9rem;color:#0F172A;line-height:1.2">Notifications Allow karein</div><div style="font-size:.76rem;color:#475569;margin-top:2px;line-height:1.3">Naye chapters, Daily Test &amp; reply alerts ke liye</div></div>'
+      +'<div style="flex:none;display:flex;align-items:center;gap:6px"><button type="button" id="gj-np-later" style="border:1px solid #CBD5E1;background:#fff;color:#475569;font-weight:700;font-size:.76rem;padding:7px 9px;border-radius:9px;cursor:pointer">Later</button><button type="button" id="gj-np-allow" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:.78rem;padding:7px 12px;border-radius:9px;cursor:pointer">Allow</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('gj-np-later').onclick=()=>closePop('later');
+    document.getElementById('gj-np-allow').onclick=()=>{
+      try{
+        if(window.GJAndroid&&typeof window.GJAndroid.requestNotifPermission==='function'){
+          window.GJAndroid.requestNotifPermission();
+        }
+        if('Notification' in window&&Notification.permission==='default'){
+          Notification.requestPermission().catch(()=>{});
+        }
+      }catch(e){}
+      closePop('allowed');
+    };
+  }
+  setTimeout(showPop,2200);
+  setInterval(()=>{if(!localStorage.getItem(KEY))showPop();},6000);
 })();
 </script>
 </body></html>
