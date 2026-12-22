@@ -471,6 +471,16 @@ window._gjTypesetMath=function(){
 .sjw section > div[style*="border-radius:16px"]:nth-child(6n+5):not([style*="#16A34A"]):not([style*="#DC2626"]){border-left:5px solid #DB2777!important}
 .sjw section > div[style*="border-radius:16px"]:nth-child(6n+6):not([style*="#16A34A"]):not([style*="#DC2626"]){border-left:5px solid #4F46E5!important}
 
+/* Vivid visible Question Number badges matching each card's colour (fixes invisible white-on-white .no!) */
+.sjw .q:nth-child(6n+1) .no{background:#2563EB!important;color:#FFFFFF!important;box-shadow:0 2px 6px rgba(37,99,235,.35)!important}
+.sjw .q:nth-child(6n+2) .no{background:#7C3AED!important;color:#FFFFFF!important;box-shadow:0 2px 6px rgba(124,58,237,.35)!important}
+.sjw .q:nth-child(6n+3) .no{background:#0D9488!important;color:#FFFFFF!important;box-shadow:0 2px 6px rgba(13,148,136,.35)!important}
+.sjw .q:nth-child(6n+4) .no{background:#EA580C!important;color:#FFFFFF!important;box-shadow:0 2px 6px rgba(234,88,12,.35)!important}
+.sjw .q:nth-child(6n+5) .no{background:#DB2777!important;color:#FFFFFF!important;box-shadow:0 2px 6px rgba(219,39,119,.35)!important}
+.sjw .q:nth-child(6n+6) .no{background:#4F46E5!important;color:#FFFFFF!important;box-shadow:0 2px 6px rgba(79,70,229,.35)!important}
+.sjw .q.read .no{background:#16A34A!important;color:#FFFFFF!important;box-shadow:0 2px 6px rgba(22,163,74,.35)!important}
+.sjw .q .no{min-width:34px!important;height:34px!important;border-radius:11px!important;font-size:.9rem!important;font-weight:800!important}
+
 /* Also give crisp colourful gradient to theory/study text headings */
 .sjw .card > h3{color:#1D4ED8}
 </style>
@@ -1891,7 +1901,8 @@ function viewStudy(isBookMode){
   if(!s){ui.subj=null;return viewStudy();}
 
   if(!ui.book){
-    const availBooks=BOOKS.filter(bk=>(!ADM||!ADM.uiControls||!ADM.uiControls.books||ADM.uiControls.books[bk.id]!==false)&&s.folders.some(f=>(f.book||'bseb')===bk.id));
+    const _hideEmpty=!(ADM&&ADM.uiControls&&ADM.uiControls.hideEmpty===false);
+    const availBooks=BOOKS.filter(bk=>(!ADM||!ADM.uiControls||!ADM.uiControls.books||ADM.uiControls.books[bk.id]!==false)&&s.folders.some(f=>(f.book||'bseb')===bk.id&&(!_hideEmpty||collectFolderItems(f).length>0)));
     if(_bkMode){
       return `<section><button class="link" data-act="back">‹ All subjects</button></section>
       <section><div style="display:flex;flex-direction:column;gap:12px">${availBooks.map((bk,bi)=>{
@@ -1916,7 +1927,8 @@ function viewStudy(isBookMode){
   }
 
   const bkObj=BOOKS.find(b=>b.id===ui.book)||BOOKS[0];
-  const bookFolders=s.folders.filter(f=>(f.book||'bseb')===bkObj.id);
+  const _hideEmpty=!(ADM&&ADM.uiControls&&ADM.uiControls.hideEmpty===false);
+  const bookFolders=s.folders.filter(f=>(f.book||'bseb')===bkObj.id&&(!_hideEmpty||collectFolderItems(f).length>0));
 
   if(!ui.folder){
     if(_bkMode){
@@ -1951,7 +1963,8 @@ function viewStudy(isBookMode){
   const directOrAll=(subFlds.length&&!(curFl.items||[]).length)?[]:(subFlds.length?(curFl.items||[]):collectFolderItems(curFl));
 
   if(!ui.cat){
-    const subHtml=subFlds.length?`<section><div style="display:flex;flex-direction:column;gap:${_bkMode?'12px':'10px'}">${subFlds.map((sf,sfi)=>{
+    const _visSubFlds=_hideEmpty?subFlds.filter(sf=>collectFolderItems(sf).length>0):subFlds;
+    const subHtml=_visSubFlds.length?`<section><div style="display:flex;flex-direction:column;gap:${_bkMode?'12px':'10px'}">${_visSubFlds.map((sf,sfi)=>{
       const cnt=collectFolderItems(sf).length;
       if(_bkMode){
         return _bkRowCard('opensub',sf.id,'📁',esc(sf.name),`${cnt} items${(sf.folders||[]).length?' · '+(sf.folders||[]).length+' folders':''}`,_BK_PALS[sfi%_BK_PALS.length]);
@@ -1967,8 +1980,8 @@ function viewStudy(isBookMode){
       </button>`;
     }).join('')}</div></section>`:'';
     const allItems=subFlds.length?(curFl.items||[]):collectFolderItems(curFl);
-    const _visCats=CATS.filter(c=>{const _cm=_bkMode?(ADM&&ADM.uiControls&&ADM.uiControls.bookCats):(ADM&&ADM.uiControls&&ADM.uiControls.cats);return (!_cm||_cm[c.id]!==false)&&!(curFl.hiddenCats&&curFl.hiddenCats[c.id]);});
-    const catHtml=(!subFlds.length||allItems.length)?`<section>${_bkMode?`<div style="display:flex;flex-direction:column;gap:12px">${_visCats.map((c,ci)=>{
+    const _visCats=CATS.filter(c=>{const _cm=_bkMode?(ADM&&ADM.uiControls&&ADM.uiControls.bookCats):(ADM&&ADM.uiControls&&ADM.uiControls.cats);return (!_cm||_cm[c.id]!==false)&&!(curFl.hiddenCats&&curFl.hiddenCats[c.id])&&(!_hideEmpty||allItems.some(it=>normCat(it.type||'mcq')===c.id));});
+    const catHtml=(_visCats.length&&(!_visSubFlds.length||allItems.length))?`<section>${_bkMode?`<div style="display:flex;flex-direction:column;gap:12px">${_visCats.map((c,ci)=>{
       const catItems=allItems.map((it,idx)=>({it,idx})).filter(({it})=>normCat(it.type||'mcq')===c.id);
       const read=catItems.filter(({idx})=>S.studied[cls+'|'+s.id+'|'+curFl.id+'|'+idx]).length;
       const _cPalMap={mcq:_BK_PALS[0],tick:_BK_PALS[1],match:_BK_PALS[5],short:_BK_PALS[2],long:_BK_PALS[3],theory:_BK_PALS[0],video:_BK_PALS[4],pdf:_BK_PALS[5],img:_BK_PALS[2]};
@@ -2392,7 +2405,7 @@ function viewStudy(isBookMode){
       inner=`${it.chapter?`<p class="small muted">${esc(it.chapter)}</p>`:''}${it.ans?`<div class="one" style="white-space:pre-line"><b>Long Answer (${esc(bkObj.name)}):</b>
 ${fmtMath(trText(it.ans,ui.lang))}</div>`:''}`;
     }
-    return `<div class="q ${read?'read':''}" style="--i:${dispIdx}"><button class="head" data-act="q" data-v="${idx}" aria-expanded="${open}"><span class="no num">${read?'✓':dispIdx+1}</span><span class="qt">${fmtMath(it.q?trText(it.q,ui.lang):"")}${it.page?`<small class="muted" style="display:block;font-weight:600">${L('Page','पेज')}: ${esc(it.page)}</small>`:''}</span></button>${open?`<div class="body">${(()=>{const _vi=_validImg(it.img);if(_vi)return `<div style="margin-bottom:8px"><img referrerpolicy="no-referrer" src="${esc(_vi)}" alt="Question image" data-act="viewimg" data-src="${esc(_vi)}" data-q="${esc(it.q?trText(it.q,ui.lang):'')}" data-qnum="${L('Q','प्रश्न')} ${dispIdx+1}" data-page="${esc(it.page||'')}" data-nm="gayan-jyoti-item.jpg" style="width:100%;max-height:380px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);cursor:pointer;display:block"></div>`;if(it.img&&String(it.img).startsWith('@media:'))return `<div class="card" style="text-align:center;padding:22px 12px;margin:0 0 8px"><p class="muted small" style="margin:0">Loading...</p></div>`;return '';})()}${inner}</div>`:''}</div>`;
+    return `<div class="q ${read?'read':''}" style="--i:${dispIdx}"><button class="head" data-act="q" data-v="${idx}" aria-expanded="${open}"><span class="no num">${dispIdx+1}</span><span class="qt">${fmtMath(it.q?trText(it.q,ui.lang):"")}${(it.page||it.marks)?`<small class="muted" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;font-weight:700">${it.marks?`<span style="background:rgba(37,99,235,.12);color:#1D4ED8;padding:1px 7px;border-radius:6px;font-size:.74rem">${esc(it.marks)} Marks</span>`:''}${it.page?`<span>${L('Page','पेज')}: ${esc(it.page)}</span>`:''}</small>`:''}</span></button>${open?`<div class="body">${(()=>{const _vi=_validImg(it.img);if(_vi)return `<div style="margin-bottom:8px"><img referrerpolicy="no-referrer" src="${esc(_vi)}" alt="Question image" data-act="viewimg" data-src="${esc(_vi)}" data-q="${esc(it.q?trText(it.q,ui.lang):'')}" data-qnum="${L('Q','प्रश्न')} ${dispIdx+1}" data-page="${esc(it.page||'')}" data-nm="gayan-jyoti-item.jpg" style="width:100%;max-height:380px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid var(--line);cursor:pointer;display:block"></div>`;if(it.img&&String(it.img).startsWith('@media:'))return `<div class="card" style="text-align:center;padding:22px 12px;margin:0 0 8px"><p class="muted small" style="margin:0">Loading...</p></div>`;return '';})()}${inner}</div>`:''}</div>`;
   }).join('')||`<div class="card" style="text-align:center;padding:24px 16px"><h3 style="margin-bottom:4px">⏳ Coming Soon</h3><p class="muted small" style="margin:0">${esc(fl.name)} में ${esc(catObj.name)} सामग्री जल्द ही आएगी।</p></div>`}</section>
   ${(catObj.id==='video'||(/math|गणित/i.test(String((s&&s.name)||''))&&catObj.id!=='mcq'))?'':`<div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">‹ Folders</button>${nextSec?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`:(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="backcat">Completed ✓</button>`)}</div></div>`}`;})()}</div>${ui.chapPopup?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc" style="text-align:center"><div style="font-size:2rem">🎉</div><h3>Thank You!</h3><p class="small"><b>${esc(ui.chapPopup.prevTitle)}</b> complete karne ke liye dhanyawad!</p><p class="small">Ab aap <b>${esc(ui.chapPopup.nextChap)}</b> ke <b>${esc(ui.chapPopup.catName)}</b> section par ja rahe hain.</p><button class="btn block" data-act="closecpop">Shuru Karein ›</button></div></div>`:''}`;
 }
