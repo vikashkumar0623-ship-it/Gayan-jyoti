@@ -4438,107 +4438,149 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 <script>
 (function(){
   const _COLS=['#2563EB','#9333EA','#EA580C','#0D9488','#DB2777','#4F46E5'];
+  let _drawRaf=0;
   window._gjDrawMatchLines=function(){
-    document.querySelectorAll('.gj-mt-board').forEach(board=>{
-      const mk=board.dataset.mk, svg=board.querySelector('.gj-mt-svg');
-      const ms=window._gjMatchState&&window._gjMatchState[mk];
-      if(!svg||!ms)return;
-      const br=board.getBoundingClientRect();
-      if(!br.width||!br.height)return;
-      let out='';
-      Object.keys(ms.links).forEach(k=>{
-        const li=+k, ri=ms.links[k];
-        const lEl=board.querySelector('.gj-mt-l[data-li="'+li+'"] .gj-mt-dotl');
-        const rEl=board.querySelector('.gj-mt-r[data-ri="'+ri+'"] .gj-mt-dotr');
-        if(!lEl||!rEl)return;
-        const lr=lEl.getBoundingClientRect(), rr=rEl.getBoundingClientRect();
-        const x1=lr.left+lr.width/2-br.left, y1=lr.top+lr.height/2-br.top;
-        const x2=rr.left+rr.width/2-br.left, y2=rr.top+rr.height/2-br.top;
-        const cx=(x1+x2)/2;
-        const ok=ms.checked&&li===ri, bad=ms.checked&&li!==ri;
-        const col=ok?'#16A34A':bad?'#DC2626':_COLS[li%_COLS.length];
-        out+='<path d="M '+x1+' '+y1+' C '+cx+' '+y1+', '+cx+' '+y2+', '+x2+' '+y2+'" fill="none" stroke="'+col+'" stroke-width="3.5" stroke-linecap="round"/>';
+    if(_drawRaf)cancelAnimationFrame(_drawRaf);
+    _drawRaf=requestAnimationFrame(()=>{
+      _drawRaf=0;
+      document.querySelectorAll('.gj-mt-board').forEach(board=>{
+        const mk=board.dataset.mk, svg=board.querySelector('.gj-mt-svg');
+        const ms=window._gjMatchState&&window._gjMatchState[mk];
+        if(!svg||!ms)return;
+        const br=board.getBoundingClientRect();
+        if(!br.width||!br.height)return;
+        let out='';
+        Object.keys(ms.links).forEach(k=>{
+          const li=+k, ri=ms.links[k];
+          const lEl=board.querySelector('.gj-mt-l[data-li="'+li+'"] .gj-mt-dotl');
+          const rEl=board.querySelector('.gj-mt-r[data-ri="'+ri+'"] .gj-mt-dotr');
+          if(!lEl||!rEl)return;
+          const lr=lEl.getBoundingClientRect(), rr=rEl.getBoundingClientRect();
+          const x1=(lr.left+lr.width/2-br.left).toFixed(1), y1=(lr.top+lr.height/2-br.top).toFixed(1);
+          const x2=(rr.left+rr.width/2-br.left).toFixed(1), y2=(rr.top+rr.height/2-br.top).toFixed(1);
+          const cx=((+x1+ +x2)/2).toFixed(1);
+          const ok=ms.checked&&li===ri, bad=ms.checked&&li!==ri;
+          const col=ok?'#16A34A':bad?'#DC2626':_COLS[li%_COLS.length];
+          out+='<path d="M '+x1+' '+y1+' C '+cx+' '+y1+', '+cx+' '+y2+', '+x2+' '+y2+'" fill="none" stroke="'+col+'" stroke-width="3.5" stroke-linecap="round"/>';
+        });
+        if(svg.dataset.lastHtml!==out){
+          svg.innerHTML=out;
+          svg.dataset.lastHtml=out;
+        }
       });
-      svg.innerHTML=out;
     });
   };
-  let _md=null;
+  let _md=null, _hiEl=null;
+  const _clearHi=()=>{if(_hiEl){_hiEl.style.transform='';_hiEl.style.boxShadow='';_hiEl=null;}};
+  const _hitCard=(board,sel,x,y)=>{
+    const pad=14;
+    let best=null, bestD=1e9;
+    board.querySelectorAll(sel).forEach(el=>{
+      const r=el.getBoundingClientRect();
+      if(x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad){
+        const cy=r.top+r.height/2, d=Math.abs(y-cy);
+        if(d<bestD){bestD=d;best=el;}
+      }
+    });
+    return best;
+  };
+  const _connect=(ms,li,ri)=>{
+    Object.keys(ms.links).forEach(k=>{if(ms.links[k]===ri)delete ms.links[k];});
+    ms.links[li]=ri;
+    ms.selL=null;
+    if(typeof render==='function')render();
+  };
   document.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined&&e.button!==0)return;
     const lCard=e.target&&e.target.closest?e.target.closest('.gj-mt-l'):null;
-    if(!lCard)return;
-    const mk=lCard.dataset.mk, li=+lCard.dataset.li;
+    const rCard=!lCard&&e.target&&e.target.closest?e.target.closest('.gj-mt-r'):null;
+    const card=lCard||rCard;
+    if(!card)return;
+    const mk=card.dataset.mk;
     const ms=window._gjMatchState&&window._gjMatchState[mk];
     if(!ms||ms.checked)return;
-    const board=lCard.closest('.gj-mt-board'), dot=lCard.querySelector('.gj-mt-dotl');
+    const board=card.closest('.gj-mt-board');
+    const dot=card.querySelector(lCard?'.gj-mt-dotl':'.gj-mt-dotr');
     if(!board||!dot)return;
-    _md={mk,li,board,dot,sx:e.clientX,sy:e.clientY,moved:false,tempPath:null};
-    try{lCard.setPointerCapture(e.pointerId);}catch(ex){}
+    const br=board.getBoundingClientRect(), dr=dot.getBoundingClientRect();
+    _md={
+      mk,side:lCard?'l':'r',idx:+(lCard?lCard.dataset.li:rCard.dataset.ri),
+      board,x1:dr.left+dr.width/2-br.left,y1:dr.top+dr.height/2-br.top,
+      br,sx:e.clientX,sy:e.clientY,moved:false,tempPath:null,pid:e.pointerId
+    };
   });
   document.addEventListener('pointermove',e=>{
     if(!_md)return;
-    if(!_md.moved&&Math.hypot(e.clientX-_md.sx,e.clientY-_md.sy)>5){
+    const dist=Math.hypot(e.clientX-_md.sx,e.clientY-_md.sy);
+    if(!_md.moved&&dist>6){
       _md.moved=true;
       const svg=_md.board.querySelector('.gj-mt-svg');
       if(svg){
         const p=document.createElementNS('http://www.w3.org/2000/svg','path');
         p.setAttribute('fill','none');
-        p.setAttribute('stroke',_COLS[_md.li%_COLS.length]);
-        p.setAttribute('stroke-width','3.5');
+        p.setAttribute('stroke',_md.side==='l'?_COLS[_md.idx%_COLS.length]:'#2563EB');
+        p.setAttribute('stroke-width','4');
         p.setAttribute('stroke-linecap','round');
-        p.setAttribute('stroke-dasharray','6,4');
+        p.setAttribute('stroke-dasharray','7,5');
         svg.appendChild(p);
         _md.tempPath=p;
       }
+      // Refresh board rect once drag begins in case of momentum scroll
+      _md.br=_md.board.getBoundingClientRect();
     }
     if(_md.moved&&_md.tempPath){
       e.preventDefault();
-      const br=_md.board.getBoundingClientRect(), dr=_md.dot.getBoundingClientRect();
-      const x1=dr.left+dr.width/2-br.left, y1=dr.top+dr.height/2-br.top;
-      const x2=e.clientX-br.left, y2=e.clientY-br.top;
-      const cx=(x1+x2)/2;
-      _md.tempPath.setAttribute('d','M '+x1+' '+y1+' C '+cx+' '+y1+', '+cx+' '+y2+', '+x2+' '+y2);
+      const x2=e.clientX-_md.br.left, y2=e.clientY-_md.br.top;
+      const cx=(_md.x1+x2)/2;
+      _md.tempPath.setAttribute('d','M '+_md.x1.toFixed(1)+' '+_md.y1.toFixed(1)+' C '+cx.toFixed(1)+' '+_md.y1.toFixed(1)+', '+cx.toFixed(1)+' '+y2.toFixed(1)+', '+x2.toFixed(1)+' '+y2.toFixed(1));
+      const target=_hitCard(_md.board,_md.side==='l'?'.gj-mt-r':'.gj-mt-l',e.clientX,e.clientY);
+      if(target!==_hiEl){
+        _clearHi();
+        if(target){
+          _hiEl=target;
+          _hiEl.style.transform='scale(1.03)';
+          _hiEl.style.boxShadow='0 0 0 3px rgba(37,99,235,.4)';
+        }
+      }
     }
   },{passive:false});
   const _endM=e=>{
     if(!_md)return;
     const d=_md; _md=null;
-    if(d.tempPath)d.tempPath.remove();
+    _clearHi();
+    if(d.tempPath){d.tempPath.remove();d.tempPath=null;}
     const ms=window._gjMatchState&&window._gjMatchState[d.mk];
     if(!ms||ms.checked)return;
     if(d.moved){
-      const under=document.elementFromPoint(e.clientX,e.clientY);
-      const rCard=under&&under.closest?under.closest('.gj-mt-r'):null;
-      if(rCard&&rCard.dataset.mk===d.mk){
-        const ri=+rCard.dataset.ri;
-        Object.keys(ms.links).forEach(k=>{if(ms.links[k]===ri)delete ms.links[k];});
-        ms.links[d.li]=ri;
-        ms.selL=null;
-        if(typeof render==='function')render();
+      const target=_hitCard(d.board,d.side==='l'?'.gj-mt-r':'.gj-mt-l',e.clientX,e.clientY);
+      if(target){
+        const li=d.side==='l'?d.idx:+target.dataset.li;
+        const ri=d.side==='r'?d.idx:+target.dataset.ri;
+        _connect(ms,li,ri);
+      }else{
+        window._gjDrawMatchLines();
       }
     }else{
-      ms.selL=(ms.selL===d.li?null:d.li);
-      if(typeof render==='function')render();
+      if(d.side==='l'){
+        ms.selL=(ms.selL===d.idx?null:d.idx);
+        if(typeof render==='function')render();
+      }else{
+        if(ms.selL!==null&&ms.selL!==undefined){
+          _connect(ms,ms.selL,d.idx);
+        }else{
+          Object.keys(ms.links).forEach(k=>{if(ms.links[k]===d.idx)delete ms.links[k];});
+          if(typeof render==='function')render();
+        }
+      }
     }
   };
   document.addEventListener('pointerup',_endM);
   document.addEventListener('pointercancel',_endM);
-  document.addEventListener('click',e=>{
-    const rCard=e.target&&e.target.closest?e.target.closest('.gj-mt-r'):null;
-    if(!rCard)return;
-    const mk=rCard.dataset.mk, ri=+rCard.dataset.ri;
-    const ms=window._gjMatchState&&window._gjMatchState[mk];
-    if(!ms||ms.checked)return;
-    if(ms.selL!==null&&ms.selL!==undefined){
-      Object.keys(ms.links).forEach(k=>{if(ms.links[k]===ri)delete ms.links[k];});
-      ms.links[ms.selL]=ri;
-      ms.selL=null;
-      if(typeof render==='function')render();
-    }else{
-      Object.keys(ms.links).forEach(k=>{if(ms.links[k]===ri)delete ms.links[k];});
-      if(typeof render==='function')render();
-    }
+  // Safe observer: ONLY triggers when NOT mutating our own SVG!
+  const _origObs=new MutationObserver(muts=>{
+    if(muts.every(m=>m.target&&m.target.classList&&m.target.classList.contains('gj-mt-svg')))return;
+    if(document.querySelector('.gj-mt-board'))window._gjDrawMatchLines();
   });
-  const _origObs=new MutationObserver(()=>requestAnimationFrame(window._gjDrawMatchLines));
   _origObs.observe(document.body,{childList:true,subtree:true});
   window.addEventListener('resize',window._gjDrawMatchLines);
 })();
