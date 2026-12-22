@@ -799,10 +799,24 @@ function initFirebaseStudent(){
           adm.content[ck]=prevAdm.content[ck];
         }
         jobs.push(_db.collection('gayan').doc('content_'+docId).get().then(d=>{
-          window._gjContentLoaded[ck]=true;
-          if(d&&d.exists&&d.data()&&Array.isArray(d.data().subs)){
-            adm.content[ck]=d.data().subs;
+          if(!d||!d.exists){window._gjContentLoaded[ck]=true;return;}
+          const dd=d.data();
+          if(dd&&Array.isArray(dd.subs)){
+            adm.content[ck]=dd.subs;
+            window._gjContentLoaded[ck]=true;
+            return;
           }
+          if(dd&&dd.chunked&&dd.parts>0){
+            const ps=[];
+            for(let pi=0;pi<dd.parts;pi++){
+              ps.push(_db.collection('gayan').doc('content_'+docId+'_p'+pi).get().then(pd=>(pd&&pd.exists&&pd.data()&&pd.data().p)||''));
+            }
+            return Promise.all(ps).then(arr=>{
+              try{const parsed=JSON.parse(arr.join(''));if(Array.isArray(parsed))adm.content[ck]=parsed;}catch(e){}
+              window._gjContentLoaded[ck]=true;
+            });
+          }
+          window._gjContentLoaded[ck]=true;
         }).catch(()=>{window._gjContentLoaded[ck]=false;}));
       });
       if(!jobs.length)return;
@@ -1901,7 +1915,7 @@ function viewStudy(isBookMode){
   if(!s){ui.subj=null;return viewStudy();}
 
   if(!ui.book){
-    const _hideEmpty=!(ADM&&ADM.uiControls&&ADM.uiControls.hideEmpty===false);
+    const _hideEmpty=!(ADM&&ADM.uiControls&&ADM.uiControls.showEmpty===true);
     const availBooks=BOOKS.filter(bk=>(!ADM||!ADM.uiControls||!ADM.uiControls.books||ADM.uiControls.books[bk.id]!==false)&&s.folders.some(f=>(f.book||'bseb')===bk.id&&(!_hideEmpty||collectFolderItems(f).length>0)));
     if(_bkMode){
       return `<section><button class="link" data-act="back">‹ All subjects</button></section>
@@ -1927,7 +1941,7 @@ function viewStudy(isBookMode){
   }
 
   const bkObj=BOOKS.find(b=>b.id===ui.book)||BOOKS[0];
-  const _hideEmpty=!(ADM&&ADM.uiControls&&ADM.uiControls.hideEmpty===false);
+  const _hideEmpty=!(ADM&&ADM.uiControls&&ADM.uiControls.showEmpty===true);
   const bookFolders=s.folders.filter(f=>(f.book||'bseb')===bkObj.id&&(!_hideEmpty||collectFolderItems(f).length>0));
 
   if(!ui.folder){
