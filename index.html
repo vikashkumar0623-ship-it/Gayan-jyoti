@@ -1123,32 +1123,42 @@ window._gjRankPeers=[];window._gjRankPeersTs=0;window._gjRankPeersKey='';
 function _gjLoadRankPeers(force){
   if(!_db||!S||!S.profile)return;
   const p=S.profile, k=p.board+'|'+p.cls, now=Date.now();
-  if(!force&&window._gjRankPeersKey===k&&(now-window._gjRankPeersTs)<30000)return;
+  if(!force&&window._gjRankPeersKey===k&&(now-window._gjRankPeersTs)<5000)return;
   window._gjRankPeersKey=k;window._gjRankPeersTs=now;
-  _db.collection('students').where('cls','in',[+p.cls,String(p.cls)]).limit(500).get().then(snap=>{
-    const arr=[];
+  const q=_db.collection('students').where('cls','in',[+p.cls,String(p.cls)]).limit(500);
+  const _handleSnap=snap=>{
+    const byKey={};
     snap.forEach(doc=>{
       const d=doc.data()||{};
       const bMatch=(!d.board||d.board===p.board||d.board===BOARDS[p.board]);
       if(!bMatch)return;
-      arr.push({
+      const mob=String(d.mobile||'').replace(/\D/g,'').slice(-10);
+      const em=String(d.email||'').trim().toLowerCase();
+      const dk=/^\d{10}$/.test(mob)?('m:'+mob):(em?('e:'+em):('id:'+doc.id));
+      const rec={
         id:doc.id,
         name:d.name||'Student',
         photo:(d.photo&&d.showPhoto!==false)?d.photo:'',
         pts:+(d.pts||0),
+        lastSeen:+(d.lastSeen||0),
         sid:d.sid||((d.schoolName&&!String(d.schoolName).includes('(pending)'))?'ok':'pending'),
         schoolName:d.schoolName||'School',
         block:d.block||'',
         dist:d.dist||'',
-        mobile:d.mobile||'',
-        email:(d.email||'').toLowerCase(),
+        mobile:mob||d.mobile||'',
+        email:em,
         cls:+(d.cls||p.cls),
         active:true
-      });
+      };
+      const prev=byKey[dk];
+      if(!prev||rec.pts>prev.pts||(rec.pts===prev.pts&&rec.lastSeen>prev.lastSeen)){
+        byKey[dk]=rec;
+      }
     });
-    window._gjRankPeers=arr;
+    window._gjRankPeers=Object.values(byKey);
     if(ui.tab==='rank')render();
-  }).catch(()=>{});
+  };
+  q.get({source:'server'}).then(_handleSnap).catch(()=>q.get().then(_handleSnap).catch(()=>{}));
 }
 function _gjRealPeersForMe(p){
   const myId=(typeof fbDocId==='function')?fbDocId():'';
