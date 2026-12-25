@@ -817,10 +817,11 @@ function initFirebaseStudent(){
             });
           }
           window._gjContentLoaded[ck]=true;
-        }).catch(()=>{window._gjContentLoaded[ck]=false;}));
+        }).catch(err=>{window._gjContentLoaded[ck]=false;window._gjContentErr=(err&&err.message||String(err));console.warn('content load error',ck,err);}));
       });
       if(!jobs.length)return;
       Promise.all(jobs).then(()=>{
+        try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(adm));}catch(e){}
         if(typeof render==='function')render();
         const targets=[];
         Object.keys(adm.content).forEach(ck=>{if(_matchCls(ck,myCls))targets.push(adm.content[ck]);});
@@ -3783,10 +3784,10 @@ document.addEventListener('click',e=>{
   if(a==='hstep'){ui.hlevel=v;return render()}
   if(a==='rec'){ui.rec=v;return render()}
   if(a==='refreshadm'){
-    if(_db){_db.collection('gayan').doc('adminState').get({source:'server'}).then(doc=>{if(doc&&doc.exists){const d=doc.data();if(d&&d.districts){ADM=d;_lastSchKey='';_lastPeerKey='';try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}applyAdminGeo();render();}}}).catch(()=>{});}
+    if(_db){_db.collection('gayan').doc('adminState').get({source:'server'}).then(doc=>{if(doc&&doc.exists){const d=doc.data();if(d&&d.districts){const _prev=ADM;ADM=d;_lastSchKey='';_lastPeerKey='';_resolveAdmMedia(ADM,_prev);try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}applyAdminGeo();render();}}}).catch(()=>{});}
     return;
   }
-  if(a==='edit'){if(_db){_db.collection('gayan').doc('adminState').get({source:'server'}).then(doc=>{if(doc&&doc.exists){const d=doc.data();if(d&&d.districts){ADM=d;_lastSchKey='';_lastPeerKey='';try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}applyAdminGeo();render();}}}).catch(()=>{});}ob={name:p.name,mobile:p.mobile||'',email:p.email||(S.consent&&S.consent.email)||'',pin:p.pin||'',board:p.board,cls:String(p.cls),dist:p.dist,block:p.block,sid:p.sid==='pending'?'none':p.sid,reqName:p.sid==='pending'?p.schoolName:'',sent:p.sid==='pending',consent:!!S.consent,step:S.consent?2:0,otp:'',err:''};ui.edit=true;return render()}
+  if(a==='edit'){if(_db){_db.collection('gayan').doc('adminState').get({source:'server'}).then(doc=>{if(doc&&doc.exists){const d=doc.data();if(d&&d.districts){const _prev=ADM;ADM=d;_lastSchKey='';_lastPeerKey='';_resolveAdmMedia(ADM,_prev);try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}applyAdminGeo();render();}}}).catch(()=>{});}ob={name:p.name,mobile:p.mobile||'',email:p.email||(S.consent&&S.consent.email)||'',pin:p.pin||'',board:p.board,cls:String(p.cls),dist:p.dist,block:p.block,sid:p.sid==='pending'?'none':p.sid,reqName:p.sid==='pending'?p.schoolName:'',sent:p.sid==='pending',consent:!!S.consent,step:S.consent?2:0,otp:'',err:''};ui.edit=true;return render()}
   if(a==='canceledit'){ui.edit=false;return render()}
   if(a==='sendreq'){
     if(!ob.reqName.trim()){ob.err='Enter the school name.';return render()}
