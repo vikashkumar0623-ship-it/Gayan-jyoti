@@ -397,8 +397,9 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (max-width:360px){.grid{grid-template-columns:1fr}.hs b{font-size:1.1rem}}
 </style>
 
-<style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}</style>
+<style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
+window.__GJ_VER__='v58';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -406,7 +407,7 @@ window.MathJax={
     inlineMath:[['$','$'],['\\(','\\)']],
     displayMath:[['$$','$$'],['\\[','\\]']]
   },
-  svg:{fontCache:'global'},
+  svg:{fontCache:'global',mtextInheritFont:true,merrorInheritFont:true},
   options:{enableMenu:false,skipHtmlTags:['script','noscript','style','textarea','pre','code']},
   startup:{
     typeset:false,
@@ -422,6 +423,43 @@ window._gjTypesetMath=function(){
   const root=document.getElementById('app')||document.body;
   if(!root)return;
   window._gjMjBusy=true;
+  try{
+    const _cleanDevaMath=el=>{
+      const _splitInline=(inner)=>{
+        if(!/[\u0900-\u097F]/.test(inner))return null;
+        // Skip full multi-line LaTeX environments (aligned/array/cases) — handled by mtextInheritFont:true
+        if(/\\begin\{/.test(inner))return null;
+        inner=inner.replace(/\\text\{([^{}]*)\}/g,'$1');
+        const parts=inner.split(/([\u0900-\u097F][\u0900-\u097F\s:,\.।—–\-]*)/);
+        return parts.map(p=>{
+          if(!p)return '';
+          if(/[\u0900-\u097F]/.test(p))return p;
+          const t=p.trim();
+          if(!t)return p;
+          const pre=p.match(/^\s*/)[0], post=p.match(/\s*$/)[0];
+          return pre+'\\('+t+'\\)'+post;
+        }).join('');
+      };
+      const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false);
+      const ns=[];let n;
+      while((n=tw.nextNode())){
+        const v=n.nodeValue||'';
+        if(v&&(/[\u0900-\u097F]/.test(v)||v.indexOf('\\text{')>-1))ns.push(n);
+      }
+      ns.forEach(tn=>{
+        let v=tn.nodeValue;
+        const fix=(m,i)=>{const r=_splitInline(i);return r===null?m:r;};
+        if(v.indexOf('\\(')>-1)v=v.replace(/\\\(([\s\S]*?)\\\)/g,fix);
+        if(v.indexOf('\\[')>-1)v=v.replace(/\\\[([\s\S]*?)\\\]/g,fix);
+        if(v.indexOf('$$')>-1)v=v.replace(/\$\$([\s\S]*?)\$\$/g,fix);
+        if(v.indexOf('$')>-1)v=v.replace(/\$([^$]+)\$/g,fix);
+        // Strip any leftover literal \text{...} around Devanagari outside math
+        v=v.replace(/\\text\{([^{}]*[\u0900-\u097F][^{}]*)\}/g,'$1');
+        if(v!==tn.nodeValue)tn.nodeValue=v;
+      });
+    };
+    _cleanDevaMath(root);
+  }catch(e){}
   window.MathJax.typesetClear&&window.MathJax.typesetClear([root]);
   window.MathJax.typesetPromise([root]).catch(function(){}).finally(function(){
     window._gjMjBusy=false;
@@ -4245,7 +4283,7 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v54',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v58',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
