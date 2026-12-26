@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gayan-jyoti-v53';
+const CACHE_NAME = 'gayan-jyoti-v54';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
