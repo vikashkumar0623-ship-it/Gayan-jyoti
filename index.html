@@ -563,7 +563,7 @@ function restoreKidFromFb(d,fallbackEmail,fallbackName){
   nk.days=d.days||{};nk.classArchive=d.classArchive||{};
   nk.attempts=Array.isArray(d.allAttempts)?d.allAttempts:(Array.isArray(d.attempts)?[...d.attempts].reverse():[]);
   nk.unlocked=d.unlockedMap||(Array.isArray(d.unlocked)?d.unlocked.reduce((a,k)=>(a[k]=true,a),{}):{});
-  const sPts=Object.values(nk.studied).reduce((a,b)=>a+(b||0),0);
+  const sPts=Object.entries(nk.studied||{}).reduce((a,[k,v])=>(k.includes('|video|')&&v===true)?a:a+(typeof v==='number'?v:1),0);
   const bySub={};(nk.attempts||[]).forEach(a=>{if(a&&a.subj)bySub[testAttemptKey(a)]=(a.netPts!==undefined?a.netPts:a.score)||0;});
   const tPts=Object.values(bySub).reduce((a,b)=>a+b,0);
   const calc=sPts+(nk.videoPts||0)+(nk.theoryPts||0)+tPts;
@@ -2877,7 +2877,7 @@ function viewRank(){
   return `<section><h2>Ranking</h2><p class="muted small">Among Class ${p.cls} · ${BOARDS[p.board]||p.board} students</p>
    <div class="seg" role="group" aria-label="Level">${levels.map(([k,l])=>`<button data-act="rlevel" data-v="${k}" aria-pressed="${L===k}">${l}</button>`).join('')}</div></section>
   ${tharWelcomeHTML(list[0],my===0,scopeName,L)}
-  <section><div class="card mine" style="align-items:center"><div style="display:flex;align-items:center;gap:12px">${my>=0&&my<3?`<img src="${my===0?GJ_MEDAL_GOLD:my===1?GJ_MEDAL_SILVER:GJ_MEDAL_BRONZE}" alt="Rank #${my+1} Medal" style="width:46px;height:auto;border-radius:10px;border:2px solid ${my===0?'#F59E0B':my===1?'#94A3B8':'#D97706'};box-shadow:0 4px 10px rgba(0,0,0,.22);flex:none">`:''}<div><p class="muted small">Your position in ${esc(scopeName)} · <b>${total} students</b></p><div class="big num">#${my+1}</div></div></div><p class="muted num" style="text-align:right">of ${total} students<br>${myPts()} pts</p></div></section>
+  <section><div class="card mine" style="align-items:center"><div style="display:flex;align-items:center;gap:12px">${my>=0&&my<3?`<img src="${my===0?GJ_MEDAL_GOLD:my===1?GJ_MEDAL_SILVER:GJ_MEDAL_BRONZE}" alt="Rank #${my+1} Medal" style="width:46px;height:auto;border-radius:10px;border:2px solid ${my===0?'#F59E0B':my===1?'#94A3B8':'#D97706'};box-shadow:0 4px 10px rgba(0,0,0,.22);flex:none">`:''}<div><p class="muted small">Your position in ${esc(scopeName)}</p><div class="big num">#${my+1}</div></div></div><p class="muted num" style="text-align:right">of ${total} students<br>${myPts()} pts</p></div></section>
   <section>
    <h3>${showSchools?'Top schools (average points)':'All Students ('+total+')'}</h3>
    ${showSchools?'':podiumHTML(list)}
@@ -3678,7 +3678,7 @@ document.addEventListener('click',e=>{
           const k=keyBase+'|tick|'+di;
           if(ts.sel[di]===corr&&!S.studied[k]){S.studied[k]=1;S.studiedOn[k]=dk();anyNew=true;}
         });
-        if(anyNew){markDay();save();}
+        if(anyNew){markDay();save();syncToServer(true);}
       }
     }catch(e){}
     return render();
@@ -3697,7 +3697,7 @@ document.addEventListener('click',e=>{
       const keyBase=b.dataset.cls+'|'+b.dataset.sid+'|'+b.dataset.fid+'|match|'+b.dataset.idx;
       let okCnt=0;
       for(let i=0;i<ms.n;i++){if(ms.links[i]===i)okCnt++;}
-      if(okCnt>0&&!S.studied[keyBase]){S.studied[keyBase]=okCnt;S.studiedOn[keyBase]=dk();markDay();save();}
+      if(okCnt>0&&!S.studied[keyBase]){S.studied[keyBase]=okCnt;S.studiedOn[keyBase]=dk();markDay();save();syncToServer(true);}
     }catch(e){}
     return render();
   }
@@ -3725,7 +3725,7 @@ document.addEventListener('click',e=>{
           const k=keyBase+'|fill|'+di;
           if(ok&&!S.studied[k]){S.studied[k]=1;S.studiedOn[k]=dk();anyNew=true;}
         });
-        if(anyNew){markDay();save();}
+        if(anyNew){markDay();save();syncToServer(true);}
       }
     }catch(e){}
     return render();
@@ -3820,7 +3820,7 @@ document.addEventListener('click',e=>{
     const isRe=!!prevAtt, prevPts=prevAtt?(prevAtt.netPts!==undefined?prevAtt.netPts:(prevAtt.score||0)):0;
     const netPts=score*1;
     const att={n:S.attempts.length+1,ts:Date.now(),d:dk(),cls:p.cls,subj:t.subj,daily:!!t.daily,pool:t.pool||null,score,total:det.length,wrong,skipped,netPts,prevPts,reAttempt:isRe,secs:Math.round((Date.now()-t.start)/1000),det};
-    S.attempts.push(att);att.pts=myPts();att.rank=snapRanks();markDay();save();
+    S.attempts.push(att);att.pts=myPts();att.rank=snapRanks();markDay();save();syncToServer(true);
     ui.test={stage:'done',att,subj:t.subj};ui.afilter='all';try{window.scrollTo(0,0)}catch(err){}return render();
   }
   if(a==='afilter'){ui.afilter=v;return render()}
