@@ -789,7 +789,15 @@ function initFirebaseStudent(){
     window._gjContentLoaded=window._gjContentLoaded||{};
     const _matchCls=(ck,myCls)=>!!myCls&&(ck===myCls||ck.indexOf(myCls+'|')===0||ck.indexOf('|'+myCls)>-1);
     const _loadClassKeys=(adm,myCls,prevAdm)=>{
-      if(!_db||!adm||!adm.content||!myCls)return;
+      if(!_db||!adm||!myCls)return;
+      adm.content=adm.content||{};
+      const _nb=(String(S&&S.profile&&S.profile.board||'bihar').toLowerCase().indexOf('cbse')>-1)?'cbse':'bihar';
+      const _directKeys=[_nb+'|'+myCls,'book|'+_nb+'|'+myCls];
+      _directKeys.forEach(dk=>{
+        if(!window._gjContentRefs[dk]&&(!Array.isArray(adm.content[dk])||!adm.content[dk].length)){
+          window._gjContentRefs[dk]=dk.replace(/[^a-zA-Z0-9_-]/g,'_');
+        }
+      });
       const jobs=[];
       Object.keys(window._gjContentRefs).forEach(ck=>{
         if(!_matchCls(ck,myCls)||window._gjContentLoaded[ck])return;
@@ -798,7 +806,9 @@ function initFirebaseStudent(){
         if(prevAdm&&prevAdm.content&&Array.isArray(prevAdm.content[ck])&&(!adm.content[ck]||!adm.content[ck].length)){
           adm.content[ck]=prevAdm.content[ck];
         }
-        jobs.push(_db.collection('gayan').doc('content_'+docId).get().then(d=>{
+        const _docRef=_db.collection('gayan').doc('content_'+docId);
+        const _partRead=(pi)=>_db.collection('gayan').doc('content_'+docId+'_p'+pi).get({source:'server'}).catch(()=>_db.collection('gayan').doc('content_'+docId+'_p'+pi).get()).then(pd=>(pd&&pd.exists&&pd.data()&&pd.data().p)||'');
+        jobs.push(_docRef.get({source:'server'}).catch(()=>_docRef.get()).then(d=>{
           if(!d||!d.exists){window._gjContentLoaded[ck]=true;return;}
           const dd=d.data();
           if(dd&&Array.isArray(dd.subs)){
@@ -809,7 +819,7 @@ function initFirebaseStudent(){
           if(dd&&dd.chunked&&dd.parts>0){
             const ps=[];
             for(let pi=0;pi<dd.parts;pi++){
-              ps.push(_db.collection('gayan').doc('content_'+docId+'_p'+pi).get().then(pd=>(pd&&pd.exists&&pd.data()&&pd.data().p)||''));
+              ps.push(_partRead(pi));
             }
             return Promise.all(ps).then(arr=>{
               try{const parsed=JSON.parse(arr.join(''));if(Array.isArray(parsed))adm.content[ck]=parsed;}catch(e){}
@@ -1808,14 +1818,20 @@ function isUnlocked(fid){
   return false;
 }
 function collectFolderItems(fl){let out=[...(fl&&fl.items||[])];(fl&&fl.folders||[]).forEach(sf=>{out=out.concat(collectFolderItems(sf));});return out;}
+function _normBrdKey(b){
+  const s=String(b||'bihar').toLowerCase();
+  return s.indexOf('cbse')>-1?'cbse':'bihar';
+}
 function admSubjectsFor(board,cls){
   if(!ADM||!ADM.content)return null;
-  const arr=ADM.content[board+'|'+cls];
+  const nb=_normBrdKey(board);
+  const arr=ADM.content[board+'|'+cls]||ADM.content[nb+'|'+cls];
   return (Array.isArray(arr)&&arr.length)?arr:null;
 }
 function admBookSubjectsFor(board,cls){
   if(!ADM||!ADM.content)return null;
-  const arr=ADM.content['book|'+board+'|'+cls];
+  const nb=_normBrdKey(board);
+  const arr=ADM.content['book|'+board+'|'+cls]||ADM.content['book|'+nb+'|'+cls];
   return (Array.isArray(arr)&&arr.length)?arr:null;
 }
 const EXTRA_EN={
@@ -4621,6 +4637,35 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
   });
   _origObs.observe(document.body,{childList:true,subtree:true});
   window.addEventListener('resize',window._gjDrawMatchLines);
+})();
+</script>
+<script id="gj-update-apk-popup">
+(function(){
+  var DEFAULT_APK = 'https://github.com/vikashkumar0623-ship-it/Gayan-jyoti/releases/download/v1.0/Gyanjyoti.apk';
+  function showUpdPop(){
+    try{
+      if(sessionStorage.getItem('gj_upd_pop_off')==='1')return;
+      if(document.getElementById('gj-upd-modal'))return;
+      var uc=(typeof ADM!=='undefined'&&ADM&&ADM.uiControls)?ADM.uiControls:null;
+      if(!uc||uc.updatePopup!==true)return;
+      var url=(uc.updateApkUrl&&/^https?:\/\//i.test(uc.updateApkUrl))?uc.updateApkUrl:DEFAULT_APK;
+      var ov=document.createElement('div');
+      ov.id='gj-upd-modal';
+      ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.68);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px);';
+      ov.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:18px;max-width:340px;width:100%;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,-apple-system,sans-serif;">'
+        +'<div style="font-size:2.2rem;margin-bottom:6px">📢</div>'
+        +'<h3 style="margin:0 0 8px;font-size:1.15rem;color:#1e3a8a">Naya Update Available Hai!</h3>'
+        +'<p style="margin:0 0 16px;font-size:.9rem;line-height:1.45;color:#334155">GYAN JYOTI App ka naya version aa gaya hai. Purana app uninstall kiye bina <b>Update</b> karein — aapke saare points, rank aur progress safe rahenge.</p>'
+        +'<a href="'+url+'" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:700;text-decoration:none;font-size:.95rem;margin-bottom:8px;">⬇️ Update Now</a>'
+        +'<button id="gj-upd-later" type="button" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-weight:600;font-size:.88rem;cursor:pointer;">Baad Mein</button>'
+        +'</div>';
+      document.body.appendChild(ov);
+      var b=document.getElementById('gj-upd-later');
+      if(b)b.onclick=function(){sessionStorage.setItem('gj_upd_pop_off','1');ov.remove();};
+    }catch(e){}
+  }
+  setTimeout(showUpdPop,2500);
+  setInterval(showUpdPop,8000);
 })();
 </script>
 </body></html>
