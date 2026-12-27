@@ -399,7 +399,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v63';
+window.__GJ_VER__='v65';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -524,50 +524,7 @@ window._gjTypesetMath=function(){
 .sjw .q .no{min-width:34px!important;height:34px!important;border-radius:11px!important;font-size:.9rem!important;font-weight:800!important}
 
 /* Also give crisp colourful gradient to theory/study text headings */
-.sjw .card > h3{color:var(--primary)}
-
-/* Dark Mode support overriding pastel !important cards & hardcoded inline modals */
-:root[data-theme="dark"] .sjw section > .q:nth-child(n){
-  background:linear-gradient(135deg,#132242 0%,#1A2E57 100%)!important;
-}
-:root[data-theme="dark"] .sjw .q:nth-child(n) .one{
-  background:#0F1E3A!important;color:#EEF5FF!important;
-}
-:root[data-theme="dark"] .sjw .q:nth-child(n) > button b,
-:root[data-theme="dark"] .sjw .q:nth-child(n) .qt{color:#EEF5FF!important}
-:root[data-theme="dark"] .gj-modal-surface{
-  background:#132242!important;color:#EEF5FF!important;border-color:#243B6B!important;
-}
-:root[data-theme="dark"] .gj-modal-surface h3,
-:root[data-theme="dark"] .gj-modal-surface b{color:#EEF5FF!important}
-:root[data-theme="dark"] .gj-modal-subcard{
-  background:#1A2E57!important;border-color:#2C467A!important;color:#EEF5FF!important;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) .sjw section > .q:nth-child(n){
-    background:linear-gradient(135deg,#132242 0%,#1A2E57 100%)!important;
-  }
-  :root:not([data-theme="light"]) .sjw .q:nth-child(n) .one{
-    background:#0F1E3A!important;color:#EEF5FF!important;
-  }
-  :root:not([data-theme="light"]) .sjw .q:nth-child(n) > button b,
-  :root:not([data-theme="light"]) .sjw .q:nth-child(n) .qt{color:#EEF5FF!important}
-  :root:not([data-theme="light"]) .gj-modal-surface{
-    background:#132242!important;color:#EEF5FF!important;border-color:#243B6B!important;
-  }
-  :root:not([data-theme="light"]) .gj-modal-surface h3,
-  :root:not([data-theme="light"]) .gj-modal-surface b{color:#EEF5FF!important}
-  :root:not([data-theme="light"]) .gj-modal-subcard{
-    background:#1A2E57!important;border-color:#2C467A!important;color:#EEF5FF!important;
-  }
-}
-#gj-toast{
-  position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:100001;
-  background:#0F172A;color:#fff;padding:10px 16px;border-radius:12px;
-  font-size:.86rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.32);
-  max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;
-}
-#gj-toast.show{opacity:1}
+.sjw .card > h3{color:#1D4ED8}
 </style>
 </head><body>
 <div id="app"></div>
@@ -640,13 +597,9 @@ function restoreKidFromFb(d,fallbackEmail,fallbackName){
   nk.dailyTime=d.dailyTime||{};
   nk.subjTime=d.subjTime||{};
   nk.videoPts=d.videoPts||0;
-  nk.videoLogs=Array.isArray(d.videoLogs)?d.videoLogs:[];
   nk.theoryPts=d.theoryPts||0;
-  nk.theoryLogs=Array.isArray(d.theoryLogs)?d.theoryLogs:[];
   nk.theoryPtsBySub=d.theoryPtsBySub||{};
-  nk.theoryAwardedOn=(d.theoryAwardedOn&&typeof d.theoryAwardedOn==='object')?d.theoryAwardedOn:{};
   nk.setScores=d.setScores||{};
-  nk.testCorrectQ=(d.testCorrectQ&&typeof d.testCorrectQ==='object')?d.testCorrectQ:{};
   nk.studied=d.studied||{};
   nk.studiedOn=d.studiedOn||{};
   nk.days=d.days||{};nk.classArchive=d.classArchive||{};
@@ -1178,54 +1131,14 @@ function normImgUrl(u){
 const SEG=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('hi',{granularity:'grapheme'}):null;
 const glyphs=s=>SEG?Array.from(SEG.segment(s),x=>x.segment):Array.from(s);
 function maskName(n){const g=glyphs(String(n).replace(/\s+/g,''));if(g.length<=2)return g.join('')+'•••';const k=g.length>=6?2:1;return g.slice(0,k).join('')+'•••'+g.slice(-k).join('')}
-const blankKid=id=>({id,profile:null,studied:{},studiedOn:{},tests:{},attempts:[],days:{},requests:[],consent:null,pageTime:{home:0,study:0,test:0,rank:0,me:0},dailyTime:{},subjTime:{},videoPts:0,videoLogs:[],theoryPts:0,theoryLogs:[],theoryPtsBySub:{},theoryAwardedOn:{},setScores:{},testCorrectQ:{},unlocked:{},unlockReqs:{},basePts:0,classArchive:{}});
-function L(en,h){return (typeof ui!=='undefined'&&ui&&ui.lang==='en')?en:h;}
-function findFolderDeep(folders,id){
-  if(!Array.isArray(folders)||!id)return null;
-  for(const f of folders){
-    if(f&&f.id===id)return f;
-    const sub=findFolderDeep(f&&f.folders,id);
-    if(sub)return sub;
-  }
-  return null;
-}
-function gjToast(msg){
-  try{
-    let el=document.getElementById('gj-toast');
-    if(!el){el=document.createElement('div');el.id='gj-toast';document.body.appendChild(el);}
-    el.textContent=String(msg||'');
-    el.classList.add('show');
-    clearTimeout(window._gjToastT);
-    window._gjToastT=setTimeout(()=>{try{el.classList.remove('show');}catch(e){}},2600);
-  }catch(e){}
-}
-function gjApplyTheme(mode){
-  const m=(mode==='dark'||mode==='light')?mode:'auto';
-  try{localStorage.setItem('gj-theme-v1',m);}catch(e){}
-  const root=document.documentElement;
-  if(m==='auto')root.removeAttribute('data-theme');
-  else root.setAttribute('data-theme',m);
-}
-function gjGetTheme(){
-  try{return localStorage.getItem('gj-theme-v1')||'auto';}catch(e){return 'auto';}
-}
-try{gjApplyTheme(gjGetTheme());}catch(e){}
-function doLogout(){
-  try{
-    if(typeof awardStudyTime==='function')awardStudyTime();
-    if(typeof flushTime==='function')flushTime(true);
-    localStorage.setItem('gj-logged-out','1');
-  }catch(ex){}
-  ui.confirmLogout=false;ui.loggedOut=true;ui.authMode='login';ui.loginStep=0;ui.loginOtp='';ui.loginErr='';ui.trayOpen=false;
-  return render();
-}
+const blankKid=id=>({id,profile:null,studied:{},studiedOn:{},tests:{},attempts:[],days:{},requests:[],consent:null,pageTime:{home:0,study:0,test:0,rank:0,me:0},dailyTime:{},subjTime:{},videoPts:0,videoLogs:[],theoryPts:0,theoryPtsBySub:{},setScores:{},testCorrectQ:{},unlocked:{},unlockReqs:{},basePts:0,classArchive:{}});
 function loadAll(){try{
   const r2=localStorage.getItem('vidya-sopan-v2');if(r2)return JSON.parse(r2);
   const r1=localStorage.getItem('vidya-sopan-v1');
   if(r1){const o=JSON.parse(r1);const k=Object.assign(blankKid('k1'),o);return {kids:[k],active:'k1',parent:o.consent&&o.consent.email?o.consent:null}}
 }catch(e){}
 return {kids:[blankKid('k1')],active:'k1',parent:null}}
-function fixKid(S){S.studied=S.studied||{};S.studiedOn=S.studiedOn||{};S.days=S.days||{};S.pageTime=S.pageTime||{home:0,study:0,test:0,rank:0,me:0};S.dailyTime=S.dailyTime||{};S.subjTime=S.subjTime||{};S.videoPts=S.videoPts||0;S.videoLogs=S.videoLogs||[];S.theoryPts=S.theoryPts||0;S.theoryLogs=S.theoryLogs||[];S.theoryPtsBySub=S.theoryPtsBySub||{};S.theoryAwardedOn=S.theoryAwardedOn||{};S.setScores=S.setScores||{};S.testCorrectQ=S.testCorrectQ||{};S.unlocked=S.unlocked||{};S.unlockReqs=S.unlockReqs||{};S.basePts=S.basePts||0;S.classArchive=S.classArchive||{};
+function fixKid(S){S.studied=S.studied||{};S.studiedOn=S.studiedOn||{};S.days=S.days||{};S.pageTime=S.pageTime||{home:0,study:0,test:0,rank:0,me:0};S.dailyTime=S.dailyTime||{};S.subjTime=S.subjTime||{};S.videoPts=S.videoPts||0;S.videoLogs=S.videoLogs||[];S.theoryPts=S.theoryPts||0;S.theoryPtsBySub=S.theoryPtsBySub||{};S.setScores=S.setScores||{};S.testCorrectQ=S.testCorrectQ||{};S.unlocked=S.unlocked||{};S.unlockReqs=S.unlockReqs||{};S.basePts=S.basePts||0;S.classArchive=S.classArchive||{};
 if(!S.attempts){S.attempts=Object.entries(S.tests||{}).map(([k,r])=>{const [d,c,s]=k.split('|');return {d,cls:+c,subj:s,score:r.score,total:5,ts:0,rank:null}}).sort((a,b)=>a.d.localeCompare(b.d)).map((a,i)=>({...a,n:i+1}))}
 if(S.profile&&!DATA.districts[S.profile.dist]){S.profile=null;S.consent=null}
 if(S.consent&&!S.consent.email)S.consent=null;
@@ -1261,7 +1174,7 @@ function streak(){let n=0;const d=new Date();const key=x=>x.getFullYear()+'-'+St
   while(S.days[key(d)]){n++;d.setDate(d.getDate()-1)}return n}
 const markDay=()=>{S.days[dk()]=true};
 const activeDaysTotal=()=>new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size;
-window._gjRankPeers=[];window._gjRankPeersTs=0;window._gjRankPeersKey='';
+window._gjRankPeers=(()=>{try{return JSON.parse(localStorage.getItem('gj-rank-peers-v1')||'[]');}catch(e){return [];}})();window._gjRankPeersTs=0;window._gjRankPeersKey='';
 function _gjLoadRankPeers(force){
   if(!_db||!S||!S.profile)return;
   const p=S.profile, k=p.board+'|'+p.cls;
@@ -1278,16 +1191,11 @@ function _gjLoadRankPeers(force){
       const dBrd=String(d.board||'bihar').toLowerCase();
       const dNb=dBrd.indexOf('cbse')>-1?'cbse':'bihar';
       if(d.board&&dNb!==_nb)return;
-      const _myId=(typeof fbDocId==='function')?fbDocId():'';
-      const _myMob=String(p.mobile||'').replace(/\D/g,'').slice(-10);
-      const _myEm=String(p.email||'').trim().toLowerCase();
-      const _dMob=String(d.mobile||'').replace(/\D/g,'').slice(-10);
-      const _dEm=String(d.email||'').trim().toLowerCase();
-      const _isSelf=(_myId&&doc.id===_myId)||(_myMob&&_dMob===_myMob)||(_myEm&&_dEm===_myEm);
-      const dk='id:'+doc.id;
+      const mob=String(d.mobile||'').replace(/\D/g,'').slice(-10);
+      const em=String(d.email||'').trim().toLowerCase();
+      const dk=/^\d{10}$/.test(mob)?('m:'+mob):(em?('e:'+em):('id:'+doc.id));
       const rec={
         id:doc.id,
-        isSelf:_isSelf,
         name:d.name||'Student',
         photo:(d.photo&&d.showPhoto!==false)?d.photo:'',
         pts:+(d.pts||0),
@@ -1296,6 +1204,8 @@ function _gjLoadRankPeers(force){
         schoolName:d.schoolName||'School',
         block:d.block||'',
         dist:d.dist||'',
+        mobile:mob||d.mobile||'',
+        email:em,
         cls:+(d.cls||p.cls),
         active:true
       };
@@ -1304,7 +1214,11 @@ function _gjLoadRankPeers(force){
         byKey[dk]=rec;
       }
     });
-    window._gjRankPeers=Object.values(byKey);
+    const _freshPeers=Object.values(byKey);
+    if(_freshPeers.length>0){
+      window._gjRankPeers=_freshPeers;
+      try{localStorage.setItem('gj-rank-peers-v1',JSON.stringify(_freshPeers));}catch(e){}
+    }
     if(ui.tab==='rank'||ui.tab==='home')render();
   };
   try{
@@ -1317,9 +1231,11 @@ function _gjLoadRankPeers(force){
 }
 function _gjRealPeersForMe(p){
   const myId=(typeof fbDocId==='function')?fbDocId():'';
+  const myMob=String(p.mobile||'').replace(/\D/g,'').slice(-10), myEm=String(p.email||'').trim().toLowerCase();
   return (window._gjRankPeers||[]).filter(x=>{
-    if(x.isSelf)return false;
     if(myId&&x.id===myId)return false;
+    if(myMob&&x.mobile===myMob)return false;
+    if(myEm&&x.email===myEm)return false;
     return true;
   });
 }
@@ -1640,7 +1556,7 @@ const EXTRA_BANK={
     ]
   }
 };
-function normCat(t){if(t==='tick')return 'tick';if(t==='fill')return 'fill';if(t==='short'||t==='oneliner')return 'short';if(t==='theory')return 'theory';if(t==='long'||t==='book')return 'long';if(t==='video')return 'video';if(t==='match')return 'match';if(t==='pdf')return 'pdf';if(t==='img')return 'img';return 'mcq';}
+function normCat(t){t=String(t||'').toLowerCase().trim();if(t==='tick')return 'tick';if(t==='fill'||t==='fib')return 'fill';if(t==='short'||t==='oneliner')return 'short';if(t==='theory'||t==='notes')return 'theory';if(t==='long'||t==='book')return 'long';if(t==='video')return 'video';if(t==='match')return 'match';if(t==='pdf')return 'pdf';if(t==='img'||t==='image')return 'img';return 'mcq';}
 window._gjImgFetching=window._gjImgFetching||{};
 function _fetchSingleMedia(mid){
   if(!mid||!_db||window._gjImgFetching[mid])return;
@@ -1712,6 +1628,33 @@ window._gjVidSync=function(pid,st){
   if(ov)ov.style.opacity=playing?'0':'1';
   if(cov)cov.style.opacity=playing?'0':'1';
 };
+if(!window._gjVidPtsTimer){
+  window._gjVidSec={};
+  window._gjVidPtsTimer=setInterval(function(){
+    try{
+      if(typeof S==='undefined'||!S||!S.profile)return;
+      const playing=document.querySelectorAll('[id^="vidw-"][data-playing="1"]');
+      if(!playing.length)return;
+      const el=playing[0];
+      const pid=(el.id||'').replace('vidw-','');
+      if(!pid)return;
+      window._gjVidSec[pid]=(window._gjVidSec[pid]||0)+1;
+      if(window._gjVidSec[pid]>=60){
+        window._gjVidSec[pid]=0;
+        const ptsAdd=2;
+        const key='video|'+((S.profile&&S.profile.cls)||'')+'|'+(ui&&ui.subj?ui.subj:'')+'|'+pid;
+        S.videoPts=(S.videoPts||0)+ptsAdd;
+        S.videoLogs=S.videoLogs||[];
+        S.videoLogs.push({key,title:'Class Video',subj:(ui&&ui.subj?ui.subj:'Video'),mins:1,pts:ptsAdd,d:dk(),ts:Date.now()});
+        markDay();save();
+        if(typeof syncToServer==='function')syncToServer(true);
+        if(typeof toast==='function')toast('🎬 +2 pts (1 min video watched)');
+        const ptEl=document.querySelector('.pts-pill,[data-act="gopoints"]');
+        if(ptEl&&typeof myPts==='function'){const _t=ptEl.textContent||'';if(_t.indexOf('pts')>=0)ptEl.textContent='⭐ '+myPts()+' pts';}
+      }
+    }catch(e){}
+  },1000);
+}
 if(!window._gjVidMsgBound){
   window._gjVidMsgBound=true;
   window.addEventListener('blur',function(){
@@ -2035,21 +1978,17 @@ function awardStudyTime(){
   const fl=_findFl(s.folders); if(!fl)return;
   const key=cls+'|'+s.id+'|'+fl.id+'|'+ui.open;
   if(cat==='theory'){
-    const today=dk();
-    S.theoryAwardedOn=S.theoryAwardedOn||{};
-    if(S.theoryAwardedOn[key]!==today){
-      S.theoryAwardedOn[key]=today;
-      S.theoryPts=(S.theoryPts||0)+4;S.theoryLogs=S.theoryLogs||[];S.theoryLogs.push({d:today,key,pts:4,ts:Date.now()});
-      const sk=cls+'|'+s.id;S.theoryPtsBySub=S.theoryPtsBySub||{};S.theoryPtsBySub[sk]=(S.theoryPtsBySub[sk]||0)+4;
-      if(!S.studied[key])S.studied[key]=0;
-      S.studiedOn[key]=today;markDay();save();
-      gjToast('+4 pts! Theory studied');
-    }
+    S.theoryPts=(S.theoryPts||0)+4;S.theoryLogs=S.theoryLogs||[];S.theoryLogs.push({d:dk(),pts:4,ts:Date.now()});
+    const sk=cls+'|'+s.id;S.theoryPtsBySub=S.theoryPtsBySub||{};S.theoryPtsBySub[sk]=(S.theoryPtsBySub[sk]||0)+4;
+    if(S.studied[key]===undefined||S.studied[key]===true)S.studied[key]=0;
+    S.studiedOn[key]=dk();markDay();save();
+    if(typeof syncToServer==='function')syncToServer(true);
   }else{
-    if(!S.studied[key]){
-      S.studied[key]=(cat==='short'?2:4);
-      S.studiedOn[key]=dk();markDay();save();
-    }
+    const _add=(cat==='short'?2:4);
+    const _prev=S.studied[key];
+    S.studied[key]=(_prev===true?1:(+_prev||0))+_add;
+    S.studiedOn[key]=dk();markDay();save();
+    if(typeof syncToServer==='function')syncToServer(true);
   }
   ui.qOpenAt=0;
 }
@@ -2172,8 +2111,8 @@ function viewStudy(isBookMode){
        <span style="flex:none;font-size:1.2rem;font-weight:800;color:var(--primary)">›</span>
       </button>`;
     }).join('')}</div></section>`:'';
-    const allItems=subFlds.length?(curFl.items||[]):collectFolderItems(curFl);
-    const _visCats=CATS.filter(c=>{const _cm=_bkMode?(ADM&&ADM.uiControls&&ADM.uiControls.bookCats):(ADM&&ADM.uiControls&&ADM.uiControls.cats);return (!_cm||_cm[c.id]!==false)&&!(curFl.hiddenCats&&curFl.hiddenCats[c.id])&&(!_hideEmpty||allItems.some(it=>normCat(it.type||'mcq')===c.id));});
+    const allItems=collectFolderItems(curFl);
+    const _visCats=CATS.filter(c=>allItems.some(it=>normCat(it.type||'mcq')===c.id));
     const catHtml=(_visCats.length&&(!_visSubFlds.length||allItems.length))?`<section>${_bkMode?`<div style="display:flex;flex-direction:column;gap:12px">${_visCats.map((c,ci)=>{
       const catItems=allItems.map((it,idx)=>({it,idx})).filter(({it})=>normCat(it.type||'mcq')===c.id);
       const read=catItems.filter(({idx})=>S.studied[cls+'|'+s.id+'|'+curFl.id+'|'+idx]).length;
@@ -2189,7 +2128,7 @@ function viewStudy(isBookMode){
     }).join('')}</div>`}</section>`:'';
     const testSetsHtml=(!subFlds.length||allItems.length)?['mcq'].map(cid=>{
       const cObj=CATS.find(x=>x.id===cid);
-      if(!cObj||(curFl.hiddenCats&&curFl.hiddenCats[cid]))return '';
+      if(!cObj)return '';
       const cIts=allItems.filter(it=>normCat(it.type||'mcq')===cid);
       if(!cIts.length)return '';
       const tSets=Math.max(1,Math.ceil(cIts.length/10));
@@ -2221,7 +2160,7 @@ function viewStudy(isBookMode){
     return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px"><button class="btn ghost" style="min-height:44px;padding:0 8px;font-size:.9rem" data-act="finishback">Finish ${esc(fl.name)}</button>${nb}</div>`;
   };
   const catItems=(subFlds.length?(curFl.items||[]):collectFolderItems(curFl)).map((it,idx)=>({it,idx})).filter(({it})=>normCat(it.type||'mcq')===catObj.id);
-  const readN=catItems.filter(({idx})=>S.studied[cls+'|'+s.id+'|'+curFl.id+'|'+idx]||S.studied[cls+'|'+s.id+'|'+fl.id+'|'+idx]).length;
+  const readN=catItems.filter(({idx})=>S.studied[cls+'|'+s.id+'|'+fl.id+'|'+idx]).length;
   const pct=catItems.length?Math.round(readN/catItems.length*100):0;
 
   const hi=(ui.lang!=='en'&&!isLangLocked(s.raw||s.id||s.name));
@@ -2309,7 +2248,7 @@ function viewStudy(isBookMode){
     }
     if(catObj.id==='theory'&&catItems.length){
       return `<section><div class="qs">${catItems.map(({it,idx},dispIdx)=>{
-        const key=cls+'|'+s.id+'|'+curFl.id+'|'+idx, open=(ui.open===idx), read=!!(S.studied[key]||S.studied[cls+'|'+s.id+'|'+fl.id+'|'+idx]);
+        const key=cls+'|'+s.id+'|'+fl.id+'|'+idx, open=(ui.open===idx), read=!!S.studied[key];
         return `<div class="q" style="padding:0;overflow:hidden;${read?'border-color:var(--good);background:#ECFDF5':''}">
          <button type="button" data-act="toggletheory" data-i="${idx}" data-k="${esc(key)}" aria-expanded="${open}" style="width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:0;background:transparent;text-align:left;cursor:pointer;color:inherit">
           <span style="flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.86rem;${read?'background:var(--good);color:#fff':'background:var(--soft);color:var(--primary);border:1.5px solid var(--line)'}">${dispIdx+1}</span>
@@ -2325,7 +2264,7 @@ function viewStudy(isBookMode){
       }).join('')}</div></section>${/math|गणित/i.test(String((s&&s.name)||''))?'':`<div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">${L('‹ Folders','‹ फ़ोल्डर')}</button>${nextSec?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`:(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="finishback">Completed ✓</button>`)}</div></div>`}`;
     }
     if(catObj.id==='fill'){
-      const _fk=cls+'|'+s.id+'|'+curFl.id+'|fill';
+      const _fk=cls+'|'+s.id+'|'+fl.id+'|fill';
       window._gjFillState=window._gjFillState||{};
       if(!window._gjFillState[_fk]||window._gjFillState[_fk].n!==catItems.length){
         const _ord=catItems.map((_,i)=>i);
@@ -2382,13 +2321,13 @@ function viewStudy(isBookMode){
        <div style="font-size:1.05rem;font-weight:800;color:${_fBad===0?'#15803D':'#92400E'}">✓ ${_fOk} ${ui.lang==='en'?'Correct':'सही'} &nbsp;·&nbsp; ✗ ${_fBad} ${ui.lang==='en'?'Wrong':'गलत'} &nbsp;(${ui.lang==='en'?'Total':'कुल'}: ${catItems.length})</div>
       </div>`:''}
       <div style="display:grid;grid-template-columns:${_fs.checked?'1fr':'1.4fr 1fr'};gap:8px;margin-top:2px">
-       ${_fs.checked?'':`<button type="button" class="btn" data-act="fibcheck" data-fk="${esc(_fk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(curFl.id)}">${_allFilled?'✓ ':'🔍 '}${ui.lang==='en'?'Check Answers':'उत्तर जाँचें'}</button>`}
+       ${_fs.checked?'':`<button type="button" class="btn" data-act="fibcheck" data-fk="${esc(_fk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}">${_allFilled?'✓ ':'🔍 '}${ui.lang==='en'?'Check Answers':'उत्तर जाँचें'}</button>`}
        <button type="button" class="btn ghost" data-act="fibreset" data-fk="${esc(_fk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
       </div>
       </section>`;
     }
     if(catObj.id==='tick'){
-      const _tk=cls+'|'+s.id+'|'+curFl.id+'|tick';
+      const _tk=cls+'|'+s.id+'|'+fl.id+'|tick';
       window._gjTickState=window._gjTickState||{};
       if(!window._gjTickState[_tk]||window._gjTickState[_tk].n!==catItems.length){
         window._gjTickState[_tk]={n:catItems.length,sel:{},checked:false};
@@ -2434,7 +2373,7 @@ function viewStudy(isBookMode){
       }).join('')}
       ${_ts.checked?`<div style="background:${tBad===0?'#DCFCE7':'#FEF3C7'};border:1.5px solid ${_ts.checked&&tBad===0?'#16A34A':'#F59E0B'};border-radius:14px;padding:12px;text-align:center"><div style="font-size:1.05rem;font-weight:800;color:${tBad===0?'#15803D':'#92400E'}">✓ ${tOk} ${ui.lang==='en'?'Correct':'सही'} &nbsp;·&nbsp; ✗ ${tBad} ${ui.lang==='en'?'Wrong':'गलत'} &nbsp;(${ui.lang==='en'?'Total':'कुल'}: ${catItems.length})</div></div>`:''}
       <div style="display:grid;grid-template-columns:${_ts.checked?'1fr':'1.4fr 1fr'};gap:8px">
-       ${_ts.checked?'':`<button type="button" class="btn" data-act="ticksubmit" data-tk="${esc(_tk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(curFl.id)}">✓ ${ui.lang==='en'?'Submit Answers':'Submit (उत्तर जाँचें)'}</button>`}
+       ${_ts.checked?'':`<button type="button" class="btn" data-act="ticksubmit" data-tk="${esc(_tk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}">✓ ${ui.lang==='en'?'Submit Answers':'Submit (उत्तर जाँचें)'}</button>`}
        <button type="button" class="btn ghost" data-act="tickreset" data-tk="${esc(_tk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
       </div>
       </section>`;
@@ -2446,7 +2385,7 @@ function viewStudy(isBookMode){
       ${catItems.map(({it,idx},mIdx)=>{
         const pairs=it.pairs||[];
         if(!pairs.length)return '';
-        const _mk=cls+'|'+s.id+'|'+curFl.id+'|match|'+idx;
+        const _mk=cls+'|'+s.id+'|'+fl.id+'|match|'+idx;
         if(!window._gjMatchState[_mk]||window._gjMatchState[_mk].n!==pairs.length){
           const _ord=pairs.map((_,i)=>i);
           for(let i=_ord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=_ord[i];_ord[i]=_ord[j];_ord[j]=t;}
@@ -2499,7 +2438,7 @@ function viewStudy(isBookMode){
          ${_ms.checked&&_mBad>0?`<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:#DCFCE7;color:#15803D;font-size:.82rem;font-weight:700"><b>✓ ${ui.lang==='en'?'Correct Matches':'सही मिलान'}:</b> ${pairs.map((p,i)=>`${i+1}. ${esc(p.l)} → ${esc(p.r)}`).join(' · ')}</div>`:''}
          ${_ms.checked?`<div style="margin-top:8px;padding:8px;border-radius:10px;text-align:center;font-weight:800;font-size:.94rem;background:${_mBad===0?'#DCFCE7':'#FEF3C7'};color:${_mBad===0?'#15803D':'#92400E'}">✓ ${_mOk} ${ui.lang==='en'?'Correct':'सही'} · ✗ ${_mBad} ${ui.lang==='en'?'Wrong':'गलत'}</div>`:''}
          <div style="display:grid;grid-template-columns:${_ms.checked?'1fr':'1.4fr 1fr'};gap:8px;margin-top:10px">
-          ${_ms.checked?'':`<button type="button" class="btn" data-act="mtsubmit" data-mk="${esc(_mk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(curFl.id)}" data-idx="${idx}">✓ ${ui.lang==='en'?'Submit Match':'Submit (उत्तर जाँचें)'}</button>`}
+          ${_ms.checked?'':`<button type="button" class="btn" data-act="mtsubmit" data-mk="${esc(_mk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}" data-idx="${idx}">✓ ${ui.lang==='en'?'Submit Match':'Submit (उत्तर जाँचें)'}</button>`}
           <button type="button" class="btn ghost" data-act="mtreset" data-mk="${esc(_mk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
          </div>
         </div>`;
@@ -2507,7 +2446,7 @@ function viewStudy(isBookMode){
       </section>`;
     }
     return `<section>${catItems.map(({it,idx},dispIdx)=>{
-    const key=cls+'|'+s.id+'|'+curFl.id+'|'+idx, open=ui.open===idx, picked=ui.picked[key], read=!!(S.studied[key]||S.studied[cls+'|'+s.id+'|'+fl.id+'|'+idx]), mt=normCat(it.type||'mcq');
+    const key=cls+'|'+s.id+'|'+fl.id+'|'+idx, open=ui.open===idx, picked=ui.picked[key], read=!!S.studied[key], mt=normCat(it.type||'mcq');
     let inner='';
     if(mt==='mcq'){
       inner=`${(it.o||[]).map((o,j)=>{let c='';if(picked!==undefined){if(j===it.a)c='right';else if(j===picked)c='wrong';}return `<button class="opt ${c}" data-act="admopt" data-pts="1" data-k="${esc(key)}" data-o="${j}"><i>${LET[j]}</i><span>${fmtMath(trText(o,ui.lang))}</span></button>`;}).join('')}${picked!==undefined&&it.e?`<div class="one"><b>In one line:</b> ${fmtMath(trText(it.e,ui.lang))}</div>`:picked===undefined?`<button class="link" data-act="admrev" data-pts="1" data-k="${esc(key)}">Show answer</button>`:''}`;
@@ -2536,9 +2475,9 @@ function viewStudy(isBookMode){
        <div class="gj-vid-stage" style="position:relative;padding-top:56.25%;background:#0F172A">
         <iframe id="vidf-${pid}" src="${esc(em)}" onload="window._gjVidInit('${pid}')" title="${esc(it.q||'Class Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
         <div id="vidcov-${pid}" style="position:absolute;inset:0;z-index:2;pointer-events:none;background:#0F172A url('https://i.ytimg.com/vi/${esc(vidId)}/hqdefault.jpg') center/cover no-repeat;transition:opacity .25s"></div>
-        <div class="gj-vid-top" style="position:absolute;top:0;left:0;right:0;height:36px;z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(15,23,42,.7) 0%,rgba(15,23,42,0) 100%);display:flex;align-items:flex-start;padding:8px 12px"><span style="color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.2px">🎓 GYAN JYOTI Video</span></div>
+        <div class="gj-vid-top" style="position:absolute;top:0;left:0;right:0;height:24%;min-height:42px;z-index:4;pointer-events:auto;background:linear-gradient(180deg,#0F172A 0%,#0F172A 72%,rgba(15,23,42,0) 100%);display:flex;align-items:flex-start;padding:10px 12px"><span style="color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.2px">🎓 GYAN JYOTI Video</span></div>
         <div id="vido-${pid}" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:68px;height:68px;border-radius:50%;background:rgba(37,99,235,.94);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.55rem;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .2s">▶</div>
-        <div class="gj-vid-bot" style="display:none;pointer-events:none"></div>
+        <div class="gj-vid-bot" style="position:absolute;bottom:0;left:0;right:0;height:26%;min-height:46px;z-index:4;pointer-events:auto;background:linear-gradient(0deg,#0F172A 0%,#0F172A 76%,rgba(15,23,42,0) 100%)"></div>
        </div>
        <div class="gj-vid-bar" style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#0F172A;color:#fff">
         <div style="display:flex;align-items:center;gap:8px">
@@ -2587,8 +2526,7 @@ function viewStudy(isBookMode){
         </div>
        </div>
       </div>`:'');
-      const _vk=cls+'|'+s.id+'|'+curFl.id+'|video|'+idx;
-      inner=player+(em||it.videoUrl?`<div style="margin-top:8px;display:flex;justify-content:flex-end"><button type="button" class="btn sm" data-act="vidwatch" data-m="2" data-k="${esc(_vk)}" data-s="${esc(s.name||'')}" data-ch="${esc(curFl.name||'')}" data-t="${esc(it.q||'Video')}">✓ Mark Watched (+4 pts)</button></div>`:'');
+      inner=player;
     }else if(mt==='theory'){
       const nxt=catItems[dispIdx+1]?catItems[dispIdx+1].idx:-1;
       inner=`<div class="one" style="white-space:pre-line"><b>Ans:</b>\n${fmtMath(trText(it.ans,ui.lang))}</div>`;
@@ -2621,7 +2559,7 @@ function modalHTML(t,solved,total){
   return `<div class="mdl" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mc"><h3 id="mt">Submit test?</h3><p>You have answered <b>${solved}</b> of <b>${total}</b> questions.${sk?` <b>${sk}</b> skipped.`:' All questions are answered.'}</p><p class="small muted">You cannot change your answers after submitting.</p><div class="mbtns"><button class="btn ghost" data-act="treview">${sk?'Review skipped':'Go back'}</button><button class="btn" data-act="tsubmit">Submit</button></div></div></div>`;
 }
 function viewRun(t){
-  const _pool=(t.pool&&t.pool.length)?t.pool:(getBank(t.subj)||[]); const total=t.qs.length, q=_pool[t.qs[t.i]]||['Question unavailable',[],0,''];
+  const _pool=t.pool||getBank(t.subj)||BANK[t.subj]; const total=t.qs.length, q=_pool[t.qs[t.i]];
   const solved=Object.keys(t.ans).length, left=total-solved, secs=Math.floor((Date.now()-t.start)/1000);
   return `<div style="display:flex;flex-direction:column;gap:14px;padding-bottom:16px">
    <div class="tqtop"><button class="link" data-act="texit">‹ Exit</button><span class="tqsub">${SUBJ_EN[t.subj]||esc(t.subj)}</span>${!LANG_LOCKED.has(t.subj)?`<button class="pill" style="cursor:pointer;border-color:var(--primary);color:var(--primary)" data-act="togglelang">🌐 ${ui.lang==='en'?'English':'हिन्दी'}</button>`:'<span style="width:48px" aria-hidden="true"></span>'}</div>
@@ -2635,9 +2573,9 @@ function viewRun(t){
   ${t.modal?modalHTML(t,solved,total):''}`;
 }
 function viewResult(a){
-  const f=ui.afilter||'all', total=Math.max(1,a.total||0), acc=Math.round((a.score||0)/total*100), avg=Math.round((a.secs||0)/total);
+  const f=ui.afilter||'all', total=a.total, acc=Math.round(a.score/total*100), avg=Math.round(a.secs/total);
   const list=a.det.map((d,idx)=>({d,idx})).filter(({d})=>f==='all'||(f==='correct'&&d.ok)||(f==='wrong'&&!d.ok&&!d.sk)||(f==='skipped'&&d.sk)).map(({d,idx})=>{
-    const _rp=(a.pool&&a.pool.length)?a.pool:(getBank(a.subj)||[]); const q=_rp[d.qi]||['Question unavailable',[],0,''], st=d.ok?['Correct','good']:d.sk?['Skipped','mut']:['Wrong','bad'];
+    const q=(a.pool||getBank(a.subj))[d.qi], st=d.ok?['Correct','good']:d.sk?['Skipped','mut']:['Wrong','bad'];
     return `<div class="card an"><div class="anh"><b>Q${idx+1}</b><span class="tag ${st[1]}">${st[0]}</span>${q[4]?`<span class="pill off" style="font-size:.72rem">Page: ${esc(q[4])}</span>`:""}<span class="small muted num" style="margin-left:auto">${d.sec}s</span></div>
      <p class="tqq" style="font-size:1.05rem">${esc(q[0])}</p>
      <p class="small"><span class="muted">Your answer:</span> ${d.sel===null?'<b>Not attempted</b>':`<b>${LETE[d.sel]}. ${esc(q[1][d.sel])}</b>`}</p>
@@ -3212,20 +3150,14 @@ function viewMe(){
      <span class="muted">${esc(p.schoolName)}</span>
      <span class="muted">${esc(p.block)}, ${esc(p.dist)}, Bihar</span>
    </div>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" data-act="edit">Edit profile</button><button class="btn warn" data-act="logoutask">Logout</button></div>
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line)">
-    <span class="small" style="font-weight:700">🎨 Theme</span>
-    <div style="display:flex;gap:6px">
-     ${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([m,lbl])=>`<button type="button" class="chip" data-act="settheme" data-v="${m}" aria-pressed="${gjGetTheme()===m}" style="min-height:36px;padding:4px 10px;font-size:.78rem">${lbl}</button>`).join('')}
-    </div>
-   </div></section>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" data-act="edit">Edit profile</button><button class="btn warn" data-act="logout">Logout</button></div></section>
 
   ${studentsHTML()}
   ${syllabusProgressHTML(p)}
   ${recordHTML()}
   <section><h3>School requests</h3>
    ${S.requests.length?`<div class="rows card" style="padding:6px 8px">${S.requests.map(r=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span class="nm"><b>${esc(r.name)}</b><span>${esc(r.block)}, ${esc(r.dist)} · ${BOARDS[r.board]}</span></span><span class="pill">Pending</span></div>`).join('')}</div>
-   <p class="small muted">Your school request has been saved and sent to the admin for approval.</p>`:'<p class="muted">No requests sent yet.</p>'}</section>
+   <p class="small muted">Requests are saved on this phone for now. A server will be added for approval.</p>`:'<p class="muted">No requests sent yet.</p>'}</section>
 `;
 }
 
@@ -3291,7 +3223,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
   const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://github.com/vikashkumar0623-ship-it/Gayan-jyoti/releases/download/v1.0/Gyanjyoti.apk';
   const _shareModal=ui.shareOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,31,75,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px">
    <div onclick="window._gjShareAct('close')" style="position:absolute;inset:0"></div>
-   <div class="card clean-card gj-modal-surface" style="position:relative;z-index:2;max-width:420px;width:100%;background:#FFFFFF;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:12px;padding:16px">
+   <div class="card clean-card" style="position:relative;z-index:2;max-width:420px;width:100%;background:#FFFFFF;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:12px;padding:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
      <div style="display:flex;align-items:center;gap:10px">
       <img src="${GJ_LOGO_3D}" alt="GYAN JYOTI" style="width:42px;height:42px;border-radius:50%;border:2px solid #DBEAFE;object-fit:cover">
@@ -3321,7 +3253,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
   const _supEm=(ADM&&ADM.supportEmail)?String(ADM.supportEmail).trim():'';
   const _helpModal=ui.helpOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,31,75,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px">
    <div data-act="closehelp" style="position:absolute;inset:0"></div>
-   <div class="card clean-card gj-modal-surface" style="position:relative;z-index:2;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;background:#FFFFFF;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:10px;padding:16px">
+   <div class="card clean-card" style="position:relative;z-index:2;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;background:#FFFFFF;border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.35);gap:10px;padding:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
      <div style="display:flex;align-items:center;gap:10px">
       <img src="${GJ_LOGO_3D}" alt="GYAN JYOTI" style="width:40px;height:40px;border-radius:50%;border:2px solid #DBEAFE;object-fit:cover">
@@ -3349,7 +3281,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
   const _ts=ui.traySec||'';
   const _trayModal=ui.trayOpen?`<div style="position:fixed;inset:0;z-index:9998;background:rgba(15,31,75,.68);display:flex;justify-content:flex-end">
    <div data-act="closetray" style="flex:1"></div>
-   <div class="card clean-card gj-modal-surface" style="width:min(330px,86vw);height:100%;border-radius:22px 0 0 22px;background:#FFFFFF;box-shadow:-12px 0 36px rgba(0,0,0,.32);padding:18px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+   <div class="card clean-card" style="width:min(330px,86vw);height:100%;border-radius:22px 0 0 22px;background:#FFFFFF;box-shadow:-12px 0 36px rgba(0,0,0,.32);padding:18px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)">
      <div style="display:flex;align-items:center;gap:10px">
       <img src="${GJ_LOGO_3D}" alt="GYAN JYOTI" style="width:38px;height:38px;border-radius:50%;border:2px solid #DBEAFE;object-fit:cover">
@@ -3402,27 +3334,16 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       <span>5. 🏆 Points Rule</span><span>${_ts==='points'?'▾':'›'}</span>
      </button>
      ${_ts==='points'?`<div style="display:flex;flex-direction:column;gap:6px;padding-top:4px;font-size:.84rem;color:#1E293B;line-height:1.45">
-      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📖 Study:</b> MCQ / Tick = <b>1 pt</b> · Short (5s) = <b>2 pts</b> · Long (10s) = <b>4 pts</b></div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📖 Study:</b> MCQ / Tick / Fill in the Blanks / Match = <b>1 pt</b> · Short (5s) = <b>2 pts</b> · Long (10s) = <b>4 pts</b> (Short/Long जितनी बार पढ़ें उतनी बार मिलेगा)</div>
       <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📘 Theory:</b> <b>4 pts</b> (10s+ पढ़ने पर — जितनी बार पढ़ें उतनी बार मिलेगा)</div>
-      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>🎬 Video Class:</b> <b>2 pts / minute</b> (जितनी बार देखें उतनी बार मिलेगा)</div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>🎬 Video Class:</b> <b>2 pts / minute</b> (हर 1 मिनट वीडियो चलाने पर अपने-आप +2 pts जुड़ेंगे)</div>
       <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📝 Chapter / Set Test:</b> Har sahi jawab = <b>1 pt</b> (नया Chapter/Set अलग से जुड़ता है; वही सेट दुबारा देने पर नया स्कोर पुराने की जगह जुड़ता है)</div>
-      <div class="gj-modal-subcard" style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>🎯 Daily Test:</b> Har sahi jawab = <b>1 pt</b> (हमेशा जुड़ता है, replace नहीं होता)</div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>🎯 Daily Test:</b> Har sahi jawab = <b>1 pt</b> (हमेशा जुड़ता है, replace नहीं होता)</div>
      </div>`:''}
     </div>
-
-    <div class="gj-modal-subcard" style="border:1.5px solid var(--line);border-radius:16px;padding:12px;background:#F8FAFC;display:flex;flex-direction:column;gap:8px">
-     <b style="font-size:.9rem">🎨 Appearance</b>
-     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
-      ${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([m,lbl])=>`<button type="button" class="chip" data-act="settheme" data-v="${m}" aria-pressed="${gjGetTheme()===m}" style="min-height:38px;padding:4px 6px;font-size:.8rem;justify-content:center">${lbl}</button>`).join('')}
-     </div>
-    </div>
-
-    <button type="button" class="btn ghost sm" data-act="delacctask" style="color:#DC2626;border-color:#FECACA;margin-top:auto">🗑️ Delete Account Request</button>
    </div>
   </div>`:'';
-  const _logoutModal=ui.confirmLogout?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc gj-modal-surface" style="text-align:center"><h3>🚪 Logout karein?</h3><p class="small muted">Aapka sara study data aur points Firebase aur is phone par safe rahenge. Aap dubara login kar sakte hain.</p><div class="mbtns"><button type="button" class="btn ghost" data-act="logoutcancel">Cancel</button><button type="button" class="btn warn" data-act="logoutconfirm">Logout</button></div></div></div>`:'';
-  const _delAcctModal=ui.confirmDelAcct?`<div class="mdl" role="dialog" aria-modal="true"><div class="mc gj-modal-surface" style="text-align:center"><h3>🗑️ Account Delete Request?</h3><p class="small muted">Kya aap sach mein apna account delete karne ki request bhejna chahte hain? Admin verify karke aapka account hata denge.</p><div class="mbtns"><button type="button" class="btn ghost" data-act="delacctcancel">Cancel</button><button type="button" class="btn warn" data-act="delacctconfirm">Send Request</button></div></div></div>`:'';
-  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal+_helpModal+_trayModal+_logoutModal+_delAcctModal;
+  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal+_helpModal+_trayModal;
   paint();
   ui.anim=false;
   if(ui.tab==='chat')scrollChatBottom();
@@ -3431,7 +3352,7 @@ function goTab(t,keep){awardStudyTime();flushTime(true);
   ui.tab=t; if(!keep){ui.subj=null;ui.book=null;ui.folder=null;ui.cat=null;ui.open=null;ui.buyCourse=null;}
   if(t!=='test')ui.test=null;
   if(t==='rank'&&typeof _gjLoadRankPeers==='function')_gjLoadRankPeers(true);
-  try{if(location.hash!=='#'+t)history.pushState({tab:t},'','#'+t);}catch(e){}
+  try{history.replaceState(null,'','#'+t)}catch(e){}
   render(); window.scrollTo(0,0);
 }
 
@@ -3508,26 +3429,8 @@ document.addEventListener('click',e=>{
   if(a==='opentray'){ui.trayOpen=true;ui.traySec='';return render();}
   if(a==='closetray'){ui.trayOpen=false;return render();}
   if(a==='togtraysec'){ui.traySec=(ui.traySec===v?'':v);return render();}
-  if(a==='settheme'){gjApplyTheme(v);gjToast('Theme: '+v);return render();}
-  if(a==='logoutask'){ui.trayOpen=false;ui.confirmLogout=true;return render();}
-  if(a==='logoutcancel'){ui.confirmLogout=false;return render();}
-  if(a==='logoutconfirm'){return doLogout();}
-  if(a==='delacctask'){ui.trayOpen=false;ui.confirmDelAcct=true;return render();}
-  if(a==='delacctcancel'){ui.confirmDelAcct=false;return render();}
-  if(a==='delacctconfirm'){
-    ui.confirmDelAcct=false;
-    const req={id:'da'+Date.now(),docId:fbDocId(),name:(p&&p.name)||'',mobile:(p&&p.mobile)||'',email:(p&&p.email)||'',cls:(p&&p.cls)||'',status:'pending',ts:Date.now()};
-    if(_db){_db.collection('accountDeletionRequests').doc(req.id).set(req).then(()=>gjToast('Account deletion request sent.')).catch(err=>{console.warn('delacct failed',err);gjToast('Request failed. Check internet.');});}
-    else{gjToast('Internet required to send request.');}
-    return render();
-  }
-  if(a==='trayedit'){
-    ui.trayOpen=false;
-    ob={name:p.name,mobile:p.mobile||'',email:p.email||(S.consent&&S.consent.email)||'',pin:p.pin||'',board:p.board,cls:String(p.cls),dist:p.dist,block:p.block,sid:p.sid==='pending'?'none':p.sid,reqName:p.sid==='pending'?p.schoolName:'',sent:p.sid==='pending',consent:!!S.consent,step:S.consent?2:0,otp:'',err:''};
-    ui.edit=true;
-    return render();
-  }
-  if(a==='traylogout'){ui.trayOpen=false;ui.confirmLogout=true;return render();}
+  if(a==='trayedit'){ui.trayOpen=false;ob={step:1,edit:true,name:p.name,cls:p.cls,board:p.board,dist:p.dist,block:p.block,schoolName:p.schoolName,schoolId:p.schoolId,pin:p.pin||'',mobile:p.mobile||'',email:p.email||'',err:'',sent:false};return render();}
+  if(a==='traylogout'){ui.trayOpen=false;return doLogout();}
   if(a==='trayshare'){ui.trayOpen=false;const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://github.com/vikashkumar0623-ship-it/Gayan-jyoti/releases/download/v1.0/Gyanjyoti.apk';const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/?dl=1';if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}}if(navigator.share){navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt}).catch(err=>{if(!err||err.name!=='AbortError'){ui.shareOpen=true;ui.shareMsg='';render();}});return;}ui.shareOpen=true;ui.shareMsg='';return render();}
   if(a==='shareapp'||a==='sharewa'||a==='shareig'||a==='sharefb'||a==='sharetg'||a==='sharex'||a==='sharesms'||a==='sharemail'||a==='sharecopy'){
     const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
@@ -3705,7 +3608,7 @@ document.addEventListener('click',e=>{
   if(a==='toggletheory'){
     const idx=+b.dataset.i, k=b.dataset.k;
     ui.open=(ui.open===idx)?null:idx;
-    if(k&&!S.studied[k]){S.studied[k]=1;S.studiedOn[k]=dk();markDay();save();}
+    if(k&&S.studied[k]===undefined){S.studied[k]=0;S.studiedOn[k]=dk();markDay();save();}
     return render();
   }
   if(a==='sqprev'){ui.sqIdx=Math.max(0,(ui.sqIdx||0)-1);return render()}
@@ -3808,27 +3711,22 @@ document.addEventListener('click',e=>{
   if(a==='theoryread'){
     const minS=+(b.dataset.min||20), elap=ui.qOpenAt?Math.floor((Date.now()-ui.qOpenAt)/1000):0;
     if(elap<minS)return;
-    const key=b.dataset.k, today=dk();
-    S.theoryAwardedOn=S.theoryAwardedOn||{};
-    if(S.theoryAwardedOn[key]===today){gjToast('Already awarded today!');return render();}
-    S.theoryAwardedOn[key]=today;
-    S.theoryPts=(S.theoryPts||0)+4;S.theoryLogs=S.theoryLogs||[];S.theoryLogs.push({d:today,key,pts:4,ts:Date.now()});
+    const key=b.dataset.k;
+    S.theoryPts=(S.theoryPts||0)+4;S.theoryLogs=S.theoryLogs||[];S.theoryLogs.push({d:dk(),pts:4,ts:Date.now()});
     const _tk=String(key||'').split('|');if(_tk.length>=2){const _tsk=_tk[0]+'|'+_tk[1];S.theoryPtsBySub=S.theoryPtsBySub||{};S.theoryPtsBySub[_tsk]=(S.theoryPtsBySub[_tsk]||0)+4;}
     ui.qOpenAt=Date.now();
-    if(!S.studied[key])S.studied[key]=0;
-    S.studiedOn[key]=today;markDay();save();syncToServer(true);
-    gjToast('+4 pts saved!');
+    if(S.studied[key]===undefined||S.studied[key]===true)S.studied[key]=0;
+    S.studiedOn[key]=dk();markDay();save();
+    if(typeof syncToServer==='function')syncToServer(true);
     return render();
   }
   if(a==='vidwatch'){
-    const mins=Math.min(10,Math.max(1,+(b.dataset.m||1))), ptsAdd=mins*2, key=b.dataset.k, now=Date.now();
-    S.videoLogs=S.videoLogs||[];
-    const lastForKey=[...S.videoLogs].reverse().find(x=>x&&x.key===key);
-    if(lastForKey&&(now-(lastForKey.ts||0))<60000){gjToast('Already counted recently!');return;}
+    const mins=+(b.dataset.m||1), ptsAdd=mins*2, key=b.dataset.k;
     S.videoPts=(S.videoPts||0)+ptsAdd;
-    S.videoLogs.push({key,subj:b.dataset.s||'Video',chap:b.dataset.ch||'Chapter',title:b.dataset.t||'Video',mins,pts:ptsAdd,ts:now});
-    if(S.studied[key]===undefined||S.studied[key]===true)S.studied[key]=0;S.studiedOn[key]=dk();markDay();save();syncToServer(true);
-    gjToast('+'+ptsAdd+' pts! Video watched');
+    S.videoLogs=S.videoLogs||[];
+    S.videoLogs.push({key,title:b.dataset.t||'Video',mins,pts:ptsAdd,ts:Date.now()});
+    if(S.studied[key]===undefined||S.studied[key]===true)S.studied[key]=0;S.studiedOn[key]=dk();markDay();save();
+    if(typeof syncToServer==='function')syncToServer(true);
     return render();
   }
   if(a==='ticksel'){
@@ -3859,9 +3757,9 @@ document.addEventListener('click',e=>{
           const k=keyBase+'|tick|'+di;
           if(ts.sel[di]===corr&&!S.studied[k]){S.studied[k]=1;S.studiedOn[k]=dk();anyNew=true;}
         });
-        if(anyNew){markDay();save();syncToServer(true);gjToast('Progress saved!');}
+        if(anyNew){markDay();save();syncToServer(true);}
       }
-    }catch(e){console.warn('ticksubmit error',e);gjToast('Could not save points. Please retry.');}
+    }catch(e){}
     return render();
   }
   if(a==='mtreset'){
@@ -3878,8 +3776,8 @@ document.addEventListener('click',e=>{
       const keyBase=b.dataset.cls+'|'+b.dataset.sid+'|'+b.dataset.fid+'|match|'+b.dataset.idx;
       let okCnt=0;
       for(let i=0;i<ms.n;i++){if(ms.links[i]===i)okCnt++;}
-      if(okCnt>0&&!S.studied[keyBase]){S.studied[keyBase]=okCnt;S.studiedOn[keyBase]=dk();markDay();save();syncToServer(true);gjToast('+'+okCnt+' pts saved!');}
-    }catch(e){console.warn('mtsubmit error',e);gjToast('Could not save match score.');}
+      if(okCnt>0&&!S.studied[keyBase]){S.studied[keyBase]=okCnt;S.studiedOn[keyBase]=dk();markDay();save();syncToServer(true);}
+    }catch(e){}
     return render();
   }
   if(a==='fibreset'){
@@ -3906,9 +3804,9 @@ document.addEventListener('click',e=>{
           const k=keyBase+'|fill|'+di;
           if(ok&&!S.studied[k]){S.studied[k]=1;S.studiedOn[k]=dk();anyNew=true;}
         });
-        if(anyNew){markDay();save();syncToServer(true);gjToast('Progress saved!');}
+        if(anyNew){markDay();save();syncToServer(true);}
       }
-    }catch(e){console.warn('fibcheck error',e);gjToast('Could not save fill-in-the-blanks.');}
+    }catch(e){}
     return render();
   }
   if(a==='admopt'||a==='admrev'){
@@ -3961,10 +3859,9 @@ document.addEventListener('click',e=>{
     ui.tab='test';
     const dt=(ADM&&Array.isArray(ADM.dailyTests)?ADM.dailyTests:[]).find(x=>x.id===v);
     if(!dt||!dt.qs||!dt.qs.length)return;
-    const pool=dt.qs.slice(0,20).map(q=>Array.isArray(q)?q:[q.q||'',Array.isArray(q.o)?q.o:[],typeof q.a==='number'?q.a:0,q.e||'',q.page||'',q.chapter||dt.subj||'']);
-    const idx=pool.map((_,i)=>i);
-    ui.test={stage:'run',subj:dt.title||dt.subj||'Daily Test',pool,daily:true,qs:idx,i:0,sel:null,ans:{},skip:{},times:{},start:Date.now(),qstart:Date.now(),modal:null};
-    startTick();try{window.scrollTo(0,0);}catch(err){}return render();
+    const qs=dt.qs.slice(0,10).map((q,idx)=>({q:q.q,o:q.o,a:q.a,e:q.e||'',t:'mcq'}));
+    ui.test={stage:'run',subj:dt.title,qs,i:0,ans:Array(qs.length).fill(null),at:Date.now()};
+    return render();
   }
   if(a==='tstartall'){
     const p=S.profile, today=dk();
@@ -4022,10 +3919,7 @@ document.addEventListener('click',e=>{
     if(!ob.dist||!ob.block){ob.err='Select a district and block first.';return render()}
     const reqObj={id:'sr'+Date.now(),name:ob.reqName.trim(),board:ob.board,dist:ob.dist,block:ob.block,ts:Date.now()};
     S.requests.push(reqObj);
-    if(_db){
-      _db.collection('schoolRequests').doc(reqObj.id).set(reqObj).catch(()=>{});
-      _db.collection('gayan').doc('adminState').update({requests:firebase.firestore.FieldValue.arrayUnion(reqObj)}).catch(err=>{console.warn('adminState request fallback',err);});
-    }
+    if(_db){_db.collection('gayan').doc('adminState').update({requests:firebase.firestore.FieldValue.arrayUnion(reqObj)}).catch(()=>{});}
     save();ob.sent=true;ob.err='';return render();
   }
   if(a==='start'){
@@ -4148,15 +4042,8 @@ document.addEventListener('click',e=>{
     const okId=isMob?((found.profile.email||'').toLowerCase()===chk):((found.profile.mobile||'')===chk);
     const okCls=(+found.profile.cls===clsVal);
     if(!okId||!okCls){ui.loginErr='Email/Mobile ya Class match nahi hui. Sahi details daalein.';return render();}
-    gjSha256(np).then(h=>{
-      found.profile.pin=np;
-      found.profile.pinHash=h;
-      S=found;ALL.active=S.id;ui.loggedOut=false;ui.loginStep=0;ui.loginOtp='';ui.fpCheck='';ui.fpCls='';ui.fpPin='';ui.loginErr='';
-      save();syncToServer(true);claimActiveSession();
-      gjToast('New PIN saved!');
-      goTab('home');
-    });
-    return;
+    found.profile.pin=np;S=found;ALL.active=S.id;ui.loggedOut=false;ui.loginStep=0;ui.loginOtp='';ui.fpCheck='';ui.fpCls='';ui.fpPin='';ui.loginErr='';save();syncToServer(true);claimActiveSession();
+    return goTab('home');
   }
   if(a==='gotosignup'){ui.authMode='signup';ob.mobile=(ui.loginMob||'').trim();ui.loginErr='';ui.loginNotFound=false;return render()}
   if(a==='googlesignup'){
@@ -4194,9 +4081,12 @@ document.addEventListener('click',e=>{
         ui.loginErr='📡 No internet connection! Please turn on your internet and try again.';ui.loginNotFound=false;return render();
       }
       if(_db){
+        const fallbackScan=()=>_db.collection('students').limit(500).get().then(snap=>{
+          const hit=[];snap.forEach(doc=>{const d=doc.data()||{};if((d.mobile||'').trim()===m||(d.email||'').trim().toLowerCase()===ml)hit.push(d);});return hit;
+        });
         const qP=/^\d{10}$/.test(m)
-          ?_db.collection('students').doc(m).get().then(doc=>doc.exists?[doc.data()]:_db.collection('students').where('mobile','==',m).limit(1).get().then(snap=>snap.empty?[]:[snap.docs[0].data()]))
-          :_db.collection('students').where('email','==',ml).limit(1).get().then(snap=>snap.empty?[]:[snap.docs[0].data()]);
+          ?_db.collection('students').doc(m).get().then(doc=>doc.exists?[doc.data()]:fallbackScan())
+          :_db.collection('students').where('email','==',ml).limit(1).get().then(snap=>snap.empty?fallbackScan():[snap.docs[0].data()]);
         qP.then(arr=>{
           if(arr&&arr.length){
             const d=arr[0], empty0=(ALL.kids.length===1&&!ALL.kids[0].profile)?ALL.kids[0]:null, nk=empty0||blankKid('k'+Date.now());
@@ -4258,12 +4148,8 @@ document.addEventListener('click',e=>{
       render();
     };
     gjSha256(pin).then(h=>{
-      if(!found.profile.pin&&!found.profile.pinHash){
-        ui.loginErr='Is account ka PIN set nahi hai. Google Sign-In ya Forgot PIN se login karein.';
-        return render();
-      }
-      if((found.profile.pin&&found.profile.pin===pin)||(found.profile.pinHash&&found.profile.pinHash===h)){
-        return finishLogin(null,h);
+      if((!found.profile.pin&&!found.profile.pinHash)||(found.profile.pin&&found.profile.pin===pin)||(found.profile.pinHash&&found.profile.pinHash===h)){
+        return finishLogin(found.profile.pin?null:pin,h);
       }
       if(typeof firebase!=='undefined'&&firebase.auth&&found.profile.email&&pin.length>=6){
         firebase.auth().signInWithEmailAndPassword(found.profile.email,pin).then(()=>{finishLogin(pin,h);}).catch(onFail);
@@ -4273,7 +4159,7 @@ document.addEventListener('click',e=>{
     });
     return;
   }
-  if(a==='logout'){ui.confirmLogout=true;return render();}
+  if(a==='logout'){try{localStorage.setItem('gj-logged-out','1');}catch(ex){}ui.loggedOut=true;ui.authMode='login';ui.loginStep=0;ui.loginOtp='';ui.loginErr='';return render()}
   if(a==='sendotp'){if(!validEmail((ob.email||'').trim()))return fail('Enter a valid email address.');ob.step=1;ob.err='';return render()}
   if(a==='verifyotp'){if((ob.otp||'').trim()!=='123456')return fail('Incorrect code.');ob.step=2;ob.err='';return render()}
   if(a==='authback'){ob.step=Math.max(0,ob.step-1);ob.err='';return render()}
@@ -4292,13 +4178,9 @@ document.addEventListener('click',e=>{
     const k=ALL.kids.find(x=>x.id===ui.switchTarget);
     if(!k||!k.profile){ui.switchTarget=null;return render();}
     const pin=(ui.switchPin||'').trim();
-    gjSha256(pin).then(h=>{
-      const ok=(k.profile.pin&&pin===k.profile.pin)||(k.profile.pinHash&&h===k.profile.pinHash);
-      if(!ok){ui.switchErr='Galat PIN. Sahi 4-digit PIN daalein.';return render();}
-      ui.switchTarget=null;ui.switchPin='';ui.switchErr='';
-      S=k;ALL.active=k.id;save();ui.subj=null;ui.open=null;ui.test=null;ui.confirmReset=false;goTab('me');
-    });
-    return;
+    if(pin!==k.profile.pin){ui.switchErr='Galat PIN. Sahi 4-digit PIN daalein.';return render();}
+    ui.switchTarget=null;ui.switchPin='';ui.switchErr='';
+    S=k;ALL.active=k.id;save();ui.subj=null;ui.open=null;ui.test=null;ui.confirmReset=false;return goTab('me');
   }
   if(a==='switch'){
     const k=ALL.kids.find(x=>x.id===v);
@@ -4407,10 +4289,10 @@ function buildFbAnalytics(){
     addPb(sb,'videoPts',pts);
     sl.push({subj:sb,chapter:vl.chap||'Chapter',source:'Video Class (🎬)',q:vl.title||'Video Lecture ('+(vl.mins||1)+' min)',yourAns:'Watched '+(vl.mins||1)+' min',correctAns:'—',status:'correct',ok:true,pts,tag:'Video'});
   });
-  const latestTestByKey={};
+  const latestTestBySub={};
   (S.attempts||[]).forEach(at=>{
     const sb=at.subj||'Test', net=(at.netPts!==undefined?at.netPts:(at.score||0));
-    latestTestByKey[testAttemptKey(at)]={sb,net};
+    latestTestBySub[sb]=net;
     if(Array.isArray(at.det)){
       at.det.forEach((d,i)=>{
         const st=d.ok?'correct':(d.sk||d.sel===null||d.sel===undefined?'skipped':'wrong');
@@ -4420,7 +4302,7 @@ function buildFbAnalytics(){
       sl.push({subj:sb,chapter:at.chapter||'Chapter 1',source:'Test #'+(at.n||1),q:sb+' Test ('+(at.score||0)+'/'+(at.total||5)+')',yourAns:(at.score||0)+' right',correctAns:(at.total||5)+' total',status:(at.score||0)>0?'correct':'wrong',ok:(at.score||0)>0,pts:net,tag:'MCQ'});
     }
   });
-  Object.values(latestTestByKey).forEach(({sb,net})=>addPb(sb,'testPts',net));
+  Object.entries(latestTestBySub).forEach(([sb,net])=>addPb(sb,'testPts',net));
   return {solvedList:sl.slice(-80),pointsBreakdown:Object.values(pb).sort((a,b)=>b.total-a.total)};
 }
 function syncToServer(force){
@@ -4442,12 +4324,12 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v63',basePts:S.basePts||0,videoPts:S.videoPts||0,videoLogs:(S.videoLogs||[]).slice(-60),theoryPts:S.theoryPts||0,theoryLogs:(S.theoryLogs||[]).slice(-60),theoryPtsBySub:S.theoryPtsBySub||{},theoryAwardedOn:S.theoryAwardedOn||{},setScores:S.setScores||{},testCorrectQ:S.testCorrectQ||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v65',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
         ...buildFbAnalytics(),attempts:(S.attempts||[]).slice(-5).reverse(),lastSeen:now
-      },{merge:true}).catch(err=>{console.warn('syncToServer error',err);});
+      },{merge:true}).catch(()=>{});
     }
   }catch(e){}
 }
@@ -4481,19 +4363,7 @@ if(['home','study','book','course','test','rank','me'].includes(h))ui.tab=h;
 render();
 if(typeof firebase!=='undefined')initFirebaseStudent();
 else window.addEventListener('DOMContentLoaded',()=>{initFirebaseStudent();if(typeof render==='function')render();});
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{fetch('./sw.js',{method:'HEAD'}).then(r=>{if(r&&r.ok)navigator.serviceWorker.register('./sw.js').catch(()=>{});}).catch(()=>{});});}
-window.addEventListener('popstate',()=>{
-  if(ui.fullImg){ui.fullImg=null;render();return;}
-  if(ui.trayOpen){ui.trayOpen=false;render();return;}
-  if(ui.shareOpen){ui.shareOpen=false;render();return;}
-  if(ui.helpOpen){ui.helpOpen=false;render();return;}
-  if(ui.confirmLogout){ui.confirmLogout=false;render();return;}
-  if(ui.confirmDelAcct){ui.confirmDelAcct=false;render();return;}
-  const h=(location.hash||'').slice(1);
-  if(['home','study','book','course','test','rank','me'].includes(h)){
-    ui.tab=h;ui.cat=null;ui.open=null;render();
-  }
-});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 </script>
 
 
@@ -4512,8 +4382,10 @@ window.addEventListener('popstate',()=>{
   function syncViewportZoom(){
     const mv=document.querySelector('meta[name="viewport"]');
     if(!mv)return;
-    const lock=false;
-    const want='width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover';
+    const lock=isMcqPage();
+    const want=lock
+      ?'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'
+      :'width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover';
     if(mv.getAttribute('content')!==want)mv.setAttribute('content',want);
     if(lock&&_pageZ!==1){
       _pageZ=1;
