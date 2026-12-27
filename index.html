@@ -399,7 +399,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v59';
+window.__GJ_VER__='v62';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -906,6 +906,7 @@ function initFirebaseStudent(){
         if(d&&d.districts){
           const sig=String(d.updatedAt||'')+'|'+Object.keys(d.content||{}).length;
           if(sig&&sig===_lastAdmSig&&doc.metadata&&doc.metadata.fromCache)return;
+          if(sig&&_lastAdmSig&&sig!==_lastAdmSig){window._gjContentLoaded={};}
           _lastAdmSig=sig;
           const prevAdm=ADM;
           ADM=d;_lastSchKey='';_lastPeerKey='';
@@ -1107,8 +1108,9 @@ function fmtMath(v){
   const raw=String(v===undefined||v===null?'':v);
   if(!raw)return '';
   const st={n:0};
-  if(_GJ_DELIM_RE.test(raw))return '<span class="gj-math">'+esc(_colorizeCancel(raw,st))+'</span>';
-  if(!_GJ_TEX_RE.test(raw))return esc(raw);
+  const _safeFmt=s=>esc(s).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/&lt;(\/?)b&gt;/gi,'<$1b>').replace(/&lt;(\/?)strong&gt;/gi,'<$1strong>');
+  if(_GJ_DELIM_RE.test(raw))return '<span class="gj-math">'+_safeFmt(_colorizeCancel(raw,st))+'</span>';
+  if(!_GJ_TEX_RE.test(raw))return _safeFmt(raw);
   return raw.split(/\r?\n/).map(line=>{
     const t=line.trim();
     if(!t)return '';
@@ -1998,7 +2000,7 @@ function viewStudy(isBookMode){
   if(!s){ui.subj=null;return viewStudy();}
 
   if(!ui.book){
-    const _hideEmpty=!(ADM&&ADM.uiControls&&ADM.uiControls.showEmpty===true);
+    const _hideEmpty=true;
     const availBooks=BOOKS.filter(bk=>(!ADM||!ADM.uiControls||!ADM.uiControls.books||ADM.uiControls.books[bk.id]!==false)&&s.folders.some(f=>(f.book||'bseb')===bk.id&&(!_hideEmpty||collectFolderItems(f).length>0)));
     if(_bkMode){
       return `<section><button class="link" data-act="back">‹ All subjects</button></section>
@@ -2024,7 +2026,7 @@ function viewStudy(isBookMode){
   }
 
   const bkObj=BOOKS.find(b=>b.id===ui.book)||BOOKS[0];
-  const _hideEmpty=!(ADM&&ADM.uiControls&&ADM.uiControls.showEmpty===true);
+  const _hideEmpty=true;
   const bookFolders=s.folders.filter(f=>(f.book||'bseb')===bkObj.id&&(!_hideEmpty||collectFolderItems(f).length>0));
 
   if(!ui.folder){
@@ -2093,7 +2095,7 @@ function viewStudy(isBookMode){
     }).join('')}</div>`}</section>`:'';
     const testSetsHtml=(!subFlds.length||allItems.length)?['mcq'].map(cid=>{
       const cObj=CATS.find(x=>x.id===cid);
-      if(!cObj||(ADM&&ADM.uiControls&&ADM.uiControls.cats&&ADM.uiControls.cats[cid]===false)||(curFl.hiddenCats&&curFl.hiddenCats[cid]))return '';
+      if(!cObj||(curFl.hiddenCats&&curFl.hiddenCats[cid]))return '';
       const cIts=allItems.filter(it=>normCat(it.type||'mcq')===cid);
       if(!cIts.length)return '';
       const tSets=Math.max(1,Math.ceil(cIts.length/10));
@@ -4287,7 +4289,7 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v59',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v62',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
