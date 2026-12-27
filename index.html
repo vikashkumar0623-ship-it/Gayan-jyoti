@@ -399,7 +399,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v66';
+window.__GJ_VER__='v70';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -4062,8 +4062,8 @@ document.addEventListener('click',e=>{
         if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
         const msg=(c==='auth/operation-not-allowed'||c==='auth/unauthorized-domain')
           ?'Google Sign-In abhi available nahi hai — Mobile/Email se Login ya Sign Up karein.'
-          :'Google Sign-In error: '+(err&&err.message||'Dubara try karein.');
-        if(ui.authMode==='login')ui.loginErr=msg;else ob.err=msg;
+          :((err&&err.code==='auth/network-request-failed')?'':'');
+        if(msg){if(ui.authMode==='login')ui.loginErr=msg;else ob.err=msg;}else{ui.loginErr='';ob.err='';}
         render();
       });
       return;
@@ -4324,7 +4324,7 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v66',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v70',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
@@ -4744,30 +4744,54 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 <script id="gj-update-apk-popup">
 (function(){
   var DEFAULT_APK = 'https://github.com/vikashkumar0623-ship-it/Gayan-jyoti/releases/download/v1.0/Gyanjyoti.apk';
+  function getInstalledApkCode(){
+    try{
+      if(typeof window.__GJ_APK_CODE__==='number'&&window.__GJ_APK_CODE__>0)return window.__GJ_APK_CODE__;
+      var qs=new URLSearchParams(window.location.search||'');
+      var c=parseInt(qs.get('apkc')||'0',10);
+      if(c>0)return c;
+    }catch(e){}
+    return 0;
+  }
   function showUpdPop(){
     try{
-      if(sessionStorage.getItem('gj_upd_pop_off')==='1')return;
       if(document.getElementById('gj-upd-modal'))return;
       var uc=(typeof ADM!=='undefined'&&ADM&&ADM.uiControls)?ADM.uiControls:null;
       if(!uc||uc.updatePopup!==true)return;
+      var targetCode=parseInt(uc.updateApkCode||'0',10)||0;
+      var installedCode=getInstalledApkCode();
+      // Automatic check: if installed APK is already up to date, never show popup!
+      if(targetCode>0&&installedCode>0&&installedCode>=targetCode)return;
       var url=(uc.updateApkUrl&&/^https?:\/\//i.test(uc.updateApkUrl))?uc.updateApkUrl:DEFAULT_APK;
+      var updKey=String(targetCode||uc.updateVersion||'')+'|'+url;
+      if(uc.updateVersion&&window.__GJ_VER__&&String(uc.updateVersion)===String(window.__GJ_VER__)&&installedCode===0)return;
+      // Only use done-key permanently when APK version code isn't detectable
+      if(targetCode===0||installedCode===0){
+        if(localStorage.getItem('gj_upd_done_key')===updKey)return;
+      }
+      var laterAt=+(localStorage.getItem('gj_upd_later_at')||0);
+      if(localStorage.getItem('gj_upd_later_key')===updKey&&(Date.now()-laterAt)<86400000)return;
+      var verLine=(targetCode>0&&installedCode>0)?('<div style="font-size:.78rem;color:#64748b;margin:-8px 0 12px">Installed: v'+installedCode+' → New: v'+targetCode+'</div>'):'';
       var ov=document.createElement('div');
       ov.id='gj-upd-modal';
       ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.68);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px);';
       ov.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:18px;max-width:340px;width:100%;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,-apple-system,sans-serif;">'
         +'<div style="font-size:2.2rem;margin-bottom:6px">📢</div>'
         +'<h3 style="margin:0 0 8px;font-size:1.15rem;color:#1e3a8a">Naya Update Available Hai!</h3>'
-        +'<p style="margin:0 0 16px;font-size:.9rem;line-height:1.45;color:#334155">GYAN JYOTI App ka naya version aa gaya hai. Purana app uninstall kiye bina <b>Update</b> karein — aapke saare points, rank aur progress safe rahenge.</p>'
-        +'<a href="'+url+'" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:700;text-decoration:none;font-size:.95rem;margin-bottom:8px;">⬇️ Update Now</a>'
-        +'<button id="gj-upd-later" type="button" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-weight:600;font-size:.88rem;cursor:pointer;">Baad Mein</button>'
+        +'<p style="margin:0 0 16px;font-size:.9rem;line-height:1.45;color:#334155">GYAN JYOTI App ka naya version aa gaya hai. Aapke saare points, rank aur progress safe rahenge.</p>'
+        +verLine
+        +'<a id="gj-upd-now" href="'+url+'" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:700;text-decoration:none;font-size:.95rem;margin-bottom:8px;">⬇️ Update Now</a>'
+        +'<button id="gj-upd-later" type="button" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-weight:600;font-size:.88rem;cursor:pointer;">Skip</button>'
         +'</div>';
       document.body.appendChild(ov);
+      var bn=document.getElementById('gj-upd-now');
+      if(bn)bn.onclick=function(){try{if(targetCode===0||installedCode===0)localStorage.setItem('gj_upd_done_key',updKey);}catch(e){}ov.remove();};
       var b=document.getElementById('gj-upd-later');
-      if(b)b.onclick=function(){sessionStorage.setItem('gj_upd_pop_off','1');ov.remove();};
+      if(b)b.onclick=function(){try{localStorage.setItem('gj_upd_later_key',updKey);localStorage.setItem('gj_upd_later_at',String(Date.now()));}catch(e){}ov.remove();};
     }catch(e){}
   }
   setTimeout(showUpdPop,2500);
-  setInterval(showUpdPop,8000);
+  setInterval(showUpdPop,15000);
 })();
 </script>
 <script id="gj-no-internet-banner">
