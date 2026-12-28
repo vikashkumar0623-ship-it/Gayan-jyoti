@@ -399,7 +399,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v75';
+window.__GJ_VER__='v76';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -2082,7 +2082,7 @@ function viewStudy(isBookMode){
 
   if(!ui.folder){
     if(true){
-      return `<section><button class="link" data-act="backbook">‹ ${esc(s.name)} books</button></section>
+      return `<section><button class="link" data-act="backbook">‹ ${ui._skippedBook?'All subjects':(esc(s.name)+' books')}</button></section>
       <section><div style="display:flex;flex-direction:column;gap:12px">${bookFolders.map((fl,fi)=>{
         const items=collectFolderItems(fl), locked=!!fl.paid&&!isUnlocked(fl.id);
         const read=items.filter((_,i)=>S.studied[cls+'|'+s.id+'|'+fl.id+'|'+i]).length;
@@ -3431,7 +3431,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
   if(ui.tab==='chat')scrollChatBottom();
 }
 function goTab(t,keep){awardStudyTime();flushTime(true);
-  ui.tab=t; if(!keep){ui.subj=null;ui.book=null;ui.folder=null;ui.cat=null;ui.open=null;ui.buyCourse=null;}
+  ui.tab=t; if(!keep){ui.subj=null;ui.book=null;ui._skippedBook=false;ui.folder=null;ui.cat=null;ui.open=null;ui.buyCourse=null;}
   if(t!=='test')ui.test=null;
   if(t==='rank'&&typeof _gjLoadRankPeers==='function')_gjLoadRankPeers(true);
   try{history.replaceState(null,'','#'+t)}catch(e){}
@@ -3557,7 +3557,7 @@ document.addEventListener('click',e=>{
       if(ui.bookSol){ui.bookSol=false;return render();}
       if(ui.subPath&&ui.subPath.length){ui.subPath.pop();return render();}
       if(ui.folder){ui.folder=null;ui.subPath=[];ui.payStep=0;ui.payState=null;return render();}
-      if(ui.book){ui.book=null;return render();}
+      if(ui.book){if(ui._skippedBook||ui.book==='__all__'){ui.subj=null;ui.book=null;ui._skippedBook=false;}else{ui.book=null;}return render();}
       if(ui.subj){ui.subj=null;return render();}
       return goTab('home');
     }
@@ -3911,7 +3911,7 @@ document.addEventListener('click',e=>{
     if(!S.studied[key]){S.studied[key]=ptsVal;S.studiedOn[key]=dk();markDay();save();}
     return render();
   }
-  if(a==='back'){ui.subj=null;ui.book=null;ui.folder=null;ui.cat=null;ui.open=null;return render()}
+  if(a==='back'){ui.subj=null;ui.book=null;ui._skippedBook=false;ui.folder=null;ui.cat=null;ui.open=null;return render()}
   if(a==='finishback'){
     awardStudyTime();
     ui.open=null;ui.qOpenAt=0;ui.cat=null;
@@ -4418,7 +4418,7 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v75',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v76',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
