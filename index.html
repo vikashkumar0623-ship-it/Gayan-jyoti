@@ -399,7 +399,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v73';
+window.__GJ_VER__='v74';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -2268,128 +2268,182 @@ function viewStudy(isBookMode){
       }).join('')}</div></section>${/math|गणित/i.test(String((s&&s.name)||''))?'':`<div class="actbar"><div class="in"><button class="btn ghost" data-act="backcat">${L('‹ Folders','‹ फ़ोल्डर')}</button>${nextSec?`<button class="btn" data-act="nextsec" data-ncat="${nextSec.id}" data-ncname="${esc(nextSec.name)}" data-prevsec="${esc(catObj.name)}" data-chap="${esc(fl.name)}">Next · ${esc(nextSec.name)} ›</button>`:(nextChap?`<button class="btn" data-act="nextchap" data-cid="${esc(nextChap.id)}" data-cname="${esc(nextChap.name)}" data-prev="${esc(fl.name)}" data-cat="Chapter Theory">Next · ${esc(nextChap.name)} ›</button>`:`<button class="btn" data-act="finishback">Completed ✓</button>`)}</div></div>`}`;
     }
     if(catObj.id==='fill'){
-      const _fk=cls+'|'+s.id+'|'+fl.id+'|fill';
       window._gjFillState=window._gjFillState||{};
-      if(!window._gjFillState[_fk]||window._gjFillState[_fk].n!==catItems.length){
-        const _ord=catItems.map((_,i)=>i);
-        for(let i=_ord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=_ord[i];_ord[i]=_ord[j];_ord[j]=t;}
-        window._gjFillState[_fk]={n:catItems.length,order:_ord,placed:{},checked:false,selWord:null};
+      window._gjSetOpen=window._gjSetOpen||{};
+      const _gk=cls+'|'+s.id+'|'+fl.id+'|fill';
+      const _SET_SZ=10;
+      const _sets=[];
+      for(let _st=0;_st<catItems.length;_st+=_SET_SZ){
+        _sets.push({start:_st,items:catItems.slice(_st,_st+_SET_SZ)});
       }
-      const _fs=window._gjFillState[_fk];
-      const _usedSet=new Set(Object.values(_fs.placed));
-      const _normA=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
-      let _fOk=0,_fBad=0;
-      if(_fs.checked){
-        catItems.forEach(({it},di)=>{
-          const wi=_fs.placed[di];
-          const ok=(wi!==undefined)&&_normA(catItems[wi].it.ans)===_normA(it.ans);
-          if(ok)_fOk++;else _fBad++;
-        });
-      }
-      const _bankHtml=_fs.order.map((wi,pos)=>{
-        const _used=_usedSet.has(wi);
-        const _sel=_fs.selWord===wi;
-        const _lbl=String.fromCharCode(65+(pos%26));
-        const _txt=trText(catItems[wi].it.ans||'',ui.lang);
-        return `<button type="button" class="gj-fib-chip" data-fk="${esc(_fk)}" data-wi="${wi}" ${_fs.checked?'disabled':''} style="touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;font-weight:700;font-size:.88rem;cursor:${_used?'default':'grab'};border:2px solid ${_sel?'#2563EB':(_used?'var(--line)':'#3B82F6')};background:${_sel?'#2563EB':(_used?'var(--bg)':'#EFF6FF')};color:${_sel?'#fff':(_used?'var(--muted)':'#1E3A8A')};opacity:${_used?'.35':'1'};box-shadow:${_used?'none':'0 2px 0 rgba(37,99,235,.22)'}"><span style="font-size:.75rem;font-weight:800;opacity:.85">${_lbl}.</span><span>${fmtMath(_txt)}</span></button>`;
-      }).join('');
-      const _qsHtml=catItems.map(({it},di)=>{
-        const wi=_fs.placed[di];
-        const hasVal=wi!==undefined;
-        const _valTxt=hasVal?trText(catItems[wi].it.ans||'',ui.lang):'';
-        const _ok=_fs.checked&&hasVal&&_normA(catItems[wi].it.ans)===_normA(it.ans);
-        const _bad=_fs.checked&&!_ok;
-        const _slotStyle=_ok?'background:#16A34A;color:#fff;border:2px solid #15803D':_bad?'background:#DC2626;color:#fff;border:2px solid #B91C1C':hasVal?'background:#EFF6FF;color:#1D4ED8;border:2px solid #2563EB':'background:var(--bg);color:var(--muted);border:2px dashed #94A3B8';
-        const _slotHtml=`<span class="gj-fib-slot" role="button" tabindex="0" data-fk="${esc(_fk)}" data-di="${di}" style="display:inline-flex;align-items:center;justify-content:center;min-width:96px;min-height:32px;padding:3px 10px;margin:0 4px;border-radius:10px;font-weight:800;font-size:.9rem;vertical-align:middle;cursor:pointer;transition:all .15s;${_slotStyle}">${hasVal?fmtMath(_valTxt):(ui.lang==='en'?'Drop / Tap':'यहाँ छोड़ें')}</span>`;
-        const _rawQ=esc(trText(it.q||'',ui.lang));
-        const _qWithSlot=/_{2,}/.test(_rawQ)?_rawQ.replace(/_{2,}/,_slotHtml):(_rawQ+' '+_slotHtml);
-        return `<div style="background:var(--surface);border:1.5px solid ${_ok?'#16A34A':_bad?'#DC2626':'var(--line)'};border-radius:14px;padding:12px 13px;box-shadow:0 2px 6px rgba(15,23,42,.04)">
-         <div style="display:flex;gap:7px;align-items:flex-start">
-          <span class="num" style="flex:none;font-weight:800;font-size:.9rem;color:var(--primary);min-width:22px">${di+1}.</span>
-          <div style="flex:1;min-width:0;font-weight:600;font-size:.96rem;line-height:1.85;color:var(--ink)">${_qWithSlot}</div>
-         </div>
-         ${_bad?`<div style="margin-top:6px;padding:5px 9px;border-radius:8px;background:#DCFCE7;color:#15803D;font-size:.82rem;font-weight:700">✓ ${ui.lang==='en'?'Correct':'सही उत्तर'}: ${fmtMath(trText(it.ans||'',ui.lang))}</div>`:''}
-        </div>`;
-      }).join('');
-      const _allFilled=Object.keys(_fs.placed).length===catItems.length;
       return `<section style="display:flex;flex-direction:column;gap:10px">
-      <div style="position:sticky;top:52px;z-index:20;background:var(--surface);border:1.5px solid var(--primary);border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(15,23,42,.09)">
-       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px">
-        <b style="font-size:.84rem;color:var(--ink)">📦 ${ui.lang==='en'?'Word Bank — Drag & drop into blanks':'उत्तर बॉक्स — दबाकर खींचें और खाली जगह में छोड़ें'}</b>
-        ${_fs.checked?`<span style="font-size:.8rem;font-weight:800;white-space:nowrap"><span style="color:#15803D">✓ ${_fOk}</span> · <span style="color:#DC2626">✗ ${_fBad}</span></span>`:`<span class="num small muted">${Object.keys(_fs.placed).length}/${catItems.length}</span>`}
-       </div>
-       <div style="display:flex;flex-wrap:wrap;gap:7px">${_bankHtml}</div>
-      </div>
-      ${_qsHtml}
-      ${_fs.checked?`<div style="background:${_fBad===0?'#DCFCE7':'#FEF3C7'};border:1.5px solid ${_fBad===0?'#16A34A':'#F59E0B'};border-radius:14px;padding:12px;text-align:center">
-       <div style="font-size:1.05rem;font-weight:800;color:${_fBad===0?'#15803D':'#92400E'}">✓ ${_fOk} ${ui.lang==='en'?'Correct':'सही'} &nbsp;·&nbsp; ✗ ${_fBad} ${ui.lang==='en'?'Wrong':'गलत'} &nbsp;(${ui.lang==='en'?'Total':'कुल'}: ${catItems.length})</div>
-      </div>`:''}
-      <div style="display:grid;grid-template-columns:${_fs.checked?'1fr':'1.4fr 1fr'};gap:8px;margin-top:2px">
-       ${_fs.checked?'':`<button type="button" class="btn" data-act="fibcheck" data-fk="${esc(_fk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}">${_allFilled?'✓ ':'🔍 '}${ui.lang==='en'?'Check Answers':'उत्तर जाँचें'}</button>`}
-       <button type="button" class="btn ghost" data-act="fibreset" data-fk="${esc(_fk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
-      </div>
+      ${_sets.map((_set,_si)=>{
+        const _setItems=_set.items, _st=_set.start;
+        const _fk=_gk+'|s'+_si;
+        if(!window._gjFillState[_fk]||window._gjFillState[_fk].n!==_setItems.length){
+          const _ord=_setItems.map((_,i)=>i);
+          for(let i=_ord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=_ord[i];_ord[i]=_ord[j];_ord[j]=t;}
+          window._gjFillState[_fk]={n:_setItems.length,order:_ord,placed:{},checked:false,selWord:null};
+        }
+        const _fs=window._gjFillState[_fk];
+        const _usedSet=new Set(Object.values(_fs.placed));
+        const _normA=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+        let _fOk=0,_fBad=0;
+        if(_fs.checked){
+          _setItems.forEach(({it},di)=>{
+            const wi=_fs.placed[di];
+            const ok=(wi!==undefined)&&_normA(_setItems[wi].it.ans)===_normA(it.ans);
+            if(ok)_fOk++;else _fBad++;
+          });
+        }
+        const _isOpen=window._gjSetOpen[_gk]===_si;
+        const _badge=_fs.checked
+          ?`<span style="font-size:.82rem;font-weight:800;white-space:nowrap"><span style="color:#15803D">✓ ${_fOk}</span> · <span style="color:#DC2626">✗ ${_fBad}</span></span>`
+          :`<span class="num small muted" style="white-space:nowrap">${Object.keys(_fs.placed).length}/${_setItems.length}</span>`;
+        const _hdr=`<button type="button" data-act="settog" data-gk="${esc(_gk)}" data-si="${_si}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--ink)">
+          <b style="font-size:.95rem;color:var(--ink);flex:1;min-width:0">📝 ${ui.lang==='en'?'Set':'सेट'} ${_si+1} <span class="small muted" style="font-weight:600">(${_st+1}–${_st+_setItems.length})</span></b>
+          <span style="display:flex;align-items:center;gap:8px;flex:none">${_badge}<span style="font-size:1rem;color:var(--primary);font-weight:900">${_isOpen?'▾':'▸'}</span></span>
+        </button>`;
+        if(!_isOpen){
+          return `<div style="background:var(--surface);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 2px 6px rgba(15,23,42,.04)">${_hdr}</div>`;
+        }
+        const _bankHtml=_fs.order.map((wi,pos)=>{
+          const _used=_usedSet.has(wi);
+          const _sel=_fs.selWord===wi;
+          const _lbl=String.fromCharCode(65+(pos%26));
+          const _txt=trText(_setItems[wi].it.ans||'',ui.lang);
+          return `<button type="button" class="gj-fib-chip" data-fk="${esc(_fk)}" data-wi="${wi}" ${_fs.checked?'disabled':''} style="touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;font-weight:700;font-size:.88rem;cursor:${_used?'default':'grab'};border:2px solid ${_sel?'#2563EB':(_used?'var(--line)':'#3B82F6')};background:${_sel?'#2563EB':(_used?'var(--bg)':'#EFF6FF')};color:${_sel?'#fff':(_used?'var(--muted)':'#1E3A8A')};opacity:${_used?'.35':'1'};box-shadow:${_used?'none':'0 2px 0 rgba(37,99,235,.22)'}"><span style="font-size:.75rem;font-weight:800;opacity:.85">${_lbl}.</span><span>${fmtMath(_txt)}</span></button>`;
+        }).join('');
+        const _qsHtml=_setItems.map(({it},di)=>{
+          const wi=_fs.placed[di];
+          const hasVal=wi!==undefined;
+          const _valTxt=hasVal?trText(_setItems[wi].it.ans||'',ui.lang):'';
+          const _ok=_fs.checked&&hasVal&&_normA(_setItems[wi].it.ans)===_normA(it.ans);
+          const _bad=_fs.checked&&!_ok;
+          const _slotStyle=_ok?'background:#16A34A;color:#fff;border:2px solid #15803D':_bad?'background:#DC2626;color:#fff;border:2px solid #B91C1C':hasVal?'background:#EFF6FF;color:#1D4ED8;border:2px solid #2563EB':'background:var(--bg);color:var(--muted);border:2px dashed #94A3B8';
+          const _slotHtml=`<span class="gj-fib-slot" role="button" tabindex="0" data-fk="${esc(_fk)}" data-di="${di}" style="display:inline-flex;align-items:center;justify-content:center;min-width:96px;min-height:32px;padding:3px 10px;margin:0 4px;border-radius:10px;font-weight:800;font-size:.9rem;vertical-align:middle;cursor:pointer;transition:all .15s;${_slotStyle}">${hasVal?fmtMath(_valTxt):(ui.lang==='en'?'Drop / Tap':'यहाँ छोड़ें')}</span>`;
+          const _rawQ=esc(trText(it.q||'',ui.lang));
+          const _qWithSlot=/_{2,}/.test(_rawQ)?_rawQ.replace(/_{2,}/,_slotHtml):(_rawQ+' '+_slotHtml);
+          return `<div style="background:var(--surface);border:1.5px solid ${_ok?'#16A34A':_bad?'#DC2626':'var(--line)'};border-radius:14px;padding:12px 13px;box-shadow:0 2px 6px rgba(15,23,42,.04)">
+           <div style="display:flex;gap:7px;align-items:flex-start">
+            <span class="num" style="flex:none;font-weight:800;font-size:.9rem;color:var(--primary);min-width:22px">${di+1}.</span>
+            <div style="flex:1;min-width:0;font-weight:600;font-size:.96rem;line-height:1.85;color:var(--ink)">${_qWithSlot}</div>
+           </div>
+           ${_bad?`<div style="margin-top:6px;padding:5px 9px;border-radius:8px;background:#DCFCE7;color:#15803D;font-size:.82rem;font-weight:700">✓ ${ui.lang==='en'?'Correct':'सही उत्तर'}: ${fmtMath(trText(it.ans||'',ui.lang))}</div>`:''}
+          </div>`;
+        }).join('');
+        const _allFilled=Object.keys(_fs.placed).length===_setItems.length;
+        return `<div style="background:var(--surface);border:2px solid var(--primary);border-radius:16px;box-shadow:0 4px 14px rgba(37,99,235,.10);overflow:visible">
+          ${_hdr}
+          <div style="padding:0 12px 13px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:10px">
+            <div style="position:sticky;top:52px;z-index:20;background:var(--surface);border:1.5px solid var(--primary);border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(15,23,42,.09)">
+             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px">
+              <b style="font-size:.82rem;color:var(--ink)">📦 ${ui.lang==='en'?'Word Bank — Drag & drop into blanks':'उत्तर बॉक्स — दबाकर खींचें और खाली जगह में छोड़ें'}</b>
+              ${_badge}
+             </div>
+             <div style="display:flex;flex-wrap:wrap;gap:7px">${_bankHtml}</div>
+            </div>
+            ${_qsHtml}
+            ${_fs.checked?`<div style="background:${_fBad===0?'#DCFCE7':'#FEF3C7'};border:1.5px solid ${_fBad===0?'#16A34A':'#F59E0B'};border-radius:14px;padding:12px;text-align:center">
+             <div style="font-size:1.05rem;font-weight:800;color:${_fBad===0?'#15803D':'#92400E'}">✓ ${_fOk} ${ui.lang==='en'?'Correct':'सही'} &nbsp;·&nbsp; ✗ ${_fBad} ${ui.lang==='en'?'Wrong':'गलत'} &nbsp;(${ui.lang==='en'?'Total':'कुल'}: ${_setItems.length})</div>
+            </div>`:''}
+            <div style="display:grid;grid-template-columns:${_fs.checked?'1fr':'1.4fr 1fr'};gap:8px;margin-top:2px">
+             ${_fs.checked?'':`<button type="button" class="btn" data-act="fibcheck" data-fk="${esc(_fk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}" data-start="${_st}">${_allFilled?'✓ ':'🔍 '}${ui.lang==='en'?'Check Answers':'उत्तर जाँचें'}</button>`}
+             <button type="button" class="btn ghost" data-act="fibreset" data-fk="${esc(_fk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
       </section>`;
     }
     if(catObj.id==='tick'){
-      const _tk=cls+'|'+s.id+'|'+fl.id+'|tick';
       window._gjTickState=window._gjTickState||{};
-      if(!window._gjTickState[_tk]||window._gjTickState[_tk].n!==catItems.length){
-        window._gjTickState[_tk]={n:catItems.length,sel:{},checked:false};
+      window._gjSetOpen=window._gjSetOpen||{};
+      const _gk=cls+'|'+s.id+'|'+fl.id+'|tick';
+      const _SET_SZ=10;
+      const _sets=[];
+      for(let _st=0;_st<catItems.length;_st+=_SET_SZ){
+        _sets.push({start:_st,items:catItems.slice(_st,_st+_SET_SZ)});
       }
-      const _ts=window._gjTickState[_tk];
-      let tOk=0,tBad=0;
-      if(_ts.checked){
-        catItems.forEach(({it},di)=>{
-          const pk=_ts.sel[di], corr=it.tick!==false?1:0;
-          if(pk===corr)tOk++;else tBad++;
-        });
-      }
-      const _selCnt=Object.keys(_ts.sel).length;
       return `<section style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);font-size:.88rem;font-weight:800">
-       <span>☑️ ${ui.lang==='en'?'Tick True / False &amp; Submit':'सही / गलत पर टिक करें और Submit दबाएं'}</span>
-       ${_ts.checked?`<span style="display:flex;gap:8px;flex:none"><span style="color:#15803D">✓ ${tOk}</span><span style="color:#DC2626">✗ ${tBad}</span></span>`:`<span class="num small muted">${_selCnt}/${catItems.length}</span>`}
-      </div>
-      ${catItems.map(({it,idx},dispIdx)=>{
-        const picked=_ts.sel[dispIdx], corr=it.tick!==false?1:0;
-        const answered=_ts.checked, isRight=answered&&picked===corr;
-        const btnStyle=(val)=>{
-          if(!answered){
-            if(picked===val) return 'background:#2563EB;color:#fff;border:2px solid #1D4ED8;box-shadow:0 2px 0 #1D4ED8';
-            return 'background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)';
-          }
-          if(val===picked&&val===corr) return 'background:#16A34A;color:#fff;border:2px solid #15803D;box-shadow:0 2px 0 #15803D';
-          if(val===picked&&val!==corr) return 'background:#DC2626;color:#fff;border:2px solid #B91C1C;box-shadow:0 2px 0 #B91C1C';
-          if(val===corr&&picked!==corr) return 'background:#DCFCE7;color:#15803D;border:2px solid #16A34A;box-shadow:none';
-          return 'background:var(--bg);color:var(--muted);border:2px solid var(--line);opacity:.55;box-shadow:none';
-        };
-        return `<div style="background:var(--surface);border:1.5px solid ${answered?(isRight?'#16A34A':'#DC2626'):'var(--line)'};border-radius:16px;padding:13px 14px;box-shadow:0 2px 8px rgba(15,23,42,.04)">
-         <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px">
-          <span class="num" style="flex:none;font-weight:800;font-size:.9rem;color:var(--primary);min-width:22px">${dispIdx+1}.</span>
-          <div style="flex:1;min-width:0;font-weight:700;font-size:.98rem;line-height:1.45;color:var(--ink)">${fmtMath(trText(it.q,ui.lang))}${it.img?`<img referrerpolicy="no-referrer" src="${esc(it.img)}" alt="" style="max-width:100%;max-height:180px;border-radius:10px;display:block;margin-top:8px;object-fit:contain">`:''}</div>
-         </div>
-         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <button type="button" data-act="ticksel" data-tk="${esc(_tk)}" data-di="${dispIdx}" data-o="1" ${_ts.checked?'disabled':''} style="min-height:44px;border-radius:12px;font-weight:800;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;${btnStyle(1)}">✓ ${ui.lang==='en'?'True':'सही'}</button>
-          <button type="button" data-act="ticksel" data-tk="${esc(_tk)}" data-di="${dispIdx}" data-o="0" ${_ts.checked?'disabled':''} style="min-height:44px;border-radius:12px;font-weight:800;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;${btnStyle(0)}">✗ ${ui.lang==='en'?'False':'गलत'}</button>
-         </div>
-         ${answered?`<div style="margin-top:9px;padding:7px 10px;border-radius:10px;font-size:.86rem;font-weight:700;background:${isRight?'#DCFCE7':'#FEE2E2'};color:${isRight?'#15803D':'#B91C1C'}">${isRight?(ui.lang==='en'?'✓ Correct! (+1 pt)':'✓ बिल्कुल सही! (+1 pt)'):(ui.lang==='en'?'✗ Wrong! Correct answer: ':'✗ गलत! सही उत्तर: ')+(corr?(ui.lang==='en'?'True':'सही'):(ui.lang==='en'?'False':'गलत'))}${it.e?`<div style="font-weight:500;color:var(--ink);margin-top:3px">${fmtMath(trText(it.e,ui.lang))}</div>`:''}</div>`:''}
+      ${_sets.map((_set,_si)=>{
+        const _setItems=_set.items, _st=_set.start;
+        const _tk=_gk+'|s'+_si;
+        if(!window._gjTickState[_tk]||window._gjTickState[_tk].n!==_setItems.length){
+          window._gjTickState[_tk]={n:_setItems.length,sel:{},checked:false};
+        }
+        const _ts=window._gjTickState[_tk];
+        let tOk=0,tBad=0;
+        if(_ts.checked){
+          _setItems.forEach(({it},di)=>{
+            const pk=_ts.sel[di], corr=it.tick!==false?1:0;
+            if(pk===corr)tOk++;else tBad++;
+          });
+        }
+        const _selCnt=Object.keys(_ts.sel).length;
+        const _isOpen=window._gjSetOpen[_gk]===_si;
+        const _badge=_ts.checked
+          ?`<span style="font-size:.82rem;font-weight:800;white-space:nowrap"><span style="color:#15803D">✓ ${tOk}</span> · <span style="color:#DC2626">✗ ${tBad}</span></span>`
+          :`<span class="num small muted" style="white-space:nowrap">${_selCnt}/${_setItems.length}</span>`;
+        const _hdr=`<button type="button" data-act="settog" data-gk="${esc(_gk)}" data-si="${_si}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--ink)">
+          <b style="font-size:.95rem;color:var(--ink);flex:1;min-width:0">☑️ ${ui.lang==='en'?'Set':'सेट'} ${_si+1} <span class="small muted" style="font-weight:600">(${_st+1}–${_st+_setItems.length})</span></b>
+          <span style="display:flex;align-items:center;gap:8px;flex:none">${_badge}<span style="font-size:1rem;color:var(--primary);font-weight:900">${_isOpen?'▾':'▸'}</span></span>
+        </button>`;
+        if(!_isOpen){
+          return `<div style="background:var(--surface);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 2px 6px rgba(15,23,42,.04)">${_hdr}</div>`;
+        }
+        return `<div style="background:var(--surface);border:2px solid var(--primary);border-radius:16px;box-shadow:0 4px 14px rgba(37,99,235,.10)">
+          ${_hdr}
+          <div style="padding:10px 12px 13px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.82rem;font-weight:800">
+             <span>☑️ ${ui.lang==='en'?'Tick True / False &amp; Submit':'सही / गलत पर टिक करें और Submit दबाएं'}</span>
+             ${_badge}
+            </div>
+            ${_setItems.map(({it,idx},dispIdx)=>{
+              const picked=_ts.sel[dispIdx], corr=it.tick!==false?1:0;
+              const answered=_ts.checked, isRight=answered&&picked===corr;
+              const btnStyle=(val)=>{
+                if(!answered){
+                  if(picked===val) return 'background:#2563EB;color:#fff;border:2px solid #1D4ED8;box-shadow:0 2px 0 #1D4ED8';
+                  return 'background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)';
+                }
+                if(val===picked&&val===corr) return 'background:#16A34A;color:#fff;border:2px solid #15803D;box-shadow:0 2px 0 #15803D';
+                if(val===picked&&val!==corr) return 'background:#DC2626;color:#fff;border:2px solid #B91C1C;box-shadow:0 2px 0 #B91C1C';
+                if(val===corr&&picked!==corr) return 'background:#DCFCE7;color:#15803D;border:2px solid #16A34A;box-shadow:none';
+                return 'background:var(--bg);color:var(--muted);border:2px solid var(--line);opacity:.55;box-shadow:none';
+              };
+              return `<div style="background:var(--surface);border:1.5px solid ${answered?(isRight?'#16A34A':'#DC2626'):'var(--line)'};border-radius:14px;padding:12px 13px;box-shadow:0 2px 6px rgba(15,23,42,.04)">
+               <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px">
+                <span class="num" style="flex:none;font-weight:800;font-size:.9rem;color:var(--primary);min-width:22px">${dispIdx+1}.</span>
+                <div style="flex:1;min-width:0;font-weight:700;font-size:.96rem;line-height:1.45;color:var(--ink)">${fmtMath(trText(it.q,ui.lang))}${it.img?`<img referrerpolicy="no-referrer" src="${esc(it.img)}" alt="" style="max-width:100%;max-height:180px;border-radius:10px;display:block;margin-top:8px;object-fit:contain">`:''}</div>
+               </div>
+               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button type="button" data-act="ticksel" data-tk="${esc(_tk)}" data-di="${dispIdx}" data-o="1" ${_ts.checked?'disabled':''} style="min-height:44px;border-radius:12px;font-weight:800;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;${btnStyle(1)}">✓ ${ui.lang==='en'?'True':'सही'}</button>
+                <button type="button" data-act="ticksel" data-tk="${esc(_tk)}" data-di="${dispIdx}" data-o="0" ${_ts.checked?'disabled':''} style="min-height:44px;border-radius:12px;font-weight:800;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;${btnStyle(0)}">✗ ${ui.lang==='en'?'False':'गलत'}</button>
+               </div>
+               ${answered?`<div style="margin-top:9px;padding:7px 10px;border-radius:10px;font-size:.86rem;font-weight:700;background:${isRight?'#DCFCE7':'#FEE2E2'};color:${isRight?'#15803D':'#B91C1C'}">${isRight?(ui.lang==='en'?'✓ Correct! (+1 pt)':'✓ बिल्कुल सही! (+1 pt)'):(ui.lang==='en'?'✗ Wrong! Correct answer: ':'✗ गलत! सही उत्तर: ')+(corr?(ui.lang==='en'?'True':'सही'):(ui.lang==='en'?'False':'गलत'))}${it.e?`<div style="font-weight:500;color:var(--ink);margin-top:3px">${fmtMath(trText(it.e,ui.lang))}</div>`:''}</div>`:''}
+              </div>`;
+            }).join('')}
+            ${_ts.checked?`<div style="background:${tBad===0?'#DCFCE7':'#FEF3C7'};border:1.5px solid ${_ts.checked&&tBad===0?'#16A34A':'#F59E0B'};border-radius:14px;padding:12px;text-align:center"><div style="font-size:1.05rem;font-weight:800;color:${tBad===0?'#15803D':'#92400E'}">✓ ${tOk} ${ui.lang==='en'?'Correct':'सही'} &nbsp;·&nbsp; ✗ ${tBad} ${ui.lang==='en'?'Wrong':'गलत'} &nbsp;(${ui.lang==='en'?'Total':'कुल'}: ${_setItems.length})</div></div>`:''}
+            <div style="display:grid;grid-template-columns:${_ts.checked?'1fr':'1.4fr 1fr'};gap:8px">
+             ${_ts.checked?'':`<button type="button" class="btn" data-act="ticksubmit" data-tk="${esc(_tk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}" data-start="${_st}">✓ ${ui.lang==='en'?'Submit Answers':'Submit (उत्तर जाँचें)'}</button>`}
+             <button type="button" class="btn ghost" data-act="tickreset" data-tk="${esc(_tk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
+            </div>
+          </div>
         </div>`;
       }).join('')}
-      ${_ts.checked?`<div style="background:${tBad===0?'#DCFCE7':'#FEF3C7'};border:1.5px solid ${_ts.checked&&tBad===0?'#16A34A':'#F59E0B'};border-radius:14px;padding:12px;text-align:center"><div style="font-size:1.05rem;font-weight:800;color:${tBad===0?'#15803D':'#92400E'}">✓ ${tOk} ${ui.lang==='en'?'Correct':'सही'} &nbsp;·&nbsp; ✗ ${tBad} ${ui.lang==='en'?'Wrong':'गलत'} &nbsp;(${ui.lang==='en'?'Total':'कुल'}: ${catItems.length})</div></div>`:''}
-      <div style="display:grid;grid-template-columns:${_ts.checked?'1fr':'1.4fr 1fr'};gap:8px">
-       ${_ts.checked?'':`<button type="button" class="btn" data-act="ticksubmit" data-tk="${esc(_tk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}">✓ ${ui.lang==='en'?'Submit Answers':'Submit (उत्तर जाँचें)'}</button>`}
-       <button type="button" class="btn ghost" data-act="tickreset" data-tk="${esc(_tk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
-      </div>
       </section>`;
     }
     if(catObj.id==='match'){
       const _COLORS=['#2563EB','#9333EA','#EA580C','#0D9488','#DB2777','#4F46E5'];
       window._gjMatchState=window._gjMatchState||{};
-      return `<section style="display:flex;flex-direction:column;gap:14px">
+      window._gjSetOpen=window._gjSetOpen||{};
+      const _gk=cls+'|'+s.id+'|'+fl.id+'|match';
+      return `<section style="display:flex;flex-direction:column;gap:10px">
       ${catItems.map(({it,idx},mIdx)=>{
         const pairs=it.pairs||[];
         if(!pairs.length)return '';
-        const _mk=cls+'|'+s.id+'|'+fl.id+'|match|'+idx;
+        const _mk=_gk+'|'+idx;
         if(!window._gjMatchState[_mk]||window._gjMatchState[_mk].n!==pairs.length){
           const _ord=pairs.map((_,i)=>i);
           for(let i=_ord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=_ord[i];_ord[i]=_ord[j];_ord[j]=t;}
@@ -2399,6 +2453,17 @@ function viewStudy(isBookMode){
         let _mOk=0,_mBad=0;
         if(_ms.checked){
           pairs.forEach((_,li)=>{if(_ms.links[li]===li)_mOk++;else _mBad++;});
+        }
+        const _isOpen=window._gjSetOpen[_gk]===mIdx;
+        const _badge=_ms.checked
+          ?`<span style="font-size:.82rem;font-weight:800;white-space:nowrap"><span style="color:#15803D">✓ ${_mOk}</span> · <span style="color:#DC2626">✗ ${_mBad}</span></span>`
+          :`<span class="num small muted" style="white-space:nowrap">${Object.keys(_ms.links).length}/${pairs.length}</span>`;
+        const _hdr=`<button type="button" data-act="settog" data-gk="${esc(_gk)}" data-si="${mIdx}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--ink)">
+          <b style="font-size:.95rem;color:var(--ink);flex:1;min-width:0">🔗 ${mIdx+1}. ${fmtMath(trText(it.q||(ui.lang==='en'?'Match the Following':'सही मिलान करें'),ui.lang))}</b>
+          <span style="display:flex;align-items:center;gap:8px;flex:none">${_badge}<span style="font-size:1rem;color:var(--primary);font-weight:900">${_isOpen?'▾':'▸'}</span></span>
+        </button>`;
+        if(!_isOpen){
+          return `<div style="background:var(--surface);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 2px 6px rgba(15,23,42,.04)">${_hdr}</div>`;
         }
         const _matchedR=new Set(Object.values(_ms.links));
         const _rightColByOrig={};
@@ -2428,22 +2493,21 @@ function viewStudy(isBookMode){
            <span>${lbl}. ${fmtMath(trText(pr.r||'',ui.lang))}</span>
           </div>`;
         }).join('');
-        return `<div style="background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 2px 8px rgba(15,23,42,.05)">
-         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
-          <b style="font-size:.95rem;color:var(--ink)">🔗 ${mIdx+1}. ${fmtMath(trText(it.q||(ui.lang==='en'?'Match the Following':'सही मिलान करें'),ui.lang))}</b>
-          ${_ms.checked?`<span style="font-size:.82rem;font-weight:800;white-space:nowrap"><span style="color:#15803D">✓ ${_mOk}</span> · <span style="color:#DC2626">✗ ${_mBad}</span></span>`:`<span class="num small muted">${Object.keys(_ms.links).length}/${pairs.length}</span>`}
-         </div>
-         <p class="small muted" style="margin:0 0 10px">${ui.lang==='en'?'Drag a line with your finger from Left to Right (or tap Left then Right).':'बाएं से दाएं उंगली से लाइन खींचकर मिलान करें (या पहले बाएं फिर दाएं पर टैप करें)।'}</p>
-         <div class="gj-mt-board" data-mk="${esc(_mk)}" style="position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 38px;align-items:stretch">
-          <svg class="gj-mt-svg" data-mk="${esc(_mk)}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2"></svg>
-          <div style="display:flex;flex-direction:column;gap:10px;position:relative;z-index:3">${_leftHtml}</div>
-          <div style="display:flex;flex-direction:column;gap:10px;position:relative;z-index:3">${_rightHtml}</div>
-         </div>
-         ${_ms.checked&&_mBad>0?`<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:#DCFCE7;color:#15803D;font-size:.82rem;font-weight:700"><b>✓ ${ui.lang==='en'?'Correct Matches':'सही मिलान'}:</b> ${pairs.map((p,i)=>`${i+1}. ${esc(p.l)} → ${esc(p.r)}`).join(' · ')}</div>`:''}
-         ${_ms.checked?`<div style="margin-top:8px;padding:8px;border-radius:10px;text-align:center;font-weight:800;font-size:.94rem;background:${_mBad===0?'#DCFCE7':'#FEF3C7'};color:${_mBad===0?'#15803D':'#92400E'}">✓ ${_mOk} ${ui.lang==='en'?'Correct':'सही'} · ✗ ${_mBad} ${ui.lang==='en'?'Wrong':'गलत'}</div>`:''}
-         <div style="display:grid;grid-template-columns:${_ms.checked?'1fr':'1.4fr 1fr'};gap:8px;margin-top:10px">
-          ${_ms.checked?'':`<button type="button" class="btn" data-act="mtsubmit" data-mk="${esc(_mk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}" data-idx="${idx}">✓ ${ui.lang==='en'?'Submit Match':'Submit (उत्तर जाँचें)'}</button>`}
-          <button type="button" class="btn ghost" data-act="mtreset" data-mk="${esc(_mk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
+        return `<div style="background:var(--surface);border:2px solid var(--primary);border-radius:16px;box-shadow:0 4px 14px rgba(37,99,235,.10)">
+         ${_hdr}
+         <div style="padding:10px 13px 13px;border-top:1px solid var(--line)">
+          <p class="small muted" style="margin:0 0 10px">${ui.lang==='en'?'Drag a line with your finger from Left to Right (or tap Left then Right).':'बाएं से दाएं उंगली से लाइन खींचकर मिलान करें (या पहले बाएं फिर दाएं पर टैप करें)।'}</p>
+          <div class="gj-mt-board" data-mk="${esc(_mk)}" style="position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 38px;align-items:stretch">
+           <svg class="gj-mt-svg" data-mk="${esc(_mk)}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2"></svg>
+           <div style="display:flex;flex-direction:column;gap:10px;position:relative;z-index:3">${_leftHtml}</div>
+           <div style="display:flex;flex-direction:column;gap:10px;position:relative;z-index:3">${_rightHtml}</div>
+          </div>
+          ${_ms.checked&&_mBad>0?`<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:#DCFCE7;color:#15803D;font-size:.82rem;font-weight:700"><b>✓ ${ui.lang==='en'?'Correct Matches':'सही मिलान'}:</b> ${pairs.map((p,i)=>`${i+1}. ${esc(p.l)} → ${esc(p.r)}`).join(' · ')}</div>`:''}
+          ${_ms.checked?`<div style="margin-top:8px;padding:8px;border-radius:10px;text-align:center;font-weight:800;font-size:.94rem;background:${_mBad===0?'#DCFCE7':'#FEF3C7'};color:${_mBad===0?'#15803D':'#92400E'}">✓ ${_mOk} ${ui.lang==='en'?'Correct':'सही'} · ✗ ${_mBad} ${ui.lang==='en'?'Wrong':'गलत'}</div>`:''}
+          <div style="display:grid;grid-template-columns:${_ms.checked?'1fr':'1.4fr 1fr'};gap:8px;margin-top:10px">
+           ${_ms.checked?'':`<button type="button" class="btn" data-act="mtsubmit" data-mk="${esc(_mk)}" data-cls="${esc(cls)}" data-sid="${esc(s.id)}" data-fid="${esc(fl.id)}" data-idx="${idx}">✓ ${ui.lang==='en'?'Submit Match':'Submit (उत्तर जाँचें)'}</button>`}
+           <button type="button" class="btn ghost" data-act="mtreset" data-mk="${esc(_mk)}">↻ ${ui.lang==='en'?'Reset':'फिर से करें'}</button>
+          </div>
          </div>
         </div>`;
       }).join('')}
@@ -3744,21 +3808,31 @@ document.addEventListener('click',e=>{
     if(window._gjTickState&&tk)delete window._gjTickState[tk];
     return render();
   }
+  if(a==='settog'){
+    const gk=b.dataset.gk, si=+b.dataset.si;
+    window._gjSetOpen=window._gjSetOpen||{};
+    window._gjSetOpen[gk]=(window._gjSetOpen[gk]===si)?null:si;
+    render();
+    if(window._gjDrawMatchLines)setTimeout(()=>window._gjDrawMatchLines(),60);
+    return;
+  }
   if(a==='ticksubmit'){
     if(typeof navigator!=='undefined'&&navigator.onLine===false){alert('No Internet');return;}
     const tk=b.dataset.tk, ts=window._gjTickState&&window._gjTickState[tk];
     if(!ts)return;
+    const _st=+(b.dataset.start||0);
     ts.checked=true;
     try{
       const keyBase=b.dataset.cls+'|'+b.dataset.sid+'|'+b.dataset.fid;
       const sObj=admSubjectsFor(S.profile.board,S.profile.cls).find(x=>x.id===b.dataset.sid);
       const flObj=sObj&&findFolderDeep(sObj.folders,b.dataset.fid);
       if(flObj){
-        const items=collectFolderItems(flObj).filter(it=>normCat(it.type||'mcq')==='tick');
+        const allItems=collectFolderItems(flObj).filter(it=>normCat(it.type||'mcq')==='tick');
+        const items=allItems.slice(_st,_st+ts.n);
         let anyNew=false;
         items.forEach((it,di)=>{
           const corr=it.tick!==false?1:0;
-          const k=keyBase+'|tick|'+di;
+          const k=keyBase+'|tick|'+(_st+di);
           if(ts.sel[di]===corr&&!S.studied[k]){S.studied[k]=1;S.studiedOn[k]=dk();anyNew=true;}
         });
         if(anyNew){markDay();save();syncToServer(true);}
@@ -3793,19 +3867,21 @@ document.addEventListener('click',e=>{
     if(typeof navigator!=='undefined'&&navigator.onLine===false){alert('No Internet');return;}
     const fk=b.dataset.fk, fs=window._gjFillState&&window._gjFillState[fk];
     if(!fs)return;
+    const _st=+(b.dataset.start||0);
     fs.checked=true;fs.selWord=null;
     try{
       const keyBase=b.dataset.cls+'|'+b.dataset.sid+'|'+b.dataset.fid;
       const sObj=admSubjectsFor(S.profile.board,S.profile.cls).find(x=>x.id===b.dataset.sid);
       const flObj=sObj&&findFolderDeep(sObj.folders,b.dataset.fid);
       if(flObj){
-        const items=collectFolderItems(flObj).filter(it=>normCat(it.type||'mcq')==='fill');
+        const allItems=collectFolderItems(flObj).filter(it=>normCat(it.type||'mcq')==='fill');
+        const items=allItems.slice(_st,_st+fs.n);
         const _nA=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
         let anyNew=false;
         items.forEach((it,di)=>{
           const wi=fs.placed[di];
           const ok=(wi!==undefined)&&_nA(items[wi].ans)===_nA(it.ans);
-          const k=keyBase+'|fill|'+di;
+          const k=keyBase+'|fill|'+(_st+di);
           if(ok&&!S.studied[k]){S.studied[k]=1;S.studiedOn[k]=dk();anyNew=true;}
         });
         if(anyNew){markDay();save();syncToServer(true);}
@@ -4328,7 +4404,7 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v73',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v74',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
