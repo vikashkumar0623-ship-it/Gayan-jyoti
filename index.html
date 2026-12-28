@@ -399,7 +399,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v74';
+window.__GJ_VER__='v75';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -1533,6 +1533,19 @@ const BOOKS=[
   {id:'ncert',name:'NCERT',sub:'NCERT Solutions & Notes',icon:'📗'},
   {id:'bharti',name:'Bharati Bhawan',sub:'Bharati Bhawan Book',icon:'📙'}
 ];
+function getAllBooks(){
+  const ov=(ADM&&ADM.bookOverrides&&typeof ADM.bookOverrides==='object')?ADM.bookOverrides:{};
+  const del=(ADM&&Array.isArray(ADM.deletedBooks))?ADM.deletedBooks:[];
+  const cust=(ADM&&Array.isArray(ADM.customBooks))?ADM.customBooks:[];
+  const list=BOOKS.filter(b=>!del.includes(b.id)).map(b=>ov[b.id]?{...b,name:ov[b.id].name||b.name,icon:ov[b.id].icon||b.icon}:b);
+  cust.forEach(x=>{
+    if(x&&x.id&&!del.includes(x.id)&&!list.some(b=>b.id===x.id)){
+      const o=ov[x.id];
+      list.push({id:x.id,name:(o&&o.name)||x.name||x.id,sub:'',icon:(o&&o.icon)||x.icon||'📘'});
+    }
+  });
+  return list;
+}
 const CATS=[
   {id:'mcq',name:'MCQ',icon:'📝'},
   {id:'tick',name:'Tick the Correct',icon:'☑️'},
@@ -2036,35 +2049,36 @@ function viewStudy(isBookMode){
   const s=subsList.find(x=>x.id===ui.subj);
   if(!s){ui.subj=null;return viewStudy();}
 
+  const _allBks=getAllBooks();
+  const _uc=(ADM&&ADM.uiControls)||{};
+  const _skip1=(_uc.skipSingleBook!==false);
+  const _hideBkPg=(_uc.hideBookPage===true);
+  const _availBks=_allBks.filter(bk=>(!_uc.books||_uc.books[bk.id]!==false)&&s.folders.some(f=>(f.book||'bseb')===bk.id&&collectFolderItems(f).length>0));
   if(!ui.book){
-    const _hideEmpty=true;
-    const availBooks=BOOKS.filter(bk=>(!ADM||!ADM.uiControls||!ADM.uiControls.books||ADM.uiControls.books[bk.id]!==false)&&s.folders.some(f=>(f.book||'bseb')===bk.id&&(!_hideEmpty||collectFolderItems(f).length>0)));
-    if(true){
+    if(_hideBkPg){
+      ui.book='__all__';ui._skippedBook=true;
+    }else if(_skip1&&_availBks.length===1){
+      ui.book=_availBks[0].id;ui._skippedBook=true;
+    }else{
+      const _hideEmpty=true;
+      const availBooks=_availBks;
       return `<section><button class="link" data-act="back">‹ All subjects</button></section>
       <section><div style="display:flex;flex-direction:column;gap:12px">${availBooks.map((bk,bi)=>{
-        const bFolders=s.folders.filter(f=>(f.book||'bseb')===bk.id);
+        const bFolders=s.folders.filter(f=>(f.book||'bseb')===bk.id&&(!_hideEmpty||collectFolderItems(f).length>0));
         const allItems=bFolders.reduce((a,f)=>a.concat(collectFolderItems(f).map((_,idx)=>({f,idx}))),[]);
         const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
         const pct=allItems.length?Math.round(read/allItems.length*100):0;
-        const _bPal=bk.id==='ncert'?_BK_PALS[1]:bk.id==='bharti'?_BK_PALS[3]:_BK_PALS[0];
+        const _bPal=bk.id==='ncert'?_BK_PALS[1]:bk.id==='bharti'?_BK_PALS[3]:_BK_PALS[bi%_BK_PALS.length];
         return _bkRowCard('book',bk.id,bk.icon,esc(bk.name),`${bFolders.length} chapters · ${allItems.length?(read===allItems.length?'✓ Completed':pct+'% read'):'⏳ Coming Soon'}`,_bPal);
       }).join('')||`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} में नए अध्याय जल्द ही आएंगे।</p></div>`}</div></section>`;
     }
-    return `<section><button class="link" data-act="back">‹ All subjects</button></section>
-    <section><div class="grid cv">${availBooks.map(bk=>{
-      const bFolders=s.folders.filter(f=>(f.book||'bseb')===bk.id);
-      const allItems=bFolders.reduce((a,f)=>a.concat(collectFolderItems(f).map((_,idx)=>({f,idx}))),[]);
-      const total=Math.max(1,allItems.length);
-      const read=allItems.filter(({f,idx})=>S.studied[cls+'|'+s.id+'|'+f.id+'|'+idx]).length;
-      const pct=allItems.length?Math.round(read/total*100):0;
-      const _bPal=bk.id==='ncert'?'linear-gradient(135deg,#047857,#10B981)':bk.id==='bharti'?'linear-gradient(135deg,#B45309,#F59E0B)':'linear-gradient(135deg,#4338CA,#6366F1)';
-      return `<button class="cover pg-book" style="background:${_bPal};--p:${pct}%" data-act="book" data-v="${bk.id}"><span class="mo" aria-hidden="true" style="font-size:1.7rem">${bk.icon}</span><span class="bd">${bFolders.length} chapters</span><span class="ti">${esc(bk.name)}</span><span class="ft num">${allItems.length?(read===allItems.length?'✓ Completed':pct+'% read'):'⏳ Coming Soon'}<span class="pbar"><i style="width:${pct}%"></i></span></span></button>`;
-    }).join('')}</div>${!availBooks.length?`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2rem;margin-bottom:6px">🚀</div><h3 style="margin:0 0 6px">Coming Soon</h3><p class="muted small" style="margin:0">${esc(s.name)} में नए अध्याय जल्द ही आएंगे।</p></div>`:''}</section>`;
   }
 
-  const bkObj=BOOKS.find(b=>b.id===ui.book)||BOOKS[0];
+  const _isAllBks=(ui.book==='__all__');
+  const bkObj=_isAllBks?{id:'__all__',name:s.name,icon:'📚'}:(_allBks.find(b=>b.id===ui.book)||_allBks[0]||BOOKS[0]);
   const _hideEmpty=true;
-  const bookFolders=s.folders.filter(f=>(f.book||'bseb')===bkObj.id&&(!_hideEmpty||collectFolderItems(f).length>0));
+  const _delBks=(ADM&&Array.isArray(ADM.deletedBooks))?ADM.deletedBooks:[];
+  const bookFolders=s.folders.filter(f=>(_isAllBks?(!_delBks.includes(f.book||'bseb')&&(!_uc.books||_uc.books[f.book||'bseb']!==false)):((f.book||'bseb')===bkObj.id))&&(!_hideEmpty||collectFolderItems(f).length>0));
 
   if(!ui.folder){
     if(true){
@@ -3660,9 +3674,9 @@ document.addEventListener('click',e=>{
     render();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),60);return;
   }
   if(a==='gorank'){ui.rlevel=v;return goTab('rank')}
-  if(a==='subj'){ui.subj=v;ui.book=null;ui.folder=null;ui.cat=null;ui.open=null;ui.anim=true;return render()}
-  if(a==='book'){ui.book=v;ui.folder=null;ui.cat=null;ui.open=null;ui.anim=true;return render()}
-  if(a==='backbook'){ui.book=null;ui.folder=null;ui.cat=null;ui.open=null;return render()}
+  if(a==='subj'){ui.subj=v;ui.book=null;ui._skippedBook=false;ui.folder=null;ui.cat=null;ui.open=null;ui.anim=true;return render()}
+  if(a==='book'){ui.book=v;ui._skippedBook=false;ui.folder=null;ui.cat=null;ui.open=null;ui.anim=true;return render()}
+  if(a==='backbook'){if(ui._skippedBook){ui.subj=null;ui.book=null;ui._skippedBook=false;}else{ui.book=null;}ui.folder=null;ui.cat=null;ui.open=null;return render()}
   if(a==='folder'){ui.folder=v;ui.subPath=[];ui.cat=null;ui.payStep=0;ui.payState=null;ui.open=null;ui.anim=true;return render()}
   if(a==='closetestpop'){ui.testPopClosed=true;return render()}
   if(a==='pickbooktab'){ui.bookTabPick=v;return render()}
@@ -4404,7 +4418,7 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v74',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v75',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
