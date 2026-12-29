@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);overscroll-behavior:none;touch-action:auto;-webkit-touch-callout:none}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000;overscroll-behavior:none;-webkit-touch-callout:none}input,textarea,select{user-select:text;-webkit-user-select:text}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);overscroll-behavior:none;touch-action:auto;-webkit-touch-callout:none}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000;overscroll-behavior:none;-webkit-touch-callout:none}input,textarea,select{user-select:text;-webkit-user-select:text}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 body.gj-has-vid-land{overflow:hidden!important}
 body.gj-has-vid-land .q,body.gj-has-vid-land .card,body.gj-has-vid-land .sj,body.gj-has-vid-land main,body.gj-has-vid-land section{animation:none!important;transform:none!important;overflow:visible!important;filter:none!important}
 body.gj-has-vid-land .topbar,body.gj-has-vid-land .bnav{display:none!important}
@@ -399,7 +399,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v76';
+window.__GJ_VER__='v78';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -526,6 +526,19 @@ window._gjTypesetMath=function(){
 /* Also give crisp colourful gradient to theory/study text headings */
 .sjw .card > h3{color:#1D4ED8}
 </style>
+<style id="gj-no-zoom">
+html,body{touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style>
+<script>
+(function(){
+  if(window._gjNoZoom)return;window._gjNoZoom=true;
+  document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
+  document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});
+  document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});
+  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1){e.preventDefault();}},{passive:false});
+  document.addEventListener('wheel',function(e){if(e.ctrlKey||e.metaKey){e.preventDefault();}},{passive:false});
+})();
+</script>
 </head><body>
 <div id="app"></div>
 
@@ -2114,6 +2127,15 @@ function viewStudy(isBookMode){
 
   if(!ui.cat){
     const _visSubFlds=_hideEmpty?subFlds.filter(sf=>collectFolderItems(sf).length>0):subFlds;
+    const _preItems=subFlds.length?(curFl.items||[]):collectFolderItems(curFl);
+    const _preCats=CATS.filter(c=>_preItems.some(it=>normCat(it.type||'mcq')===c.id));
+    if(!_visSubFlds.length&&_preCats.length===1){
+      ui.cat=_preCats[0].id;
+      ui._skippedCat=true;
+    }
+  }
+  if(!ui.cat){
+    const _visSubFlds=_hideEmpty?subFlds.filter(sf=>collectFolderItems(sf).length>0):subFlds;
     const subHtml=_visSubFlds.length?`<section><div style="display:flex;flex-direction:column;gap:${_bkMode?'12px':'10px'}">${_visSubFlds.map((sf,sfi)=>{
       const cnt=collectFolderItems(sf).length;
       if(true){
@@ -3431,7 +3453,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
   if(ui.tab==='chat')scrollChatBottom();
 }
 function goTab(t,keep){awardStudyTime();flushTime(true);
-  ui.tab=t; if(!keep){ui.subj=null;ui.book=null;ui._skippedBook=false;ui.folder=null;ui.cat=null;ui.open=null;ui.buyCourse=null;}
+  ui.tab=t; if(!keep){ui.subj=null;ui.book=null;ui._skippedBook=false;ui.folder=null;ui.cat=null;ui._skippedCat=false;ui.open=null;ui.buyCourse=null;}
   if(t!=='test')ui.test=null;
   if(t==='rank'&&typeof _gjLoadRankPeers==='function')_gjLoadRankPeers(true);
   try{history.replaceState(null,'','#'+t)}catch(e){}
@@ -3552,7 +3574,7 @@ document.addEventListener('click',e=>{
     if(ui.tab==='study'||ui.tab==='book'){
       if(ui.cat){
         if((ui.cat==='mcq'||ui.cat==='tick')&&ui.sqSet!==null&&ui.sqSet!==undefined){awardStudyTime();ui.sqSet=null;ui.sqRes=null;ui.sqAns={};ui.sqIdx=0;ui.qOpenAt=0;return render();}
-        awardStudyTime();ui.cat=null;ui.sqSet=null;ui.open=null;ui.qOpenAt=0;return render();
+        awardStudyTime();ui.cat=null;ui.sqSet=null;ui.open=null;ui.qOpenAt=0;if(ui._skippedCat){ui._skippedCat=false;if(ui.subPath&&ui.subPath.length){ui.subPath.pop();}else{ui.folder=null;ui.subPath=[];ui.payStep=0;ui.payState=null;}}return render();
       }
       if(ui.bookSol){ui.bookSol=false;return render();}
       if(ui.subPath&&ui.subPath.length){ui.subPath.pop();return render();}
@@ -3677,13 +3699,13 @@ document.addEventListener('click',e=>{
   if(a==='subj'){ui.subj=v;ui.book=null;ui._skippedBook=false;ui.folder=null;ui.cat=null;ui.open=null;ui.anim=true;return render()}
   if(a==='book'){ui.book=v;ui._skippedBook=false;ui.folder=null;ui.cat=null;ui.open=null;ui.anim=true;return render()}
   if(a==='backbook'){if(ui._skippedBook){ui.subj=null;ui.book=null;ui._skippedBook=false;}else{ui.book=null;}ui.folder=null;ui.cat=null;ui.open=null;return render()}
-  if(a==='folder'){ui.folder=v;ui.subPath=[];ui.cat=null;ui.payStep=0;ui.payState=null;ui.open=null;ui.anim=true;return render()}
+  if(a==='folder'){ui.folder=v;ui.subPath=[];ui.cat=null;ui._skippedCat=false;ui.payStep=0;ui.payState=null;ui.open=null;ui.anim=true;return render()}
   if(a==='closetestpop'){ui.testPopClosed=true;return render()}
   if(a==='pickbooktab'){ui.bookTabPick=v;return render()}
   if(a==='backbooktab'){ui.bookTabPick=null;return render()}
   if(a==='openbooksubj'){ui.tab='study';ui.subj=b.dataset.s;ui.book=b.dataset.b;ui.folder=null;ui.subPath=[];ui.bookSol=false;ui.cat=null;ui.open=null;try{history.replaceState(null,'','#study')}catch(ex){}return render()}
   if(a==='openbooksol'){ui.bookSol=true;ui.cat=null;ui.open=null;ui.anim=true;return render()}
-  if(a==='opensub'){ui.subPath=[...(ui.subPath||[]),v];ui.bookSol=false;ui.cat=null;ui.open=null;ui.anim=true;return render()}
+  if(a==='opensub'){ui.subPath=[...(ui.subPath||[]),v];ui.bookSol=false;ui.cat=null;ui._skippedCat=false;ui.open=null;ui.anim=true;return render()}
   if(a==='opencatset'){ui.cat=b.dataset.c;ui.sqSet=+v;ui.sqIdx=0;ui.sqAns={};ui.sqRes=null;ui.sqFilter='all';ui.open=null;ui.anim=true;try{window.scrollTo(0,0);}catch(ex){}return render()}
   if(a==='cat'){ui.cat=v;ui.sqSet=(v==='mcq')?null:0;ui.sqIdx=0;ui.sqAns={};ui.sqRes=null;ui.open=null;ui.anim=true;return render()}
   if(a==='sqpick'){ui.sqAns=ui.sqAns||{};ui.sqAns[+b.dataset.i]=+b.dataset.o;return render()}
@@ -3728,7 +3750,7 @@ document.addEventListener('click',e=>{
     ui.sqRes={ok,wrong,skip,total:items.length,pts,showAnalysis:false};
     return render();
   }
-  if(a==='backcat'){awardStudyTime();ui.cat=null;ui.sqSet=null;ui.open=null;ui.qOpenAt=0;return render()}
+  if(a==='backcat'){awardStudyTime();ui.cat=null;ui.sqSet=null;ui.open=null;ui.qOpenAt=0;if(ui._skippedCat){ui._skippedCat=false;if(ui.subPath&&ui.subPath.length){ui.subPath.pop();}else{ui.folder=null;ui.subPath=[];ui.payStep=0;ui.payState=null;}}return render()}
     if(a==='backfolder'){if(b.dataset.finish){ui.payState=null;return render();}if(ui.bookSol){ui.bookSol=false;return render();}if(ui.subPath&&ui.subPath.length){ui.subPath.pop();return render();}ui.folder=null;ui.subPath=[];ui.cat=null;ui.open=null;ui.payState=null;ui.payStep=0;return render()}
   if(a==='startpay'){ui.payStep=1;return render()}
   if(a==='backpay'){ui.payStep=0;return render()}
@@ -4418,7 +4440,7 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v76',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v78',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
