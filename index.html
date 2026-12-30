@@ -399,7 +399,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v78';
+window.__GJ_VER__='v79';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -1001,22 +1001,40 @@ let _gjTrCache={};try{_gjTrCache=JSON.parse(localStorage.getItem(_GJ_TR_KEY)||'{
 const _gjTrPending=new Set();
 let _gjTrTimer=null;
 function _gjSaveTr(){try{localStorage.setItem(_GJ_TR_KEY,JSON.stringify(_gjTrCache));}catch(e){}}
+function _gjIsSnkContext(){
+  try{
+    if(ui&&ui.test&&ui.test.subj&&/sanskrit|\bsnk\b|संस्कृत/i.test(String(ui.test.subj)))return true;
+    if(!ui||!ui.subj)return false;
+    if(/sanskrit|\bsnk\b|संस्कृत/i.test(String(ui.subj)))return true;
+    const p=S&&S.profile;
+    if(p){
+      const list=((typeof admSubjectsFor==='function'?admSubjectsFor(p.board,p.cls):[])||[]).concat((typeof admBookSubjectsFor==='function'?admBookSubjectsFor(p.board,p.cls):[])||[]);
+      const found=list.find(x=>x&&x.id===ui.subj);
+      if(found&&/sanskrit|\bsnk\b|संस्कृत/i.test(String(found.name||'')))return true;
+    }
+  }catch(e){}
+  return false;
+}
 function _gjNeedsTr(s,lang){
   if(!s||s.length<2)return false;
   const hasHi=/[\u0900-\u097F]/.test(s);
   const hasEn=/[A-Za-z]{2,}/.test(s.replace(/\\[a-zA-Z]+/g,' '));
+  const isSnk=_gjIsSnkContext();
+  if(lang==='sa')return hasHi||hasEn;
   if(lang==='en')return hasHi;
-  if(lang==='hi')return !hasHi&&hasEn;
+  if(lang==='hi')return isSnk?(hasHi||hasEn):(!hasHi&&hasEn);
   return false;
 }
 function _gjReqTr(s,lang){
-  const ck=lang+'|'+s;
+  const isSnk=_gjIsSnkContext();
+  const sl=isSnk?(lang==='sa'?'hi':'sa'):'auto';
+  const ck=(isSnk?sl+'|':'')+lang+'|'+s;
   if(_gjTrCache[ck]!==undefined||_gjTrPending.has(ck))return;
   if(s.length>600||!/[\u0900-\u097FA-Za-z]{2,}/.test(s))return;
   _gjTrPending.add(ck);
   const toks=[];
   const safe=s.replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\(?:frac|dfrac|tfrac|cancel|bcancel|xcancel|sqrt|times|div|cdot|pm|neq|leq|geq|implies|therefore|because|left|right|text|mathbf)\b(?:\s*\{[^{}]*\})*/g,m=>{const id='__GJM'+(toks.length)+'__';toks.push(m);return id;});
-  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(lang)+'&dt=t&q='+encodeURIComponent(safe);
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+encodeURIComponent(sl)+'&tl='+encodeURIComponent(lang)+'&dt=t&q='+encodeURIComponent(safe);
   fetch(url).then(r=>r.json()).then(d=>{
     let out=(Array.isArray(d)&&Array.isArray(d[0]))?d[0].map(p=>p&&p[0]||'').join(''):s;
     toks.forEach((tk,i)=>{out=out.replace(new RegExp('__GJM'+i+'__','gi'),tk);});
@@ -1031,7 +1049,10 @@ function trText(v,lang){
   if(typeof v==='object')return String(v[lang]||v.hi||v.en||Object.values(v)[0]||'');
   const s=String(v);
   if(!ui||!ui.trActive||!lang)return s;
-  const ck=lang+'|'+s;
+  const _isSnk=_gjIsSnkContext();
+  if(!_isSnk&&lang==='sa')lang='hi';
+  const _sl=_isSnk?(lang==='sa'?'hi':'sa'):'auto';
+  const ck=(_isSnk?_sl+'|':'')+lang+'|'+s;
   if(_gjTrCache[ck]!==undefined)return _gjTrCache[ck];
   if(_gjNeedsTr(s,lang))_gjReqTr(s,lang);
   return s;
@@ -1342,7 +1363,7 @@ function shell(body,withNav){
     ?`<div style="justify-self:center;font-family:var(--display);font-weight:800;font-size:1.08rem;color:var(--ink);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stHdr.title)}</div>`
     :`<div class="logo" style="justify-self:center">${LOGO}<span>GYAN JYOTI</span></div>`;
   const rightHtml=stHdr
-    ?`<div style="justify-self:end">${stHdr.locked?'':`<button type="button" class="pill" style="cursor:pointer;border-color:var(--primary);color:var(--primary)" data-act="togglelang">🌐 ${ui.lang==='en'?'English':'हिन्दी'}</button>`}</div>`
+    ?`<div style="justify-self:end">${(stHdr.locked&&!_gjIsSnkContext())?'':`<button type="button" class="pill" style="cursor:pointer;border-color:var(--primary);color:var(--primary)" data-act="togglelang">🌐 ${_gjIsSnkContext()?(ui.lang==='sa'?'संस्कृत':'हिन्दी'):(ui.lang==='en'?'English':'हिन्दी')}</button>`}</div>`
     :`<div style="justify-self:end">${p?(ui.tab==='me'?`<button type="button" class="pill" data-act="opentray" style="cursor:pointer;background:#EFF6FF;border-color:#BFDBFE;color:var(--primary);font-weight:800;padding:8px 12px">☰ Menu</button>`:`<div style="display:flex;flex-direction:column;align-items:stretch;gap:4px">${ui.tab!=='chat'?`<button type="button" class="pill" data-act="openchat" style="justify-content:center;background:var(--primary);border-color:var(--primary);color:#fff;cursor:pointer">💬 Chat${(ui.chatData&&ui.chatData.unreadStudent)?`<span style="background:#EF4444;color:#fff;border-radius:99px;padding:0 6px;font-size:.72rem;font-weight:800;line-height:1.35">${ui.chatData.unreadStudent}</span>`:''}</button>`:''}<span class="pill num" style="justify-content:center">${ic("star")}${myPts()} pts</span></div>`):''}</div>`;
   return `<div class="wrap"><header class="top"><div style="justify-self:start"><button class="topback" data-act="topback" aria-label="Back" ${cb?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M10 12h9"/></svg></button></div>${centerHtml}${rightHtml}</header><main>${body}</main></div>`+
   (withNav?`<nav aria-label="Main menu"><div class="in">${tabs.map(([k,l])=>`<button data-act="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}</div></nav>`:'');
@@ -2666,7 +2687,7 @@ function viewRun(t){
   const _pool=t.pool||getBank(t.subj)||BANK[t.subj]; const total=t.qs.length, q=_pool[t.qs[t.i]];
   const solved=Object.keys(t.ans).length, left=total-solved, secs=Math.floor((Date.now()-t.start)/1000);
   return `<div style="display:flex;flex-direction:column;gap:14px;padding-bottom:16px">
-   <div class="tqtop"><button class="link" data-act="texit">‹ Exit</button><span class="tqsub">${SUBJ_EN[t.subj]||esc(t.subj)}</span>${!LANG_LOCKED.has(t.subj)?`<button class="pill" style="cursor:pointer;border-color:var(--primary);color:var(--primary)" data-act="togglelang">🌐 ${ui.lang==='en'?'English':'हिन्दी'}</button>`:'<span style="width:48px" aria-hidden="true"></span>'}</div>
+   <div class="tqtop"><button class="link" data-act="texit">‹ Exit</button><span class="tqsub">${SUBJ_EN[t.subj]||esc(t.subj)}</span>${!(LANG_LOCKED.has(t.subj)&&!/sanskrit|\bsnk\b|संस्कृत/i.test(String(t.subj||'')))?`<button class="pill" style="cursor:pointer;border-color:var(--primary);color:var(--primary)" data-act="togglelang">🌐 ${_gjIsSnkContext()?(ui.lang==='sa'?'संस्कृत':'हिन्दी'):(ui.lang==='en'?'English':'हिन्दी')}</button>`:'<span style="width:48px" aria-hidden="true"></span>'}</div>
    <div class="tstat num"><div><b>${solved}/${total}</b><span>Solved</span></div><div><b>${left}</b><span>Remaining</span></div><div><b id="tm">${fmt(secs)}</b><span>Time</span></div></div>
    <div class="bar" role="progressbar" aria-label="Solved" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${solved}"><i style="width:${Math.round(solved/total*100)}%"></i></div>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><p class="tqn" style="margin:0">Question ${t.i+1} of ${total}</p><div style="display:flex;gap:6px;align-items:center">${q[5]?`<span class="pill" style="background:var(--soft);color:var(--primary);border:1px solid var(--primary)">📘 ${esc(q[5])}</span>`:""}${q[4]?`<span class="pill" style="background:var(--soft);color:var(--primary);border:1px solid var(--primary)">Page: ${esc(q[4])}</span>`:""}</div></div>
@@ -3561,7 +3582,7 @@ document.addEventListener('click',e=>{
     else _copyShare('✅ Link copy ho gaya! Ab kisi bhi app par paste karein.');
     return;
   }
-  if(a==='togglelang'){ui.lang=(ui.lang==='en'?'hi':'en');ui.trActive=true;return render()}
+  if(a==='togglelang'){if(_gjIsSnkContext()){ui.lang=(ui.lang==='sa'?'hi':'sa');}else{ui.lang=(ui.lang==='en'?'hi':'en');}ui.trActive=true;return render()}
   if(a==='topback'){
     if(ui.edit){ui.edit=false;return render();}
     if(!S.profile||ui.loggedOut){
@@ -4440,7 +4461,7 @@ function syncToServer(force){
       _db.collection('students').doc(docId).set({
         name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v78',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v79',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
