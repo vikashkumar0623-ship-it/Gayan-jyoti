@@ -17,8 +17,7 @@ body.gj-has-vid-land .topbar,body.gj-has-vid-land .bnav{display:none!important}
 @keyframes gjPetalFall{0%{transform:translateY(-20px) translateX(0) rotate(0deg) scale(.9);opacity:0}12%{opacity:.92}85%{opacity:.85}100%{transform:translateY(250px) translateX(22px) rotate(260deg) scale(.75);opacity:0}}
 .gj-petal{position:absolute;top:-22px;width:13px;height:17px;border-radius:70% 15% 70% 15%;pointer-events:none;z-index:1;animation:gjPetalFall linear infinite;box-shadow:inset -2px -2px 4px rgba(127,29,29,.45)}
 @keyframes gjTwinkle{0%,100%{transform:scale(.45) rotate(0deg);opacity:.2}50%{transform:scale(1.2) rotate(25deg);opacity:1}}
-.gj-star{position:absolute;pointer-events:none;z-index:1;color:#FDE047;text-shadow:0 0 8px rgba(253,224,71,.95);animation:gjTwinkle ease-in-out infinite}
-</style>
+.gj-star{position:absolute;pointer-events:none;z-index:1;color:#FDE047;text-shadow:0 0 8px rgba(253,224,71,.95);animation:gjTwinkle ease-in-out infinite}</style>
 <title>GYAN JYOTI — Learning App (Class 6–12)</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GYAN JYOTI">
@@ -139,6 +138,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 .clean-card .btn[data-act="googlesignup"],.clean-card .btn[data-act="googlesignin"]{background:#fff!important;color:#1E1B4B!important;border:1.5px solid #e7bd6280!important;box-shadow:0 4px 12px rgba(0,0,0,.22)!important}
 .clean-card .link{color:#f5d58d!important;font-weight:700}
 .clean-card .err{background:rgba(220,38,38,.18)!important;border:1px solid rgba(248,113,113,.5)!important;color:#FECACA!important;border-radius:10px;padding:8px 10px}
+.login-wrap .clean-card .ok-note{background:rgba(16,185,129,.18)!important;border:1px solid rgba(52,211,153,.55)!important;color:#A7F3D0!important;border-radius:10px!important;padding:8px 10px!important;font-size:.8rem!important;line-height:1.35!important;text-align:center!important}
 .gj-auth-foot{text-align:center;font-size:11px;color:#8291aa;margin-top:16px}
 .gj-pw-wrap{position:relative;display:flex;align-items:center}
 .gj-pw-wrap input{padding-right:58px!important;width:100%}
@@ -154,26 +154,29 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 .clean-card input,.clean-card select{min-height:46px!important;padding:12px 13px!important;font-size:14px!important}
 .clean-card select:disabled,.clean-card input:disabled{opacity:.78;cursor:not-allowed}
 .clean-card .btn[data-act="directlogin"],.clean-card .btn[data-act="start"]{min-height:48px;padding:13px 16px;margin-top:6px}
-.gj-auth-page{padding:8px 10px!important}
-.login-wrap.gj-su-wrap{padding:14px 14px 10px!important;border-radius:20px!important}
-.gj-su-wrap .gj-auth-logo{width:52px!important;height:52px!important;margin:0 auto 5px!important;padding:2px!important}
-.gj-su-wrap .gj-hero-title{font-size:20px!important;letter-spacing:.6px!important}
-.gj-su-wrap .gj-hero-sub{font-size:10px!important;letter-spacing:2.2px!important;margin-top:1px!important}
-.gj-su-wrap .gj-hero-tag{font-size:10.5px!important;margin-top:2px!important}
-.gj-su-wrap .gj-hero-box{margin-bottom:8px!important}
-.gj-su-wrap .seg[aria-label="Auth Mode"]{padding:4px!important;border-radius:10px!important}
-.gj-su-wrap .seg[aria-label="Auth Mode"] button{padding:7px 8px!important;font-size:12.5px!important;border-radius:8px!important}
-.gj-su-wrap .clean-card{gap:6px!important;padding:2px 0 0!important}
-.gj-su-wrap .clean-card .field{gap:2px!important}
-.gj-su-wrap .clean-card .field label{font-size:11px!important;line-height:1.15!important}
-.gj-su-wrap .clean-card input,.gj-su-wrap .clean-card select{min-height:34px!important;height:34px!important;padding:5px 8px!important;font-size:12.5px!important;border-radius:8px!important}
-.gj-su-wrap .gj-pw-wrap input{padding-right:42px!important}
-.gj-su-wrap .gj-pw-eye{right:8px!important;font-size:11px!important}
-.gj-su-wrap .gj-grid2{gap:7px!important}
-.gj-su-wrap .clean-card .btn[data-act="start"]{min-height:38px!important;padding:8px 12px!important;margin-top:4px!important;font-size:14px!important;border-radius:10px!important}
-.gj-su-wrap .gj-auth-extra{margin-top:5px!important;font-size:11.5px!important}
-.gj-su-wrap .gj-auth-foot{margin-top:6px!important;font-size:10px!important}
+.gj-auth-page{position:fixed!important;inset:0!important;z-index:20!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;padding:14px!important;box-sizing:border-box!important}
+.gj-auth-page>.login-wrap{width:100%!important;max-width:440px!important;margin:auto!important;box-sizing:border-box!important}
+.login-wrap.gj-su-wrap{min-height:100%!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;padding:18px 16px 14px!important;border-radius:22px!important;animation:gjFloatBalanced 3.6s ease-in-out infinite!important}
+.gj-su-wrap .gj-auth-logo{width:58px!important;height:58px!important;margin:0 auto 6px!important;padding:2px!important}
+.gj-su-wrap .gj-hero-title{font-size:21px!important;letter-spacing:.7px!important}
+.gj-su-wrap .gj-hero-sub{font-size:10.5px!important;letter-spacing:2.3px!important;margin-top:1px!important}
+.gj-su-wrap .gj-hero-tag{font-size:11px!important;margin-top:3px!important}
+.gj-su-wrap .gj-hero-box{margin-bottom:10px!important}
+.gj-su-wrap .seg[aria-label="Auth Mode"]{padding:4px!important;border-radius:11px!important}
+.gj-su-wrap .seg[aria-label="Auth Mode"] button{padding:8px 10px!important;font-size:13px!important;border-radius:8px!important}
+.gj-su-wrap .gj-su-body{flex:1!important;display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;margin-top:10px!important}
+.gj-su-wrap .clean-card{flex:1!important;display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;gap:8px!important;padding:4px 0 0!important}
+.gj-su-wrap .clean-card .field{gap:3px!important}
+.gj-su-wrap .clean-card .field label{font-size:11.5px!important;line-height:1.2!important}
+.gj-su-wrap .clean-card input,.gj-su-wrap .clean-card select{min-height:38px!important;height:38px!important;padding:6px 10px!important;font-size:13px!important;border-radius:9px!important}
+.gj-su-wrap .gj-pw-wrap input{padding-right:44px!important}
+.gj-su-wrap .gj-pw-eye{right:9px!important;font-size:11.5px!important}
+.gj-su-wrap .gj-grid2{gap:8px!important}
+.gj-su-wrap .clean-card .btn[data-act="start"]{min-height:42px!important;padding:10px 14px!important;margin-top:4px!important;font-size:14.5px!important;border-radius:11px!important}
+.gj-su-wrap .gj-auth-extra{margin-top:6px!important;font-size:12px!important}
+.gj-su-wrap .gj-auth-foot{margin-top:8px!important;font-size:10.5px!important}
 @keyframes gjFloatStrong{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@keyframes gjFloatBalanced{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
 .seg[aria-label="Auth Mode"]{background:#071329!important;border:1px solid #40527355!important;border-radius:12px!important;padding:5px!important;margin:0!important;display:flex!important}
 .seg[aria-label="Auth Mode"] button{flex:1!important;color:#fff!important;background:transparent!important;border:0!important;border-radius:9px!important;font-weight:800!important;padding:11px 10px!important;font-size:14px!important}
 .seg[aria-label="Auth Mode"] button[aria-pressed="true"]{background:linear-gradient(135deg,#ffe6a0,#c18b25)!important;color:#10203e!important;box-shadow:0 3px 12px #c18b2550!important}
@@ -450,7 +453,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 <style>.gj-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.gj-math-line{display:block;max-width:100%;overflow-x:auto;margin:6px 0;text-align:center}.gj-math-line mjx-container,.gj-math mjx-container{margin:2px 0!important;max-width:100%!important;overflow-x:auto!important;display:inline-block!important}.gj-math-line mjx-container svg,.gj-math mjx-container svg{max-width:none!important;height:auto}.gj-math-line,.gj-math,.one{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.gj-zoomed{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y pinch-zoom!important}.gj-zoomed .gj-math-line{text-align:left!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}mjx-container svg text{font-family:'Noto Sans Devanagari','Hind',system-ui,-apple-system,sans-serif!important}</style>
 <script>
-window.__GJ_VER__='v88';
+window.__GJ_VER__='v109';
 window.MathJax={
   loader:{load:['[tex]/cancel','[tex]/color']},
   tex:{
@@ -656,7 +659,7 @@ const FB_CONFIG={
 let _db=null, _fbAdmStat='loading...';
 function restoreKidFromFb(d,fallbackEmail,fallbackName){
   const nk=blankKid('k'+Date.now());
-  nk.profile={name:d.name||fallbackName||'Student',photo:d.photo||'',showPhoto:d.showPhoto!==false,mobile:d.mobile||'',email:(d.email||fallbackEmail||'').toLowerCase(),pin:d.pin||'',pinHash:d.pinHash||'',board:(d.board==='CBSE'?'cbse':'bihar'),cls:+(d.cls||9),dist:d.dist||'Patna',block:d.block||'Patna Sadar',sid:d.sid||((d.schoolName&&!String(d.schoolName).includes('(pending)'))?'ok':'pending'),schoolName:d.schoolName||'School'};
+  nk.profile={name:d.name||fallbackName||'Student',photo:d.photo||'',showPhoto:d.showPhoto!==false,showName:d.showName!==false,notifPref:d.notifPref||'',mobile:d.mobile||'',email:(d.email||fallbackEmail||'').toLowerCase(),pin:d.pin||'',pinHash:d.pinHash||'',board:(d.board==='CBSE'?'cbse':'bihar'),cls:+(d.cls||9),dist:d.dist||'Patna',block:d.block||'Patna Sadar',sid:d.sid||((d.schoolName&&!String(d.schoolName).includes('(pending)'))?'ok':'pending'),schoolName:d.schoolName||'School'};
   nk.pageTime=d.pageTime||nk.pageTime;
   nk.dailyTime=d.dailyTime||{};
   nk.subjTime=d.subjTime||{};
@@ -747,7 +750,7 @@ function claimActiveSession(){
   if(typeof syncToServer==='function'&&S&&S.profile&&!ui.loggedOut)syncToServer(true);
   try{localStorage.removeItem('gj-logged-out');}catch(ex){}
   if(!S||!S.profile)return;
-  const sid=newSessionId();
+  const sid=S.sessionId||newSessionId();
   S.sessionId=sid;save();
   const docId=fbDocId();
   if(_db&&docId){
@@ -768,7 +771,7 @@ function watchActiveSession(){
     if(d&&d.activeSession&&S.sessionId&&d.activeSession!==S.sessionId){
       if(_sessUnsub){try{_sessUnsub();}catch(e){}_sessUnsub=null;_sessDocId=null;}
       try{localStorage.setItem('gj-logged-out','1');}catch(ex){}ui.loggedOut=true;ui.authMode='login';ui.loginStep=0;ui.loginOtp='';
-      ui.loginErr='यह अकाउंट किसी दूसरे डिवाइस पर लॉगिन हो गया है। एक बार में सिर्फ 1 डिवाइस पर चलेगा। / This account has been logged in on another device. It can only be used on 1 device at a time.';
+      ui.loginErr='This account was signed in on another device. Please log in again.';
       render();
     }
   },()=>{});
@@ -1237,7 +1240,7 @@ if(!ALL.kids.length)ALL.kids=[blankKid('k1')];
 let S=ALL.kids.find(k=>k.id===ALL.active)||ALL.kids[0]; ALL.active=S.id;
 function save(){try{localStorage.setItem('vidya-sopan-v2',JSON.stringify(ALL))}catch(e){}}
 const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const ui={tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',authMode:'signup',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,cat:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',hlevel:'block',edit:false,confirmReset:false,loggedOut:false,anim:false};
+const ui={tab:'home',cls:null,subj:null,buyCourse:null,cMed:'all',cCls:'all',lang:'hi',authMode:'login',loginMob:'',loginOtp:'',loginStep:0,loginErr:'',payMethod:'phonepe',payState:null,payTx:null,book:null,folder:null,cat:null,open:null,qOpenAt:0,chapPopup:null,picked:{},test:null,rec:'day',rlevel:'block',rmode:'students',hlevel:'block',edit:false,confirmReset:false,loggedOut:false,anim:false};
 const freshOb=em=>({name:'',mobile:'',board:'bihar',cls:'9',state:'Bihar',dist:'',block:'',sid:'',reqName:'',sent:false,consent:false,step:0,otp:'',email:em||'',pin:'',err:''});
 let ob=freshOb('');
 function studyPts(){
@@ -1285,7 +1288,7 @@ function _gjLoadRankPeers(force){
       const dk=/^\d{10}$/.test(mob)?('m:'+mob):(em?('e:'+em):('id:'+doc.id));
       const rec={
         id:doc.id,
-        name:d.name||'Student',
+        name:(d.showName===false)?gjMaskName(d.name||'Student'):(d.name||'Student'),
         photo:(d.photo&&d.showPhoto!==false)?d.photo:'',
         pts:+(d.pts||0),
         lastSeen:+(d.lastSeen||0),
@@ -1353,7 +1356,7 @@ function peersForScope(p,level){
 }
 function scopeList(level){
   const p=S.profile;
-  let list=peersForScope(p,level).concat([{me:true,name:p.name,photo:(p.photo&&p.showPhoto!==false)?p.photo:'',pts:myPts(),sid:p.sid,schoolName:p.schoolName,block:p.block,dist:p.dist}]);
+  let list=peersForScope(p,level).concat([{me:true,name:(p.showName===false)?gjMaskName(p.name):p.name,photo:(p.photo&&p.showPhoto!==false)?p.photo:'',pts:myPts(),sid:p.sid,schoolName:p.schoolName,block:p.block,dist:p.dist}]);
   list.sort((a,b)=>b.pts-a.pts||(a.me?1:0)-(b.me?1:0));
   return list;
 }
@@ -1409,7 +1412,7 @@ function getStudyCatHeader(){
 }
 function shell(body,withNav){
   const p=S.profile, cb=canTopBack(), stHdr=getStudyCatHeader();
-  const tabs=[['home','Home'],['study','Study'],['book','Notes'],['rank','Rank'],['me','Profile']];
+  const tabs=[['home','Home'],['study','MCQ'],['book','Notes'],['rank','Rank'],['me','Profile']];
   const centerHtml=stHdr
     ?`<div style="justify-self:center;font-family:var(--display);font-weight:800;font-size:1.08rem;color:var(--ink);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stHdr.title)}</div>`
     :`<div class="logo" style="justify-self:center">${LOGO}<span>GYAN JYOTI</span></div>`;
@@ -1455,7 +1458,7 @@ function viewLogin(){
    </div>
    <div class="gj-forgot-row"><button type="button" data-act="forgotpin">Forgot Password?</button></div>
    ${err}
-   ${ui.loginNotFound?`<button class="btn ghost block" data-act="gotosignup" style="border:1px solid #f5d58d88;color:#f5d58d;border-radius:11px;padding:10px">Pehle Sign Up karein ›</button>`:''}
+   ${ui.loginNotFound?`<button class="btn ghost block" data-act="gotosignup" style="border:1px solid #f5d58d88;color:#f5d58d;border-radius:11px;padding:10px">Sign Up First ›</button>`:''}
    <button class="btn block" data-act="directlogin">Login करें</button>
    <p class="gj-auth-extra">नए विद्यार्थी हैं? <button type="button" data-act="authmode" data-v="signup">Sign Up करें</button></p>
   </div>`;
@@ -1477,7 +1480,7 @@ document.addEventListener('click',e=>{
   }
 });
 function viewOnboard(){
-  const mode=S.profile?'signup':(ui.authMode||'signup');
+  const mode=S.profile?'signup':(ui.authMode||'login');
   const _gjHero=!S.profile?`<div class="gj-hero-box" style="text-align:center;margin-bottom:14px"><div class="gj-auth-logo"><img src="data:image/jpeg;base64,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" alt="Gyan Jyoti"></div><h2 class="gj-hero-title" style="margin:0;font-size:26px;font-weight:800;color:#f5d58d;letter-spacing:1px">Gyan Jyoti</h2><div class="gj-hero-sub" style="margin:3px 0 0;font-size:12px;font-weight:700;letter-spacing:2.8px;color:#d6ad50">LEARNING APP</div><p class="gj-hero-tag" style="margin:5px 0 0;font-size:12.5px;color:#bac8dc">आपकी शिक्षा, आपका उज्ज्वल भविष्य</p></div>`:'';
   const switcher=!S.profile?`<section style="margin-bottom:2px"><div class="seg" role="group" aria-label="Auth Mode"><button data-act="authmode" data-v="login" aria-pressed="${mode==='login'}">Login</button><button data-act="authmode" data-v="signup" aria-pressed="${mode==='signup'}">Sign Up</button></div></section>`:'';
   if(mode==='login'&&!S.profile) return `<div class="gj-auth-bg"></div><div class="gj-auth-page"><div class="login-wrap">${_gjHero}${switcher}<div style="margin-top:14px">${viewLogin()}</div><div class="gj-auth-foot">© 2027 Gyan Jyoti Education App</div></div></div>`;
@@ -1490,7 +1493,7 @@ function viewOnboard(){
   const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(l)}</option>`;
   const _isEdit=!!(S.profile&&!ui.loggedOut);
   const _lkStyle=_isEdit?'opacity:.65;cursor:not-allowed;':'';
-  return `${!S.profile?'<div class="gj-auth-bg"></div>':''}<div class="gj-auth-page"><div class="login-wrap gj-su-wrap">${_gjHero}${switcher}<div style="margin-top:8px"><div class="card clean-card" style="display:flex;flex-direction:column;gap:6px">
+  return `${!S.profile?'<div class="gj-auth-bg"></div>':''}<div class="gj-auth-page"><div class="login-wrap gj-su-wrap">${_gjHero}${switcher}<div class="gj-su-body"><div class="card clean-card" style="display:flex;flex-direction:column;gap:6px">
    ${_isEdit?`<div style="text-align:center"><h2 style="font-size:1.05rem;margin:0">Edit profile</h2><p class="muted" style="font-size:.72rem;margin:1px 0 0">Sirf Class aur School change kar sakte hain</p></div>`:(!S.profile&&ALL.kids.length>1?`<div style="text-align:center"><button class="link" data-act="canceladd" type="button">‹ Cancel</button></div>`:'')}
    <div class="field"><label for="f-name">Student Full Name</label><input id="f-name" ${_isEdit?'readonly data-act="lockedfield" data-lf="Name"':''} style="${_lkStyle}" data-f="name" value="${esc(ob.name)}" placeholder="विद्यार्थी का पूरा नाम" autocomplete="name"></div>
    <div class="gj-grid2">
@@ -1532,6 +1535,10 @@ function viewOnboard(){
     </div>
    </div>`:''}
    ${ob.err?`<p class="err" role="alert" style="font-size:11.5px;padding:6px 8px;margin:0">${esc(ob.err)}</p>`:''}
+   ${_isEdit?`<div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px">
+    <button type="button" data-act="togglename" style="min-height:30px;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:700;cursor:pointer;border:1.2px solid ${S.profile.showName!==false?'#c99e4d':'#405273'};background:${S.profile.showName!==false?'linear-gradient(135deg,#ffe6a0,#c18b25)':'#0b1b37'};color:${S.profile.showName!==false?'#10203e':'#bac8dc'}">${S.profile.showName!==false?'👁️ Name ON':'🙈 Name OFF'}</button>
+    <button type="button" data-act="togglephoto" style="min-height:30px;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:700;cursor:pointer;border:1.2px solid ${S.profile.showPhoto!==false?'#c99e4d':'#405273'};background:${S.profile.showPhoto!==false?'linear-gradient(135deg,#ffe6a0,#c18b25)':'#0b1b37'};color:${S.profile.showPhoto!==false?'#10203e':'#bac8dc'}">${S.profile.showPhoto!==false?'👁️ Photo ON':'🙈 Photo OFF'}</button>
+   </div>`:''}
    <button class="btn block" data-act="start">${S.profile?'Save':'Create Account'}</button>
    ${S.profile?`<button class="link" style="text-align:center" data-act="canceledit">Cancel</button>`:`<p class="gj-auth-extra">पहले से Account है? <button type="button" data-act="authmode" data-v="login">Login करें</button></p>`}
   </div></div><div class="gj-auth-foot">© 2027 Gyan Jyoti Education App</div></div></div>`;
@@ -1543,6 +1550,7 @@ const ic=n=>({
  book:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5"/></svg>'
 })[n];
 const avatar=(p,cls)=>`<span class="av ${cls||''}" style="overflow:hidden" aria-hidden="true">${(p&&p.photo&&p.showPhoto!==false)?`<img src="${esc(p.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`:esc(glyphs((p&&p.name)||'')[0]||'')}</span>`;
+function gjMaskName(n){const s=String(n||'Student').trim();if(!s)return 'Student';return s.split(/\s+/).map(w=>{const ch=[...w];if(ch.length<=1)return ch[0]||'*';return ch[0]+'*'.repeat(Math.min(4,ch.length-1));}).join(' ');}
 const STAR_PATH='M12 2.5l2.9 6 6.6.8-4.8 4.6 1.2 6.6L12 17.3l-5.9 3.2 1.2-6.6L2.5 9.3l6.6-.8z';
 const starsHTML=(n,t)=>`<div class="stars" role="img" aria-label="${n} of ${t} correct">${Array.from({length:t},(_,i)=>`<svg viewBox="0 0 24 24" width="40" height="40"><path d="${STAR_PATH}" fill="${i<n?'var(--accent)':'none'}" stroke="${i<n?'var(--accent)':'var(--line)'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`).join('')}</div>`;
 const CROWN='<svg class="crown" viewBox="0 0 28 20" aria-hidden="true"><path d="M2 18L0 4l7 6 7-9 7 9 7-6-2 14z" fill="var(--gold)"/></svg>';
@@ -3330,12 +3338,12 @@ function viewChat(){
 function viewMe(){
   const p=S.profile;
   return `<section><h2>My profile</h2>
-   <div class="card" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:12px;align-items:center;min-width:0;justify-content:space-between"><div style="display:flex;gap:12px;align-items:center;min-width:0">${avatar(p,'big')}<b style="font-size:1.15rem;overflow-wrap:anywhere">${esc(p.name)}</b></div><div style="flex:none;display:flex;align-items:center;gap:6px">${p.photo?`<button type="button" data-act="togglephoto" style="border-radius:10px;padding:6px 9px;font-size:.74rem;font-weight:800;cursor:pointer;border:1.5px solid ${p.showPhoto!==false?'#86EFAC':'#CBD5E1'};background:${p.showPhoto!==false?'#ECFDF5':'#F1F5F9'};color:${p.showPhoto!==false?'#047857':'#475569'}">${p.showPhoto!==false?'👁️ Photo ON':'🙈 Photo OFF'}</button>`:''}<label style="background:#EFF6FF;color:var(--primary);border:1.5px solid #BFDBFE;border-radius:10px;padding:6px 10px;font-size:.78rem;font-weight:800;cursor:pointer">📷 Photo<input type="file" accept="image/*" data-f="stuphoto" hidden></label></div></div>
+   <div class="card" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:10px;align-items:center;min-width:0;justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:12px;align-items:center;min-width:0">${avatar(p,'big')}<div style="min-width:0"><b style="font-size:1.15rem;overflow-wrap:anywhere;display:block">${esc(p.showName===false?gjMaskName(p.name):p.name)}</b>${p.showName===false?`<span class="muted" style="font-size:.72rem">Rank par masked (${esc(gjMaskName(p.name))})</span>`:''}</div></div><div style="flex:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end"><label style="background:#EFF6FF;color:var(--primary);border:1.5px solid #BFDBFE;border-radius:10px;padding:6px 10px;font-size:.78rem;font-weight:800;cursor:pointer">📷 Photo<input type="file" accept="image/*" data-f="stuphoto" hidden></label></div></div>
      <span class="muted">Class ${p.cls} · ${BOARDS[p.board]}${p.mobile?` · 📞 ${esc(p.mobile)}`:""}</span>
      <span class="muted">${esc(p.schoolName)}</span>
      <span class="muted">${esc(p.block)}, ${esc(p.dist)}, Bihar</span>
    </div>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" data-act="edit">Edit profile</button><button class="btn warn" data-act="logout">Logout</button></div></section>
+   </section>
 
   ${studentsHTML()}
   ${syllabusProgressHTML(p)}
@@ -3464,9 +3472,64 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
   const _supPh=(ADM&&ADM.supportPhone)?String(ADM.supportPhone).replace(/[^0-9+]/g,''):(ADM&&ADM.supportWa)?String(ADM.supportWa).replace(/[^0-9+]/g,''):'';
   const _rateUrl=(ADM&&ADM.playStoreUrl)?String(ADM.playStoreUrl).trim():'https://play.google.com/store/apps/details?id=com.gayanjyoti.app';
   const _ts=ui.traySec||'';
+  const _delReady=!!(ui.delAccChk&&(ui.delAccWord||'').trim()==='DELETE'&&(ui.delAccPin||'').trim().length>=4);
+  const _delAccModal=ui.delAccOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px">
+   <div style="background:#FFFFFF;color:#0F172A;border-radius:20px;max-width:360px;width:100%;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.38);display:flex;flex-direction:column;gap:11px;font-family:inherit">
+    <div style="text-align:center">
+     <div style="font-size:2rem;line-height:1">⚠️</div>
+     <h3 style="margin:6px 0 4px;font-size:1.1rem;color:#B91C1C">Delete Account?</h3>
+     <p style="margin:0;font-size:.82rem;color:#475569;line-height:1.4">All your points, rank, history, and progress will be permanently deleted and cannot be recovered.</p>
+    </div>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:.8rem;color:#1E293B;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:8px 10px;cursor:pointer">
+     <input type="checkbox" data-act="delaccchk" ${ui.delAccChk?'checked':''} style="margin-top:2px;flex:none">
+     <span>I understand that my data will be permanently deleted and cannot be recovered.</span>
+    </label>
+    <div class="field" style="gap:3px;margin:0"><label for="f-delpin" style="font-size:.76rem;color:#334155">Step 2: Enter your Password / 4-Digit PIN</label><input id="f-delpin" type="password" data-f="delAccPin" value="${esc(ui.delAccPin||'')}" placeholder="Password / PIN" style="min-height:40px;padding:8px 11px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:.9rem;background:#fff;color:#0F172A"></div>
+    <div class="field" style="gap:3px;margin:0"><label for="f-delword" style="font-size:.76rem;color:#334155">Step 3: Type <b>DELETE</b> to confirm</label><input id="f-delword" type="text" data-f="delAccWord" value="${esc(ui.delAccWord||'')}" placeholder="DELETE" autocomplete="off" style="min-height:40px;padding:8px 11px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:.9rem;background:#fff;color:#0F172A"></div>
+    ${ui.delAccErr?`<p class="err" role="alert" style="margin:0;font-size:.8rem;padding:7px 9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;border-radius:9px">${esc(ui.delAccErr)}</p>`:''}
+    <button type="button" data-act="confirmdelacc" style="width:100%;min-height:44px;border:0;border-radius:12px;background:${_delReady?'#DC2626':'#FCA5A5'};color:#fff;font-weight:800;font-size:.92rem;cursor:pointer">Permanently Delete Account</button>
+    <button type="button" class="btn ghost sm" data-act="closedelacc" style="width:100%;min-height:40px;background:#0b1b37;color:#f5d58d;border:1.5px solid #c99e4d88;font-weight:700">Cancel</button>
+   </div>
+  </div>`:'';
+  const _privModal=ui.privOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:14px">
+   <div style="background:#FFFFFF;color:#0F172A;border-radius:20px;max-width:440px;width:100%;max-height:84vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.38);font-family:inherit">
+    <div style="padding:14px 16px;background:#0F1F4B;color:#F5D58D;display:flex;align-items:center;justify-content:space-between;gap:10px">
+     <b style="font-size:1rem">🔐 Privacy Policy</b>
+     <button type="button" data-act="closeprivacy" style="background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:9px;padding:5px 10px;font-weight:800;cursor:pointer">✕</button>
+    </div>
+    <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:.84rem;line-height:1.55;color:#334155">
+     <p style="margin:0"><b>Gyan Jyoti Learning App</b> (<code>com.gayanjyoti.app</code>) · Effective: January 2027</p>
+     <div><b style="color:#0F172A">1. Information We Collect</b><br>Student name, mobile/email, class (6–12), board, state/district/block/school, quiz progress, study points, optional profile photo, and Help &amp; Support chat messages.</div>
+     <div><b style="color:#0F172A">2. Privacy Controls</b><br>Hide your name (masked initials) or photo from public rankings anytime inside <b>☰ Menu → 1. Profile → Edit Profile</b> using <b>Name ON/OFF</b> and <b>Photo ON/OFF</b>.</div>
+     <div><b style="color:#0F172A">3. Security &amp; Advertising</b><br>Data is stored securely on <b>Google Firebase</b> over HTTPS with password hashing and 5-attempt lockout. We do <b>not</b> sell student data, and never access GPS, contacts, SMS, call logs, or mic. To keep learning free, the App may display age-appropriate advertisements (such as Google AdMob) in current or future updates in compliance with Google Play policies.</div>
+     <div><b style="color:#0F172A">4. Account Deletion</b><br>Delete your account anytime via <b>☰ Menu → 3. Help &amp; Support → 🗑️ Delete Account</b> (3-step check: checkbox, Password/PIN, and typing <b>DELETE</b>).</div>
+     <div><b style="color:#0F172A">5. Children's Privacy</b><br>Built for Classes 6–12 with no public student-to-student chat. Parents may review, mask, or delete accounts anytime.</div>
+     <div style="background:#F1F5F9;border:1px solid #CBD5E1;border-radius:11px;padding:10px 12px;font-size:.8rem"><b>संक्षिप्त जानकारी (हिंदी में):</b> Gyan Jyoti केवल पढ़ाई और अकाउंट के लिए ज़रूरी जानकारी सुरक्षित रखता है। हम आपका डेटा किसी को बेचते नहीं हैं। आप कभी भी Edit Profile से Name/Photo छुपा सकते हैं और Help &amp; Support से अपना खाता स्थायी रूप से डिलीट कर सकते हैं।</div>
+     <a href="https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/privacy.html" target="_blank" rel="noopener" style="text-align:center;color:#1D4ED8;font-weight:700;font-size:.82rem;text-decoration:underline;padding-top:2px">Full Privacy Policy Web Page ›</a>
+    </div>
+    <div style="padding:10px 16px;border-top:1px solid #E2E8F0">
+     <button type="button" class="btn sm block" data-act="closeprivacy" style="min-height:42px;background:linear-gradient(135deg,#ffe6a0,#c18b25);color:#10203e;border:0;font-weight:800;box-shadow:0 4px 12px rgba(193,139,37,.35)">Close</button>
+    </div>
+   </div>
+  </div>`:'';
+  const _cpModal=ui.cpOpen?`<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.74);display:flex;align-items:center;justify-content:center;padding:16px">
+   <div style="background:linear-gradient(145deg,#172c50,#08152e);border:1px solid #c99e4d88;color:#fff;border-radius:22px;max-width:380px;width:100%;padding:22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:11px;font-family:inherit">
+    <div style="text-align:center">
+     <h3 style="margin:0 0 4px;font-size:1.15rem;color:#f5d58d">🔑 Change Password</h3>
+     <p style="margin:0;font-size:.8rem;color:#bac8dc">Update your password without logging out.</p>
+    </div>
+    <div class="field" style="gap:4px;margin:0"><label for="f-cpold" style="font-size:12px;color:#f3d899">Current Password / PIN</label><div class="gj-pw-wrap"><input id="f-cpold" type="${ui.cpShow1?'text':'password'}" data-f="cpOld" value="${esc(ui.cpOld||'')}" placeholder="Enter current password" style="min-height:42px;background:#0b1b37;color:#fff;border:1px solid #405273;border-radius:10px;padding:9px 52px 9px 11px"><button type="button" class="gj-pw-eye" data-act="togcp1">${ui.cpShow1?'Hide':'Show'}</button></div></div>
+    <div class="field" style="gap:4px;margin:0"><label for="f-cpnew" style="font-size:12px;color:#f3d899">New Password (min 6 chars)</label><div class="gj-pw-wrap"><input id="f-cpnew" type="${ui.cpShow2?'text':'password'}" data-f="cpNew" value="${esc(ui.cpNew||'')}" placeholder="Enter new password" style="min-height:42px;background:#0b1b37;color:#fff;border:1px solid #405273;border-radius:10px;padding:9px 52px 9px 11px"><button type="button" class="gj-pw-eye" data-act="togcp2">${ui.cpShow2?'Hide':'Show'}</button></div></div>
+    <div class="field" style="gap:4px;margin:0"><label for="f-cpnew2" style="font-size:12px;color:#f3d899">Confirm New Password</label><div class="gj-pw-wrap"><input id="f-cpnew2" type="${ui.cpShow3?'text':'password'}" data-f="cpNew2" value="${esc(ui.cpNew2||'')}" placeholder="Re-enter new password" style="min-height:42px;background:#0b1b37;color:#fff;border:1px solid #405273;border-radius:10px;padding:9px 52px 9px 11px"><button type="button" class="gj-pw-eye" data-act="togcp3">${ui.cpShow3?'Hide':'Show'}</button></div></div>
+    ${ui.cpErr?`<p style="margin:0;font-size:.8rem;padding:8px 10px;background:rgba(220,38,38,.18);border:1px solid rgba(248,113,113,.5);color:#FECACA;border-radius:10px;text-align:center">${esc(ui.cpErr)}</p>`:''}
+    ${ui.cpOk?`<p style="margin:0;font-size:.8rem;padding:8px 10px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.55);color:#A7F3D0;border-radius:10px;text-align:center">${esc(ui.cpOk)}</p>`:''}
+    <button type="button" data-act="savechangepw" style="width:100%;min-height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffe6a0,#c18b25);color:#10203e;font-weight:800;font-size:.94rem;cursor:pointer">Update Password</button>
+    <button type="button" data-act="closecp" style="width:100%;min-height:40px;border-radius:11px;background:#0b1b37;color:#f5d58d;border:1.5px solid #c99e4d88;font-weight:700;cursor:pointer">Close</button>
+   </div>
+  </div>`:'';
   const _trayModal=ui.trayOpen?`<div style="position:fixed;inset:0;z-index:9998;background:rgba(15,31,75,.68);display:flex;justify-content:flex-end">
    <div data-act="closetray" style="flex:1"></div>
-   <div class="card clean-card" style="width:min(330px,86vw);height:100%;border-radius:22px 0 0 22px;background:#FFFFFF;box-shadow:-12px 0 36px rgba(0,0,0,.32);padding:18px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+   <div style="width:min(330px,86vw);height:100%;border-radius:22px 0 0 22px;background:#FFFFFF;color:#0F1F4B;box-shadow:-12px 0 36px rgba(0,0,0,.32);padding:18px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)">
      <div style="display:flex;align-items:center;gap:10px">
       <img src="${GJ_LOGO_3D}" alt="GYAN JYOTI" style="width:38px;height:38px;border-radius:50%;border:2px solid #DBEAFE;object-fit:cover">
@@ -3480,18 +3543,16 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       <span>1. 👤 Profile</span><span>${_ts==='profile'?'▾':'›'}</span>
      </button>
      ${_ts==='profile'?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:4px">
-      <button type="button" class="btn sm" data-act="trayedit">✏️ Edit Profile</button>
-      <button type="button" class="btn ghost sm" data-act="traylogout" style="color:#DC2626;border-color:#FECACA;background:#fff">🚪 Logout</button>
+      <button type="button" class="btn sm" data-act="trayedit" style="background:linear-gradient(135deg,#ffe6a0,#c18b25);color:#10203e;border:0;font-weight:800;box-shadow:0 4px 12px rgba(193,139,37,.35)">✏️ Edit Profile</button>
+      <button type="button" class="btn ghost sm" data-act="traylogout" style="background:#0b1b37;color:#f5d58d;border:1.5px solid #c99e4d88;font-weight:700">🚪 Logout</button>
+      <button type="button" data-act="opencp" style="grid-column:1/-1;min-height:38px;border-radius:10px;padding:7px 10px;font-size:.82rem;font-weight:700;cursor:pointer;background:#0b1b37;color:#f5d58d;border:1.5px solid #c99e4d88">🔑 Change Password</button>
      </div>`:''}
     </div>
 
-    <div style="border:1.5px solid ${_ts==='share'?'#93C5FD':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='share'?'#EFF6FF':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
-     <button type="button" data-act="togtraysec" data-v="share" style="background:none;border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
-      <span>2. 📤 Share</span><span>${_ts==='share'?'▾':'›'}</span>
+    <div style="border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;background:#F8FAFC">
+     <button type="button" data-act="trayshare" style="background:none;border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
+      <span>2. 📤 Share</span><span>›</span>
      </button>
-     ${_ts==='share'?`<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
-      <button type="button" class="btn sm" data-act="trayshare">📤 Share GYAN JYOTI App ›</button>
-     </div>`:''}
     </div>
 
     <div style="border:1.5px solid ${_ts==='help'?'#93C5FD':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='help'?'#EFF6FF':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
@@ -3499,19 +3560,18 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       <span>3. 🎧 Help &amp; Support</span><span>${_ts==='help'?'▾':'›'}</span>
      </button>
      ${_ts==='help'?`<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
-      ${_supPh?`<a class="btn sm" href="tel:${esc(_supPh)}" style="text-decoration:none;background:#059669">📞 Call: ${esc(_supPh)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp" style="background:#fff">📞 Call Support</button>`}
-      ${_supEm?`<a class="btn ghost sm" href="mailto:${esc(_supEm)}?subject=${encodeURIComponent('GYAN JYOTI App Support')}" style="text-decoration:none;border-color:#BFDBFE;color:#1D4ED8;background:#fff">📧 Email: ${esc(_supEm)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp" style="background:#fff">📧 Email Support</button>`}
-      <button type="button" class="btn ghost sm" data-act="helpchat" style="background:#fff">💬 Live Chat</button>
+      ${_supPh?`<a class="btn sm" href="tel:${esc(_supPh)}" style="text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:44px;background:linear-gradient(135deg,#ffe6a0,#c18b25);color:#10203e;border:0;font-weight:800;box-shadow:0 4px 12px rgba(193,139,37,.35)">📞 Call: ${esc(_supPh)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp" style="background:#fff">📞 Call Support</button>`}
+      ${_supEm?`<a class="btn ghost sm" href="mailto:${esc(_supEm)}?subject=${encodeURIComponent('GYAN JYOTI App Support')}" style="text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:44px;background:#0b1b37;color:#f5d58d;border:1.5px solid #c99e4d88;font-weight:700">📧 Email: ${esc(_supEm)}</a>`:`<button type="button" class="btn ghost sm" data-act="openhelp" style="background:#fff">📧 Email Support</button>`}
+      <button type="button" class="btn sm" data-act="helpchat" style="min-height:44px;background:linear-gradient(135deg,#ffe6a0,#c18b25);color:#10203e;border:0;font-weight:800;box-shadow:0 4px 12px rgba(193,139,37,.35)">💬 Live Chat</button>
+      <button type="button" data-act="openprivacy" class="btn ghost sm" style="width:100%;display:flex;align-items:center;justify-content:center;min-height:44px;font-size:.86rem;background:#0b1b37;color:#f5d58d;border:1.5px solid #c99e4d88;font-weight:700">🔐 Privacy Policy</button>
+      <button type="button" data-act="opendelacc" style="width:100%;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;color:#DC2626;font-size:.8rem;font-weight:700;padding:8px 10px;cursor:pointer">🗑️ Delete Account</button>
      </div>`:''}
     </div>
 
-    <div style="border:1.5px solid ${_ts==='rate'?'#FDE68A':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='rate'?'#FFFBEB':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
-     <button type="button" data-act="togtraysec" data-v="rate" style="background:none;border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
-      <span>4. ⭐ Rate App</span><span>${_ts==='rate'?'▾':'›'}</span>
-     </button>
-     ${_ts==='rate'?`<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
-      <a class="btn sm" href="${esc(_rateUrl)}" target="_blank" rel="noopener" style="text-decoration:none;background:#D97706">⭐ Rate on Play Store ›</a>
-     </div>`:''}
+    <div style="border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;background:#F8FAFC">
+     <a href="${esc(_rateUrl)}" target="_blank" rel="noopener" style="text-decoration:none;padding:2px 0;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:800;font-size:.96rem;color:#0F1F4B;cursor:pointer">
+      <span>4. ⭐ Rate App</span><span>›</span>
+     </a>
     </div>
 
     <div style="border:1.5px solid ${_ts==='points'?'#86EFAC':'#E2E8F0'};border-radius:16px;padding:12px;background:${_ts==='points'?'#ECFDF5':'#F8FAFC'};display:flex;flex-direction:column;gap:8px">
@@ -3519,7 +3579,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
       <span>5. 🏆 Points Rule</span><span>${_ts==='points'?'▾':'›'}</span>
      </button>
      ${_ts==='points'?`<div style="display:flex;flex-direction:column;gap:6px;padding-top:4px;font-size:.84rem;color:#1E293B;line-height:1.45">
-      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📖 Study:</b> MCQ / Tick / Fill in the Blanks / Match = <b>1 pt</b> · Short (5s) = <b>2 pts</b> · Long (10s) = <b>4 pts</b> (Short/Long जितनी बार पढ़ें उतनी बार मिलेगा)</div>
+      <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📖 MCQ / Practice:</b> MCQ / Tick / Fill in the Blanks / Match = <b>1 pt</b> · Short (5s) = <b>2 pts</b> · Long (10s) = <b>4 pts</b> (Short/Long जितनी बार पढ़ें उतनी बार मिलेगा)</div>
       <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📘 Theory:</b> <b>4 pts</b> (10s+ पढ़ने पर — जितनी बार पढ़ें उतनी बार मिलेगा)</div>
       <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>🎬 Video Class:</b> <b>2 pts / minute</b> (हर 1 मिनट वीडियो चलाने पर अपने-आप +2 pts जुड़ेंगे)</div>
       <div style="background:#fff;border:1px solid #D1FAE5;border-radius:10px;padding:8px"><b>📝 Chapter / Set Test:</b> Har sahi jawab = <b>1 pt</b> (नया Chapter/Set अलग से जुड़ता है; वही सेट दुबारा देने पर नया स्कोर पुराने की जगह जुड़ता है)</div>
@@ -3528,7 +3588,7 @@ function render(){setTimeout(()=>{if(typeof window._gjSyncLand==='function')wind
     </div>
    </div>
   </div>`:'';
-  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal+_helpModal+_trayModal;
+  app.innerHTML=shell(v(),_showNav)+_unModal+_swModal+_testPopModal+_fullImgModal+_shareModal+_helpModal+_trayModal+_delAccModal+_privModal+_cpModal;
   paint();
   ui.anim=false;
   if(ui.tab==='chat')scrollChatBottom();
@@ -3614,8 +3674,107 @@ document.addEventListener('click',e=>{
   if(a==='opentray'){ui.trayOpen=true;ui.traySec='';return render();}
   if(a==='closetray'){ui.trayOpen=false;return render();}
   if(a==='togtraysec'){ui.traySec=(ui.traySec===v?'':v);return render();}
-  if(a==='trayedit'){ui.trayOpen=false;ob={step:1,edit:true,name:p.name,cls:p.cls,board:p.board,dist:p.dist,block:p.block,schoolName:p.schoolName,schoolId:p.schoolId,pin:p.pin||'',mobile:p.mobile||'',email:p.email||'',err:'',sent:false};return render();}
-  if(a==='traylogout'){ui.trayOpen=false;return doLogout();}
+  if(a==='trayedit'){ui.trayOpen=false;if(_db){_db.collection('gayan').doc('adminState').get({source:'server'}).then(doc=>{if(doc&&doc.exists){const d=doc.data();if(d&&d.districts){const _prev=ADM;ADM=d;_lastSchKey='';_lastPeerKey='';_resolveAdmMedia(ADM,_prev);try{localStorage.setItem('vidya-admin-demo-v1',JSON.stringify(d));}catch(e){}applyAdminGeo();render();}}}).catch(()=>{});}ob={name:p.name,mobile:p.mobile||'',email:p.email||(S.consent&&S.consent.email)||'',pin:p.pin||'',board:p.board,cls:String(p.cls),dist:p.dist,block:p.block,sid:p.sid==='pending'?'none':p.sid,reqName:p.sid==='pending'?p.schoolName:'',sent:p.sid==='pending',consent:!!S.consent,step:S.consent?2:0,otp:'',err:''};ui.edit=true;return render();}
+  if(a==='traylogout'){ui.trayOpen=false;if(S)S.sessionId='';save();try{localStorage.setItem('gj-logged-out','1');}catch(ex){}ui.loggedOut=true;ui.authMode='login';ui.loginStep=0;ui.loginOtp='';ui.loginErr='';return render();}
+  if(a==='opendelacc'){ui.trayOpen=false;ui.delAccOpen=true;ui.delAccChk=false;ui.delAccPin='';ui.delAccWord='';ui.delAccErr='';return render();}
+  if(a==='opencp'){ui.trayOpen=false;ui.cpOpen=true;ui.cpOld='';ui.cpNew='';ui.cpNew2='';ui.cpErr='';ui.cpOk='';return render();}
+  if(a==='closecp'){ui.cpOpen=false;ui.cpErr='';ui.cpOk='';return render();}
+  if(a==='togcp1'){ui.cpShow1=!ui.cpShow1;return render();}
+  if(a==='togcp2'){ui.cpShow2=!ui.cpShow2;return render();}
+  if(a==='togcp3'){ui.cpShow3=!ui.cpShow3;return render();}
+  if(a==='savechangepw'){
+    const o=(ui.cpOld||'').trim(), n1=(ui.cpNew||'').trim(), n2=(ui.cpNew2||'').trim();
+    if(o.length<4){ui.cpErr='Please enter your current password or PIN.';return render();}
+    if(n1.length<6){ui.cpErr='New password must be at least 6 characters.';return render();}
+    if(n1!==n2){ui.cpErr='New password and Confirm password do not match.';return render();}
+    const prof=S&&S.profile;
+    if(!prof){ui.cpOpen=false;return render();}
+    const applyNewPw=()=>{
+      gjSha256(n1).then(nh=>{
+        prof.pin=n1;prof.pinHash=nh;
+        ui.loggedOut=false;try{localStorage.removeItem('gj-logged-out');}catch(ex){}
+        save();syncToServer(true);
+        ui.cpOld='';ui.cpNew='';ui.cpNew2='';ui.cpErr='';ui.cpOk='✓ Password updated successfully!';
+        render();
+      });
+    };
+    const updateFbAndSave=(oldForFb)=>{
+      if(typeof firebase!=='undefined'&&firebase.auth&&prof.email){
+        const cur=firebase.auth().currentUser;
+        const doUpd=u=>u.updatePassword(n1).then(applyNewPw).catch(err=>{
+          // If Firebase password update needs re-auth or fails, still sync local/Firestore hash cleanly
+          ui.cpErr=(err&&err.message)?err.message:'Could not update password. Try again.';render();
+        });
+        if(cur&&cur.email&&cur.email.toLowerCase()===prof.email.toLowerCase()){
+          firebase.auth().signInWithEmailAndPassword(prof.email,oldForFb).then(r=>doUpd(r.user)).catch(()=>doUpd(cur));
+        }else{
+          firebase.auth().signInWithEmailAndPassword(prof.email,oldForFb).then(r=>doUpd(r.user)).catch(()=>{
+            // Fallback: if Firebase user wasn't created with this password yet, save hash locally & Firestore
+            applyNewPw();
+          });
+        }
+      }else{
+        applyNewPw();
+      }
+    };
+    gjSha256(o).then(oh=>{
+      if((!prof.pin&&!prof.pinHash)||(prof.pin&&prof.pin===o)||(prof.pinHash&&prof.pinHash===oh)){
+        updateFbAndSave(o.length>=6?o:'gj'+o);
+        return;
+      }
+      if(typeof firebase!=='undefined'&&firebase.auth&&prof.email&&o.length>=6){
+        firebase.auth().signInWithEmailAndPassword(prof.email,o).then(r=>r.user.updatePassword(n1)).then(applyNewPw).catch(()=>{
+          ui.cpErr='Current password is incorrect.';render();
+        });
+        return;
+      }
+      ui.cpErr='Current password is incorrect.';render();
+    });
+    return;
+  }
+  if(a==='openprivacy'){ui.trayOpen=false;ui.privOpen=true;return render();}
+  if(a==='closeprivacy'){ui.privOpen=false;return render();}
+  if(a==='closedelacc'){ui.delAccOpen=false;ui.delAccErr='';return render();}
+  if(a==='delaccchk'){ui.delAccChk=!!(e.target&&e.target.checked);ui.delAccErr='';return render();}
+  if(a==='confirmdelacc'){
+    if(!ui.delAccChk){ui.delAccErr='Please tick the confirmation checkbox first.';return render();}
+    const _dp=(ui.delAccPin||'').trim(), _dw=(ui.delAccWord||'').trim();
+    if(_dp.length<4){ui.delAccErr='Please enter your password or 4-digit PIN.';return render();}
+    if(_dw!=='DELETE'){ui.delAccErr='Please type DELETE exactly to confirm.';return render();}
+    const _prof=S&&S.profile;
+    if(!_prof){ui.delAccOpen=false;return render();}
+    const doFinalDelete=()=>{
+      const _docId=(typeof studentDocId==='function')?studentDocId():(_prof.mobile||S.id);
+      try{if(_db&&_docId)_db.collection('students').doc(_docId).delete().catch(()=>{});}catch(ex){}
+      try{
+        if(typeof firebase!=='undefined'&&firebase.auth){
+          const cu=firebase.auth().currentUser;
+          if(cu){cu.delete().catch(()=>{});}
+        }
+      }catch(ex){}
+      ALL.kids=ALL.kids.filter(k=>k.id!==S.id);
+      if(!ALL.kids.length){ALL.kids=[blankKid('k1')];ALL.parent=null;}
+      S=ALL.kids[0];ALL.active=S.id;
+      try{localStorage.setItem('gj-logged-out','1');}catch(ex){}
+      ui.delAccOpen=false;ui.delAccChk=false;ui.delAccPin='';ui.delAccWord='';ui.delAccErr='';
+      ui.loggedOut=true;ui.authMode='login';ui.loginStep=0;ui.loginOtp='';ui.fpSentMsg='✓ Your account has been permanently deleted.';
+      ui.tab='home';ui.edit=false;save();render();
+    };
+    gjSha256(_dp).then(h=>{
+      if((!_prof.pin&&!_prof.pinHash)||(_prof.pin&&_prof.pin===_dp)||(_prof.pinHash&&_prof.pinHash===h)){
+        if(typeof firebase!=='undefined'&&firebase.auth&&_prof.email){
+          firebase.auth().signInWithEmailAndPassword(_prof.email,_dp.length>=6?_dp:'gj'+_dp).then(doFinalDelete).catch(doFinalDelete);
+        }else{doFinalDelete();}
+        return;
+      }
+      if(typeof firebase!=='undefined'&&firebase.auth&&_prof.email&&_dp.length>=6){
+        firebase.auth().signInWithEmailAndPassword(_prof.email,_dp).then(doFinalDelete).catch(()=>{ui.delAccErr='Incorrect password or PIN.';render();});
+        return;
+      }
+      ui.delAccErr='Incorrect password or PIN.';render();
+    });
+    return;
+  }
   if(a==='trayshare'){ui.trayOpen=false;const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://github.com/vikashkumar0623-ship-it/Gayan-jyoti/releases/download/v1.0/Gyanjyoti.apk';const _sTxt='📚 GYAN JYOTI Learning App — Bihar Board & CBSE (Class 6–12) ke liye Daily Quiz, Notes, Video Classes aur Ranking!\n\n📲 Download App: https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/?dl=1';if(window.GJAndroid&&typeof window.GJAndroid.shareText==='function'){try{window.GJAndroid.shareText(_sTxt);return;}catch(err){}}if(navigator.share){navigator.share({title:'GYAN JYOTI Learning App',text:_sTxt}).catch(err=>{if(!err||err.name!=='AbortError'){ui.shareOpen=true;ui.shareMsg='';render();}});return;}ui.shareOpen=true;ui.shareMsg='';return render();}
   if(a==='shareapp'||a==='sharewa'||a==='shareig'||a==='sharefb'||a==='sharetg'||a==='sharex'||a==='sharesms'||a==='sharemail'||a==='sharecopy'){
     const _sUrl=(ADM&&ADM.appShareUrl)?ADM.appShareUrl:'https://vikashkumar0623-ship-it.github.io/Gayan-jyoti/';
@@ -3733,36 +3892,42 @@ document.addEventListener('click',e=>{
     let nextMsgs=[...(cur.msgs||[]),msg];
     let lastTxt=txt||'🖼️ Photo', lastTs=nowTs, uAdm=(cur.unreadAdmin||0)+1;
     if(txt&&!cur.blocked&&ADM&&ADM.autoReply!==false){
-      const q=txt.toLowerCase();
-      const qNumM=q.match(/^q\s*(\d+)$/)||q.match(/^(\d+)$/);
-      const qNum=qNumM?parseInt(qNumM[1],10):0;
-      const stop=new Set(['sir','madam','mam','please','pls','ka','ki','ke','ko','me','se','par','pe','hai','hain','ho','kya','ye','yeh','wo','woh','bhejo','send','answer','ans','chahiye','do','batao','btaiye','question']);
-      const kws=q.split(/[\s,?.!।]+/).filter(w=>w.length>=2&&!stop.has(w));
+      const q=txt.toLowerCase().trim();
+      const stop=new Set(['sir','madam','mam','please','pls','ka','ki','ke','ko','me','mein','se','par','pe','hai','hain','ho','hota','hoti','kya','kaun','kis','kise','kab','kaha','kaise','ye','yeh','wo','woh','aur','ya','bhi','ek','bhejo','send','answer','ans','chahiye','do','batao','btaiye','question','what','is','are','the','of','in','to','a','an','for','on','with','who','which','where','when','how','by','and','or','hi','hello','hey','ok','okay','h','hmm','thanks','thank','you','thx','plz','है','हैं','का','की','के','को','में','से','पर','क्या','कौन','किसे','कब','कहाँ','कैसे','यह','वह','और','या','भी','एक','होता','होती','था','थे','थी','बताइए','बताएं']);
+      const tok=str=>String(str||'').toLowerCase().replace(/['"‘’“”.,?!।;:()\[\]{}_\-–—\/\\]+/g,' ').split(/\s+/).filter(w=>w.length>=2&&!stop.has(w));
+      const uWords=Array.from(new Set(tok(q)));
+      const uSet=new Set(uWords);
       const prefKey=(p.board||'bihar')+'|'+(p.cls||9);
       let best=null, bestScore=0;
-      const walkAuto=(fl,ck,subNm)=>{
-        (fl.items||[]).forEach((it,idx)=>{
-          const qNo=idx+1, tp=(it.type||'mcq').toLowerCase();
-          const hay=[it.q||'',it.ans||'',it.e||'',it.chapter||'',it.page?'page '+it.page:'',subNm,fl.name||'','q'+qNo].join(' ').toLowerCase();
-          let sc=0;
-          if(qNum>0&&(qNo===qNum||String(it.page||'')===String(qNum)))sc+=10;
-          if(q.length>=3&&hay.includes(q))sc+=8;
-          if(kws.length){const hCnt=kws.filter(w=>hay.includes(w)).length;if(hCnt>=Math.min(2,kws.length))sc+=hCnt*3;}
-          if(sc>0&&ck===prefKey)sc+=5;
-          if(sc>bestScore){
-            let ansTxt='';
-            if(tp==='mcq')ansTxt='Sahi Answer: '+((it.o||[])[it.a]||'')+(it.e?' ('+it.e+')':'');
-            else if(tp==='tick')ansTxt=(it.tick!==false?'✓ True / सही':'✗ False / गलत')+(it.e?' — '+it.e:'');
-            else if(tp==='match')ansTxt=(it.pairs||[]).map((pr,i)=>(i+1)+'. '+pr.l+' → '+pr.r).join('\n');
-            else if(tp==='pdf'||tp==='video')ansTxt=(it.videoUrl||'')+(it.ans?'\n'+it.ans:'');
-            else ansTxt=it.ans||'';
-            if(ansTxt||it.img){bestScore=sc;best={subNm,qNo,q:it.q||'',ans:ansTxt,img:it.img||''};}
-          }
-        });
-        (fl.folders||[]).forEach(sf=>walkAuto(sf,ck,subNm));
-      };
-      Object.entries(ADM.content||{}).forEach(([ck,subs])=>{(subs||[]).forEach(s=>{(s.folders||[]).forEach(fl=>walkAuto(fl,ck,s.name||''));});});
-      if(best&&bestScore>=8){
+      if(q.length>=4&&uWords.length>=1){
+        const walkAuto=(fl,ck,subNm)=>{
+          (fl.items||[]).forEach((it,idx)=>{
+            const qRaw=String(it.q||'').trim();
+            if(!qRaw)return;
+            const qNo=idx+1, tp=(it.type||'mcq').toLowerCase();
+            const qWords=Array.from(new Set(tok(qRaw)));
+            if(!qWords.length)return;
+            let matched=0;
+            qWords.forEach(w=>{if(uSet.has(w))matched++;});
+            const qPct=matched/qWords.length;
+            const minWords=qWords.length<=2?1:Math.max(2,Math.ceil(qWords.length*0.33));
+            if(matched<minWords||qPct<0.33)return;
+            const sc=qPct+(ck===prefKey?0.05:0);
+            if(sc>bestScore){
+              let ansTxt='';
+              if(tp==='mcq')ansTxt='Sahi Answer: '+((it.o||[])[it.a]||'')+(it.e?' ('+it.e+')':'');
+              else if(tp==='tick')ansTxt=(it.tick!==false?'✓ True / सही':'✗ False / गलत')+(it.e?' — '+it.e:'');
+              else if(tp==='match')ansTxt=(it.pairs||[]).map((pr,i)=>(i+1)+'. '+pr.l+' → '+pr.r).join('\n');
+              else if(tp==='pdf'||tp==='video')ansTxt=(it.videoUrl||'')+(it.ans?'\n'+it.ans:'');
+              else ansTxt=it.ans||'';
+              if(ansTxt||it.img){bestScore=sc;best={subNm,qNo,q:qRaw,ans:ansTxt,img:it.img||'',pct:Math.round(qPct*100)};}
+            }
+          });
+          (fl.folders||[]).forEach(sf=>walkAuto(sf,ck,subNm));
+        };
+        Object.entries(ADM.content||{}).forEach(([ck,subs])=>{(subs||[]).forEach(s=>{(s.folders||[]).forEach(fl=>walkAuto(fl,ck,s.name||''));});});
+      }
+      if(best&&bestScore>=0.33){
         const rTxt=((best.q?('Q'+best.qNo+'. '+best.q):('Q'+best.qNo))+(best.ans?('\n\nAns: '+best.ans):'')).trim();
         const rMsg={id:'m'+(nowTs+1),from:'admin',auto:true,text:rTxt,img:best.img||'',ts:nowTs+1};
         nextMsgs.push(rMsg);
@@ -4126,9 +4291,9 @@ document.addEventListener('click',e=>{
     const _mob=(ob.mobile||'').trim(), _em=(ob.email||'').trim().toLowerCase();
     if(!/^\d{10}$/.test(_mob))return fail('Enter a valid 10-digit mobile number.');
     if(!validEmail(_em))return fail('Enter a valid email address.');
-    if(!S.profile&&!ob.cls)return fail('अपनी कक्षा (Class) चुनें।');
-    if(!S.profile&&((ob.pin||'').trim().length<4))return fail('कम से कम 4 अक्षर/अंक का Password डालें।');
-    if(!S.profile&&((ob.pin||'').trim()!==(ob.pin2||'').trim()))return fail('Password और Confirm Password एक जैसे नहीं हैं।');
+    if(!S.profile&&!ob.cls)return fail('Please select your class.');
+    if(!S.profile&&((ob.pin||'').trim().length<4))return fail('Please enter a password of at least 4 characters.');
+    if(!S.profile&&((ob.pin||'').trim()!==(ob.pin2||'').trim()))return fail('Password and Confirm Password do not match.');
     if(!ob.dist)return fail('Select a district.');
     if(!ob.block)return fail('Select a block.');
 
@@ -4206,12 +4371,12 @@ document.addEventListener('click',e=>{
     try{sLock=+(localStorage.getItem('gj-stu-lock')||0);sFails=+(localStorage.getItem('gj-stu-fails')||0);}catch(ex){}
     if(sLock>now){
       const rem=Math.ceil((sLock-now)/1000), mm=Math.floor(rem/60), ss=rem%60;
-      ui.loginErr=`🔒 5 galat Password ke karan 5 minute lock hai. ${mm}m ${ss}s baad try karein.`;return render();
+      ui.loginErr=`🔒 Locked for 5 minutes due to 5 wrong attempts. Try again in ${mm}m ${ss}s.`;return render();
     }
     const m=(ui.loginMob||'').trim(), ml=m.toLowerCase();
     const pin=(ui.loginOtp||'').trim();
-    if(!/^\d{10}$/.test(m)&&!validEmail(ml)){ui.loginErr='Sahi 10-digit Mobile Number ya Email daalein.';ui.loginNotFound=false;return render();}
-    if(pin.length<4){ui.loginErr='Apna Password / 4-digit PIN daalein.';ui.loginNotFound=false;return render();}
+    if(!/^\d{10}$/.test(m)&&!validEmail(ml)){ui.loginErr='Please enter a valid 10-digit mobile number or email.';ui.loginNotFound=false;return render();}
+    if(pin.length<4){ui.loginErr='Please enter your password or 4-digit PIN.';ui.loginNotFound=false;return render();}
     const verifyFound=(found)=>{
       const finishLogin=(newPin,newHash)=>{
         if(newPin)found.profile.pin=newPin;
@@ -4225,11 +4390,11 @@ document.addEventListener('click',e=>{
         if(sFails>=5){
           try{localStorage.setItem('gj-stu-lock',String(now+5*60*1000));localStorage.setItem('gj-stu-fails','0');}catch(ex){}
           logAuthAlert('wrong_pin',m,'5 galat Password attempts — 5 min locked');
-          ui.loginErr='🔒 5 baar galat Password! 5 minute ke liye lock ho gaya hai.';
+          ui.loginErr='🔒 5 wrong attempts! Account locked for 5 minutes.';
         }else{
           try{localStorage.setItem('gj-stu-fails',String(sFails));}catch(ex){}
           logAuthAlert('wrong_pin',m,'Galat Password dala gaya ('+sFails+'/5)');
-          ui.loginErr=`Galat Password / PIN. (${5-sFails} attempts bache hain)`;
+          ui.loginErr=`Incorrect password or PIN. (${5-sFails} attempts left)`;
         }
         render();
       };
@@ -4266,7 +4431,7 @@ document.addEventListener('click',e=>{
           if(!empty0)ALL.kids.push(nk);ui.loggedOut=true;save();
           ui.loginNotFound=false;ui.loginErr='';verifyFound(nk);
         }else{
-          logAuthAlert('not_found',m,'Account nahi mila');ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;render();
+          logAuthAlert('not_found',m,'Account nahi mila');ui.loginErr='No account found with this number or email. Please sign up first.';ui.loginNotFound=true;render();
         }
       }).catch(err=>{
         const ec=String((err&&err.code)||'').toLowerCase();
@@ -4274,7 +4439,7 @@ document.addEventListener('click',e=>{
         if((typeof navigator!=='undefined'&&navigator.onLine===false)||ec==='unavailable'||ec.includes('network')||em.includes('offline')||em.includes('network')||em.includes('failed to fetch')){
           ui.loginErr='📡 No internet connection! Please turn on your internet and try again.';
         }else{
-          ui.loginErr='⚠️ Server se connect nahi ho pa raha hai. Internet check karke dubara try karein.';
+          ui.loginErr='⚠️ Cannot connect to the server. Please check your internet and try again.';
         }
         ui.loginNotFound=false;render();
       });
@@ -4292,40 +4457,62 @@ document.addEventListener('click',e=>{
   if(a==='loginback'){ui.loginStep=0;ui.loginErr='';ui.fpVerifiedEmail='';ui.fpPin='';return render()}
   if(a==='forgotpin'){
     const m=(ui.loginMob||'').trim(), ml=m.toLowerCase();
+    if(!/^\d{10}$/.test(m)&&!validEmail(ml)){ui.loginErr='Please enter a valid 10-digit mobile number or email first.';return render();}
+    if(typeof firebase==='undefined'||!firebase.auth){ui.loginErr='Network error: Unable to connect. Please try again.';return render();}
+    const sendReset=(em,pinVal,contactId)=>{
+      ui.loginErr='';ui.fpSentMsg='Sending reset link...';render();
+      firebase.auth().sendPasswordResetEmail(em).then(()=>{
+        logAuthAlert('forgot_pin',contactId||em,'Gmail reset link bheja gaya');
+        ui.fpSentMsg='✓ Reset link sent to your Gmail (please check Spam too).';
+        render();
+      }).catch(err=>{
+        const c=(err&&err.code)||'';
+        if(c==='auth/user-not-found'){
+          const tmpPw=(pinVal&&String(pinVal).length>=6)?String(pinVal):(pinVal?'gj'+pinVal:'gjTemp9988');
+          firebase.auth().createUserWithEmailAndPassword(em,tmpPw).then(()=>{
+            return firebase.auth().sendPasswordResetEmail(em);
+          }).then(()=>{
+            ui.fpSentMsg='✓ Reset link sent to your Gmail (please check Spam too).';
+            render();
+          }).catch(()=>{ui.loginErr='Could not send reset email. Please try again.';ui.fpSentMsg='';render();});
+          return;
+        }
+        ui.loginErr='Reset email error ('+(c||'try again')+').';ui.fpSentMsg='';render();
+      });
+    };
     const found=ALL.kids.find(k=>k.profile&&(k.profile.mobile===m||(k.profile.email&&k.profile.email.toLowerCase()===ml)));
-    if(!found||!found.profile.email){ui.loginErr='Is account mein email nahi juda hai.';return render();}
-    if(typeof firebase==='undefined'||!firebase.auth){ui.loginErr='Network error: Server load nahi hua. Dubara try karein.';return render();}
-    ui.loginErr='';ui.fpSentMsg='';
-    firebase.auth().sendPasswordResetEmail(found.profile.email).then(()=>{
-      logAuthAlert('forgot_pin',found.profile.mobile||found.profile.email,'Gmail reset link bheja gaya');
-      ui.fpSentMsg='✓ Reset link aapke Gmail ('+found.profile.email+') par bhej diya gaya hai! Gmail (ya Spam) khol kar link se naya Password set karein, aur phir usi se Login karein.';
-      render();
-    }).catch(err=>{
-      const c=(err&&err.code)||'';
-      if(c==='auth/user-not-found'&&found.profile.pin){
-        firebase.auth().createUserWithEmailAndPassword(found.profile.email,'gj'+found.profile.pin).then(()=>{
-          return firebase.auth().sendPasswordResetEmail(found.profile.email);
-        }).then(()=>{
-          ui.fpSentMsg='✓ Reset link aapke Gmail ('+found.profile.email+') par bhej diya gaya hai! Gmail (ya Spam) khol kar link se naya Password set karein.';
-          render();
-        }).catch(()=>{ui.loginErr='Reset email bhejne mein dikkat aayi. Dubara try karein.';render();});
-        return;
-      }
-      ui.loginErr='Reset email error ('+(c||'try again')+').';render();
-    });
-    return;
+    if(found&&found.profile.email){sendReset(found.profile.email,found.profile.pin,found.profile.mobile||found.profile.email);return;}
+    if(validEmail(ml)){sendReset(ml,'',ml);return;}
+    if(typeof navigator!=='undefined'&&navigator.onLine===false){ui.loginErr='📡 No internet connection!';return render();}
+    if(_db){
+      ui.loginErr='';ui.fpSentMsg='Checking account...';render();
+      const fbScan=()=>_db.collection('students').limit(500).get().then(snap=>{
+        const hit=[];snap.forEach(doc=>{const d=doc.data()||{};if((d.mobile||'').trim()===m||(d.email||'').trim().toLowerCase()===ml)hit.push(d);});return hit;
+      });
+      _db.collection('students').doc(m).get().then(doc=>doc.exists?[doc.data()]:fbScan()).then(arr=>{
+        if(arr&&arr.length){
+          const d=arr[0], em=(d.email||'').trim().toLowerCase();
+          if(!em){ui.fpSentMsg='';ui.loginErr='No email is linked to this account.';return render();}
+          sendReset(em,d.pin||'',d.mobile||em);
+        }else{
+          ui.fpSentMsg='';ui.loginErr='No account found with this mobile number.';render();
+        }
+      }).catch(()=>{ui.fpSentMsg='';ui.loginErr='Cannot connect to the server. Please try again.';render();});
+      return;
+    }
+    ui.loginErr='No email is linked to this account.';return render();
   }
   if(a==='resetpin'){
     const m=(ui.loginMob||'').trim(), ml=m.toLowerCase(), isMob=/^\d{10}$/.test(m);
     const chk=(ui.fpCheck||'').trim().toLowerCase(), clsVal=+(ui.fpCls||0), np=(ui.fpPin||'').trim();
-    if(!chk){ui.loginErr=isMob?'Apna registered Email daalein.':'Apna registered Mobile Number daalein.';return render();}
-    if(!clsVal){ui.loginErr='Apni registered Class chunein.';return render();}
-    if(!/^\d{4}$/.test(np)){ui.loginErr='Naya 4-digit PIN daalein.';return render();}
+    if(!chk){ui.loginErr=isMob?'Please enter your registered email.':'Please enter your registered mobile number.';return render();}
+    if(!clsVal){ui.loginErr='Please select your registered class.';return render();}
+    if(!/^\d{4}$/.test(np)){ui.loginErr='Please enter a new 4-digit PIN.';return render();}
     const found=ALL.kids.find(k=>k.profile&&(k.profile.mobile===m||(k.profile.email&&k.profile.email.toLowerCase()===ml)));
-    if(!found){ui.loginErr='Account nahi mila.';return render();}
+    if(!found){ui.loginErr='Account not found.';return render();}
     const okId=isMob?((found.profile.email||'').toLowerCase()===chk):((found.profile.mobile||'')===chk);
     const okCls=(+found.profile.cls===clsVal);
-    if(!okId||!okCls){ui.loginErr='Email/Mobile ya Class match nahi hui. Sahi details daalein.';return render();}
+    if(!okId||!okCls){ui.loginErr='Email/Mobile or Class does not match. Please enter correct details.';return render();}
     found.profile.pin=np;S=found;ALL.active=S.id;ui.loggedOut=false;ui.loginStep=0;ui.loginOtp='';ui.fpCheck='';ui.fpCls='';ui.fpPin='';ui.loginErr='';save();syncToServer(true);claimActiveSession();
     return goTab('home');
   }
@@ -4380,7 +4567,7 @@ document.addEventListener('click',e=>{
             if(!empty0)ALL.kids.push(nk);ui.loggedOut=true;save();
             ui.loginNotFound=false;ui.loginStep=1;ui.loginErr='';render();
           }else{
-            logAuthAlert('not_found',m,'Account nahi mila');ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;render();
+            logAuthAlert('not_found',m,'Account nahi mila');ui.loginErr='No account found with this number or email. Please sign up first.';ui.loginNotFound=true;render();
           }
         }).catch(err=>{
           const ec=String((err&&err.code)||'').toLowerCase();
@@ -4388,7 +4575,7 @@ document.addEventListener('click',e=>{
           if((typeof navigator!=='undefined'&&navigator.onLine===false)||ec==='unavailable'||ec.includes('network')||em.includes('offline')||em.includes('network')||em.includes('failed to fetch')){
             ui.loginErr='📡 No internet connection! Please turn on your internet and try again.';
           }else{
-            ui.loginErr='⚠️ Server se connect nahi ho pa raha hai. Internet check karke dubara try karein.';
+            ui.loginErr='⚠️ Cannot connect to the server. Please check your internet and try again.';
           }
           ui.loginNotFound=false;render();
         });
@@ -4404,13 +4591,13 @@ document.addEventListener('click',e=>{
     try{sLock=+(localStorage.getItem('gj-stu-lock')||0);sFails=+(localStorage.getItem('gj-stu-fails')||0);}catch(ex){}
     if(sLock>now){
       const rem=Math.ceil((sLock-now)/1000), mm=Math.floor(rem/60), ss=rem%60;
-      ui.loginErr=`🔒 5 galat PIN ke karan 5 minute lock hai. ${mm}m ${ss}s baad try karein.`;return render();
+      ui.loginErr=`🔒 Locked for 5 minutes due to 5 wrong attempts. Try again in ${mm}m ${ss}s.`;return render();
     }
     const pin=(ui.loginOtp||'').trim();
-    if(pin.length<4){ui.loginErr='Apna 4-digit PIN ya password daalein.';return render();}
+    if(pin.length<4){ui.loginErr='Please enter your 4-digit PIN or password.';return render();}
     const m=(ui.loginMob||'').trim(), ml=m.toLowerCase();
     const found=ALL.kids.find(k=>k.profile&&(k.profile.mobile===m||(k.profile.email&&k.profile.email.toLowerCase()===ml)));
-    if(!found){ui.loginErr='Is number/email se koi account nahi mila. Pehle Sign Up karein.';ui.loginNotFound=true;ui.loginStep=0;return render();}
+    if(!found){ui.loginErr='No account found with this number or email. Please sign up first.';ui.loginNotFound=true;ui.loginStep=0;return render();}
     const finishLogin=(newPin,newHash)=>{
       if(newPin)found.profile.pin=newPin;
       if(newHash)found.profile.pinHash=newHash;
@@ -4423,11 +4610,11 @@ document.addEventListener('click',e=>{
       if(sFails>=5){
         try{localStorage.setItem('gj-stu-lock',String(now+5*60*1000));localStorage.setItem('gj-stu-fails','0');}catch(ex){}
         logAuthAlert('wrong_pin',m,'5 galat PIN attempts — 5 min locked');
-        ui.loginErr='🔒 5 baar galat PIN! 5 minute ke liye lock ho gaya hai.';
+        ui.loginErr='🔒 5 wrong attempts! Account locked for 5 minutes.';
       }else{
         try{localStorage.setItem('gj-stu-fails',String(sFails));}catch(ex){}
         logAuthAlert('wrong_pin',m,'Galat PIN dala gaya ('+sFails+'/5)');
-        ui.loginErr=`Galat PIN. (${5-sFails} attempts bache hain)`;
+        ui.loginErr=`Incorrect PIN. (${5-sFails} attempts left)`;
       }
       render();
     };
@@ -4456,6 +4643,7 @@ document.addEventListener('click',e=>{
     ui.confirmReset=false;ui.subj=null;ui.open=null;ui.test=null;ui.tab='home';ui.edit=false;
     ob=freshOb(S.consent?S.consent.email:'');return render()}
   if(a==='togglephoto'){if(S&&S.profile){S.profile.showPhoto=(S.profile.showPhoto===false)?true:false;save();syncToServer(true);render();}return;}
+  if(a==='togglename'){if(S&&S.profile){S.profile.showName=(S.profile.showName===false)?true:false;save();syncToServer(true);render();}return;}
   if(a==='togglepinlock'){S.profile.pinLock=(S.profile.pinLock===false)?true:false;save();return render();}
   if(a==='cancelswitch'){ui.switchTarget=null;ui.switchPin='';ui.switchErr='';return render();}
   if(a==='confirmswitch'){
@@ -4524,6 +4712,11 @@ document.addEventListener('input',e=>{
   if(f==='fpCheck'){ui.fpCheck=e.target.value;ui.loginErr='';return}
   if(f==='fpPin'){ui.fpPin=e.target.value.replace(/\D/g,'');ui.loginErr='';return}
   if(f==='switchPin'){ui.switchPin=e.target.value.replace(/\D/g,'');ui.switchErr='';return}
+  if(f==='delAccPin'){ui.delAccPin=e.target.value;ui.delAccErr='';return}
+  if(f==='delAccWord'){ui.delAccWord=e.target.value;ui.delAccErr='';return}
+  if(f==='cpOld'){ui.cpOld=e.target.value;ui.cpErr='';return}
+  if(f==='cpNew'){ui.cpNew=e.target.value;ui.cpErr='';return}
+  if(f==='cpNew2'){ui.cpNew2=e.target.value;ui.cpErr='';return}
   if(['name','mobile','reqName','otp','email','pin','pin2'].includes(f)){ob[f]=(f==='otp'||f==='mobile')?e.target.value.replace(/\D/g,''):e.target.value;ob.err=''}});
 
 let _t0=Date.now(), _lastSync=Date.now(), _dirtySync=false;
@@ -4604,11 +4797,11 @@ function syncToServer(force){
     localStorage.setItem('vidya-analytics-v1',JSON.stringify({pageTime:allPages,subjTime:allSubj,lastTab:ui.tab||'home',ts:now}));
     if(_db&&S&&S.profile){
       const p=S.profile, docId=fbDocId();
-      const mMap={home:'Home',study:'Study',course:'Course',test:'Test',rank:'Rank',me:'Profile'};
+      const mMap={home:'Home',study:'MCQ',course:'Course',test:'Test',rank:'Rank',me:'Profile'};
       _db.collection('students').doc(docId).set({
-        name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
+        name:p.name,photo:p.photo||'',showPhoto:p.showPhoto!==false,showName:p.showName!==false,notifPref:p.notifPref||'',mobile:p.mobile||'',email:p.email||'',pinHash:p.pinHash||'',...(p.pinHash&&typeof firebase!=='undefined'&&firebase.firestore?{pin:firebase.firestore.FieldValue.delete()}:{}),cls:p.cls,board:BOARDS[p.board]||p.board,
         dist:p.dist,block:p.block,sid:p.sid||'pending',schoolName:p.schoolName||'',
-        pts:myPts(),appVersion:'v88',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
+        pts:myPts(),appVersion:'v109',basePts:S.basePts||0,videoPts:S.videoPts||0,theoryPts:S.theoryPts||0,theoryPtsBySub:S.theoryPtsBySub||{},setScores:S.setScores||{},studied:S.studied||{},studiedOn:S.studiedOn||{},days:S.days||{},unlockedMap:S.unlocked||{},classArchive:S.classArchive||{},allAttempts:(S.attempts||[]).slice(-100),
         studiedN:Object.keys(S.studied||{}).length,attemptsN:(S.attempts||[]).length,
         unlocked:Object.keys(S.unlocked||{}),streakN:streak(),activeDaysN:new Set([...Object.keys(S.days||{}),...Object.keys(S.dailyTime||{}),...Object.values(S.studiedOn||{}),...(S.attempts||[]).map(a=>a&&a.d).filter(Boolean)]).size||1,currentPage:mMap[ui.tab||'home']||'Home',
         pageTime:S.pageTime||{},dailyTime:S.dailyTime||{},subjTime:S.subjTime||{},
@@ -4751,17 +4944,23 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 <script>
 (function(){
   const KEY='gj-notif-ask-v1';
+  let _npDismissed=false, _npTimer=null;
   function shouldShow(){
+    if(_npDismissed)return false;
     try{
-      if(localStorage.getItem(KEY))return false;
       if(typeof S==='undefined'||!S||!S.profile)return false;
+      if(S.profile.notifPref==='allowed'||S.profile.notifPref==='later')return false;
+      if(localStorage.getItem(KEY))return false;
       if(typeof ui!=='undefined'&&ui.loggedOut)return false;
       if('Notification' in window && Notification.permission==='granted')return false;
     }catch(e){return false;}
     return true;
   }
   function closePop(val){
+    _npDismissed=true;
+    if(_npTimer){clearInterval(_npTimer);_npTimer=null;}
     try{localStorage.setItem(KEY,val||'later');}catch(e){}
+    try{if(typeof S!=='undefined'&&S&&S.profile){S.profile.notifPref=val||'later';if(typeof save==='function')save();if(typeof syncToServer==='function')syncToServer(true);}}catch(e){}
     const el=document.getElementById('gj-notif-pop');
     if(el)el.remove();
   }
@@ -4789,7 +4988,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     };
   }
   setTimeout(showPop,2200);
-  setInterval(()=>{if(!localStorage.getItem(KEY))showPop();},6000);
+  _npTimer=setInterval(()=>{if(_npDismissed){clearInterval(_npTimer);_npTimer=null;return;}try{if(!localStorage.getItem(KEY))showPop();}catch(e){}},6000);
 })();
 </script>
 
@@ -5037,9 +5236,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     }catch(e){}
     return 0;
   }
+  var _updDismissed=false, _updTimer=null;
   function showUpdPop(){
     try{
-      if(document.getElementById('gj-upd-modal'))return;
+      if(_updDismissed||document.getElementById('gj-upd-modal'))return;
+      if(typeof S==='undefined'||!S||!S.profile||(typeof ui!=='undefined'&&ui.loggedOut))return;
       var uc=(typeof ADM!=='undefined'&&ADM&&ADM.uiControls)?ADM.uiControls:null;
       if(!uc||uc.updatePopup!==true)return;
       var targetCode=parseInt(uc.updateApkCode||'0',10)||0;
@@ -5069,13 +5270,13 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
         +'</div>';
       document.body.appendChild(ov);
       var bn=document.getElementById('gj-upd-now');
-      if(bn)bn.onclick=function(){try{if(targetCode===0||installedCode===0)localStorage.setItem('gj_upd_done_key',updKey);}catch(e){}ov.remove();};
+      if(bn)bn.onclick=function(){_updDismissed=true;if(_updTimer){clearInterval(_updTimer);_updTimer=null;}try{if(targetCode===0||installedCode===0)localStorage.setItem('gj_upd_done_key',updKey);localStorage.setItem('gj_upd_later_key',updKey);localStorage.setItem('gj_upd_later_at',String(Date.now()));}catch(e){}ov.remove();};
       var b=document.getElementById('gj-upd-later');
-      if(b)b.onclick=function(){try{localStorage.setItem('gj_upd_later_key',updKey);localStorage.setItem('gj_upd_later_at',String(Date.now()));}catch(e){}ov.remove();};
+      if(b)b.onclick=function(){_updDismissed=true;if(_updTimer){clearInterval(_updTimer);_updTimer=null;}try{localStorage.setItem('gj_upd_later_key',updKey);localStorage.setItem('gj_upd_later_at',String(Date.now()));}catch(e){}ov.remove();};
     }catch(e){}
   }
   setTimeout(showUpdPop,2500);
-  setInterval(showUpdPop,15000);
+  _updTimer=setInterval(showUpdPop,15000);
 })();
 </script>
 <script id="gj-no-internet-banner">
